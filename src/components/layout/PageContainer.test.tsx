@@ -1,0 +1,30 @@
+import { render, screen } from '@testing-library/react'
+import { describe, expect, it } from 'vitest'
+import { PageContainer } from './PageContainer'
+
+describe('PageContainer', () => {
+  it('usa a largura de listas de card por padrão', () => {
+    render(<PageContainer>conteúdo</PageContainer>)
+    expect(screen.getByRole('main')).toHaveClass('max-w-5xl')
+  })
+
+  it('aplica a largura de console para tabelas', () => {
+    render(<PageContainer width="wide">conteúdo</PageContainer>)
+    expect(screen.getByRole('main')).toHaveClass('max-w-6xl')
+  })
+
+  it('mantém o respiro horizontal igual em todas as larguras', () => {
+    const { rerender } = render(<PageContainer width="narrow">conteúdo</PageContainer>)
+    expect(screen.getByRole('main')).toHaveClass('px-4', 'lg:px-8')
+
+    rerender(<PageContainer width="wide">conteúdo</PageContainer>)
+    expect(screen.getByRole('main')).toHaveClass('px-4', 'lg:px-8')
+  })
+
+  it('aceita classes extras sem perder as próprias', () => {
+    render(<PageContainer className="pb-28">conteúdo</PageContainer>)
+    const main = screen.getByRole('main')
+    expect(main).toHaveClass('pb-28')
+    expect(main).toHaveClass('mx-auto')
+  })
+})
