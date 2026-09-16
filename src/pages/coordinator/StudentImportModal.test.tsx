@@ -1,0 +1,213 @@
+import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { render, screen, waitFor, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { ToastProvider } from '@/contexts/ToastContext'
+import { StudentImportModal } from './StudentImportModal'
+import * as studentsService from '@/services/studentsService'
+import * as classroomsService from '@/services/classroomsService'
+import * as academicYearsService from '@/services/academicYearsService'
+import type { Classroom } from '@/services/classroomsService'
+import type { AcademicYear } from '@/services/academicYearsService'
+
+vi.mock('@/services/studentsService')
+vi.mock('@/services/classroomsService')
+vi.mock('@/services/academicYearsService')
+
+function makeClassroom(overrides: Partial<Classroom> = {}): Classroom {
+  return {
+    id: 'classroom-1',
+    name: 'Maternal II',
+    academicYearId: 'year-1',
+    schoolId: 'school-1',
+    dailyLogEnabled: false,
+    status: 'active',
+    createdAt: '2026-01-01T00:00:00.000Z',
+    ...overrides,
+  }
+}
+
+function makeAcademicYear(overrides: Partial<AcademicYear> = {}): AcademicYear {
+  return {
+    id: 'year-1',
+    schoolId: 'school-1',
+    year: 2026,
+    startDate: '2026-02-01',
+    endDate: '2026-12-15',
+    status: 'active',
+    createdAt: '2026-01-01T00:00:00.000Z',
+    ...overrides,
+  }
+}
+
+function renderModal(props: Partial<Parameters<typeof StudentImportModal>[0]> = {}) {
+  const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+  const onClose = vi.fn()
+  const onImported = vi.fn()
+  render(
+    <QueryClientProvider client={queryClient}>
+      <ToastProvider>
+        <StudentImportModal isOpen onClose={onClose} onImported={onImported} {...props} />
+      </ToastProvider>
+    </QueryClientProvider>,
+  )
+  return { onClose, onImported }
+}
+
+async function selectFile() {
+  const file = new File(['dummy'], 'alunos.xlsx', {
+    type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  })
+  await userEvent.upload(screen.getByLabelText('Planilha (.xlsx)'), file)
+}
+
+beforeEach(() => {
+  vi.clearAllMocks()
+  vi.mocked(classroomsService.listClassrooms).mockResolvedValue({
+    data: [makeClassroom()],
+    meta: { page: 1, pageSize: 100, total: 1 },
+  })
+  vi.mocked(academicYearsService.listAcademicYears).mockResolvedValue({
+    data: [makeAcademicYear()],
+    meta: { page: 1, pageSize: 100, total: 1 },
+  })
+})
+
+describe('StudentImportModal', () => {
+  it('shows the column example before the template can be downloaded', () => {
+    renderModal()
+
+    const heading = screen.getByText('Formato da planilha')
+    const downloadButton = screen.getByRole('button', { name: 'Baixar modelo' })
+    const exampleTable = screen.getByRole('table')
+
+    expect(heading).toBeInTheDocument()
+    expect(within(exampleTable).getByText('Nome')).toBeInTheDocument()
+    expect(within(exampleTable).getByText('Matrícula')).toBeInTheDocument()
+    expect(within(exampleTable).getByText('Maria Silva dos Santos')).toBeInTheDocument()
+    expect(within(exampleTable).getByText('2026001')).toBeInTheDocument()
+
+    // O exemplo aparece antes do botão de download, na ordem do documento.
+    expect(
+      heading.compareDocumentPosition(exampleTable) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy()
+    expect(
+      exampleTable.compareDocumentPosition(downloadButton) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy()
+  })
+
+  it('shows the preview and summary after processing, without saving anything', async () => {
+    vi.mocked(studentsService.previewStudentImport).mockResolvedValue({
+      totalRows: 3,
+      validRows: [
+        { name: 'Maria Silva', registrationNumber: '2026001' },
+        { name: 'João Pedro', registrationNumber: '2026002' },
+      ],
+      rowErrors: [{ field: 'Linha 4', issue: 'Nome não preenchido.' }],
+    })
+
+    renderModal()
+    await selectFile()
+    await userEvent.click(screen.getByRole('button', { name: 'Processar planilha' }))
+
+    expect(await screen.findByText('Alunos identificados (2)')).toBeInTheDocument()
+    expect(screen.getByText('Maria Silva')).toBeInTheDocument()
+    expect(screen.getByText('João Pedro')).toBeInTheDocument()
+    expect(screen.getByText('Linha 4: Nome não preenchido.')).toBeInTheDocument()
+    expect(studentsService.confirmStudentImport).not.toHaveBeenCalled()
+  })
+
+  it('keeps confirm disabled until a preview is ready', async () => {
+    renderModal()
+
+    expect(screen.getByRole('button', { name: 'Confirmar e salvar' })).toBeDisabled()
+  })
+
+  it('confirms the import with the reviewed students and the selected classroom', async () => {
+    vi.mocked(studentsService.previewStudentImport).mockResolvedValue({
+      totalRows: 1,
+      validRows: [{ name: 'Maria Silva', registrationNumber: '2026001' }],
+      rowErrors: [],
+    })
+    vi.mocked(studentsService.confirmStudentImport).mockResolvedValue({
+      imported: 1,
+      enrolled: 1,
+      classroomId: 'classroom-1',
+    })
+
+    const { onImported, onClose } = renderModal()
+    await selectFile()
+    await userEvent.click(screen.getByRole('button', { name: 'Processar planilha' }))
+    await screen.findByText('Alunos identificados (1)')
+
+    await userEvent.selectOptions(
+      screen.getByLabelText('Matricular na turma (opcional)'),
+      'classroom-1',
+    )
+    await userEvent.click(screen.getByRole('button', { name: 'Confirmar e salvar' }))
+
+    await waitFor(() => {
+      expect(studentsService.confirmStudentImport).toHaveBeenCalled()
+    })
+    expect(vi.mocked(studentsService.confirmStudentImport).mock.calls[0][0]).toEqual({
+      students: [{ name: 'Maria Silva', registrationNumber: '2026001' }],
+      classroomId: 'classroom-1',
+    })
+    expect(onImported).toHaveBeenCalled()
+    expect(onClose).toHaveBeenCalled()
+  })
+
+  it('confirms the import creating a new classroom instead of an existing one', async () => {
+    vi.mocked(studentsService.previewStudentImport).mockResolvedValue({
+      totalRows: 1,
+      validRows: [{ name: 'Maria Silva', registrationNumber: '2026001' }],
+      rowErrors: [],
+    })
+    vi.mocked(studentsService.confirmStudentImport).mockResolvedValue({
+      imported: 1,
+      enrolled: 1,
+      classroomId: 'new-classroom-1',
+    })
+
+    renderModal()
+    await selectFile()
+    await userEvent.click(screen.getByRole('button', { name: 'Processar planilha' }))
+    await screen.findByText('Alunos identificados (1)')
+
+    await userEvent.click(screen.getByRole('tab', { name: 'Nova turma' }))
+    await userEvent.type(screen.getByLabelText('Nome da turma'), 'Maternal III')
+    await userEvent.selectOptions(screen.getByLabelText('Ciclo letivo'), 'year-1')
+    await userEvent.click(screen.getByRole('button', { name: 'Confirmar e salvar' }))
+
+    await waitFor(() => {
+      expect(studentsService.confirmStudentImport).toHaveBeenCalled()
+    })
+    expect(vi.mocked(studentsService.confirmStudentImport).mock.calls[0][0]).toEqual({
+      students: [{ name: 'Maria Silva', registrationNumber: '2026001' }],
+      newClassroom: {
+        name: 'Maternal III',
+        academicYearId: 'year-1',
+        dailyLogEnabled: false,
+      },
+    })
+  })
+
+  it('cancelling after a preview discards everything without confirming', async () => {
+    vi.mocked(studentsService.previewStudentImport).mockResolvedValue({
+      totalRows: 1,
+      validRows: [{ name: 'Maria Silva', registrationNumber: '2026001' }],
+      rowErrors: [],
+    })
+
+    const { onClose } = renderModal()
+    await selectFile()
+    await userEvent.click(screen.getByRole('button', { name: 'Processar planilha' }))
+    await screen.findByText('Alunos identificados (1)')
+
+    await userEvent.click(screen.getByRole('button', { name: 'Cancelar' }))
+
+    expect(onClose).toHaveBeenCalled()
+    expect(studentsService.confirmStudentImport).not.toHaveBeenCalled()
+  })
+})

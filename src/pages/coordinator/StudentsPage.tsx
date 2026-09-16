@@ -1,0 +1,347 @@
+import { useEffect, useMemo, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import {
+  HiOutlineArchiveBox,
+  HiOutlineArrowPath,
+  HiOutlinePencilSquare,
+  HiOutlineArrowUpTray,
+  HiOutlineArrowDownTray,
+  HiOutlinePlus,
+  HiOutlineUserGroup,
+} from 'react-icons/hi2'
+import { Avatar, Badge, Button, ConfirmDialog, EmptyState, StatusDot } from '@/components/ui'
+import { PageContainer, PageTransition } from '@/components/layout'
+import { DataTable, type DataTableColumn } from '@/components/data/DataTable'
+import { ListToolbar } from '@/components/data/ListToolbar'
+import { useToast } from '@/hooks/useToast'
+import { useDebouncedValue } from '@/hooks/useDebouncedValue'
+import { useUrlNumberState, useUrlState } from '@/hooks/useUrlState'
+import { useTableSort } from '@/hooks/useTableSort'
+import { ApiError } from '@/services/apiClient'
+import {
+  listStudents,
+  createStudent,
+  updateStudent,
+  toggleStudentStatus,
+  type CreateStudentInput,
+  type Student,
+  type StudentStatus,
+} from '@/services/studentsService'
+import { listEnrollments } from '@/services/enrollmentsService'
+import { listClassrooms } from '@/services/classroomsService'
+import { formatDateOfBirth } from '@/utils/format'
+import { StudentImportModal } from './StudentImportModal'
+import { StudentFormModal } from './StudentFormModal'
+
+const DEFAULT_PAGE_SIZE = 20
+const LOOKUP_SIZE = 100
+
+export function StudentsPage() {
+  const { showToast } = useToast()
+  const navigate = useNavigate()
+  const queryClient = useQueryClient()
+  const [page, setPage] = useUrlNumberState('page', 1)
+  const [pageSize, setPageSize] = useUrlNumberState('pageSize', DEFAULT_PAGE_SIZE)
+  const [searchInput, setSearchInput] = useUrlState('search')
+  const [status, setStatus] = useUrlState('status')
+  const { sort, toggleSort } = useTableSort('createdAt')
+  const [modalOpen, setModalOpen] = useState(false)
+  const [editing, setEditing] = useState<Student | null>(null)
+  const [toDeactivate, setToDeactivate] = useState<Student | null>(null)
+  const [importOpen, setImportOpen] = useState(false)
+
+  const search = useDebouncedValue(searchInput.trim(), 350)
+
+  useEffect(() => {
+    setPage(1)
+  }, [search, status, sort.key, sort.direction, pageSize, setPage])
+
+  const query = useQuery({
+    queryKey: ['students', { page, pageSize, search, status, sort }],
+    queryFn: () =>
+      listStudents({
+        page,
+        pageSize,
+        search: search || undefined,
+        status: (status || undefined) as StudentStatus | undefined,
+        sortBy: sort.key,
+        sortOrder: sort.direction,
+      }),
+  })
+
+  // Matrícula ativa de cada aluno, pra mostrar a turma atual direto na
+  // lista — sem isso, é preciso abrir cada aluno pra saber em qual turma
+  // ele está. Mesmo padrão de lookup (pageSize 100, aceitável na escala do
+  // piloto) já usado em Matrículas pra resolver nomes.
+  const enrollmentsQuery = useQuery({
+    queryKey: ['enrollments', 'lookup', 'active'],
+    queryFn: () => listEnrollments({ pageSize: LOOKUP_SIZE, status: 'active' }),
+  })
+  const classroomsQuery = useQuery({
+    queryKey: ['classrooms', 'lookup'],
+    queryFn: () => listClassrooms({ pageSize: LOOKUP_SIZE }),
+  })
+  const classroomNameById = useMemo(
+    () => new Map((classroomsQuery.data?.data ?? []).map((item) => [item.id, item.name])),
+    [classroomsQuery.data],
+  )
+  const currentClassroomNameByStudentId = useMemo(
+    () =>
+      new Map(
+        (enrollmentsQuery.data?.data ?? []).map((item) => [
+          item.studentId,
+          classroomNameById.get(item.classroomId) ?? 'Turma',
+        ]),
+      ),
+    [enrollmentsQuery.data, classroomNameById],
+  )
+
+  const invalidate = () => queryClient.invalidateQueries({ queryKey: ['students'] })
+  const notifyError = (error: unknown, fallback: string) =>
+    showToast({ message: error instanceof ApiError ? error.message : fallback, variant: 'error' })
+
+  const saveMutation = useMutation({
+    mutationFn: (values: CreateStudentInput) =>
+      editing ? updateStudent(editing.id, values) : createStudent(values),
+    onSuccess: () => {
+      showToast({
+        message: editing ? 'Aluno atualizado.' : 'Aluno cadastrado.',
+        variant: 'success',
+      })
+      invalidate()
+    },
+  })
+
+  const statusMutation = useMutation({
+    mutationFn: (student: Student) =>
+      toggleStudentStatus(student.id, student.status === 'active' ? 'inactive' : 'active'),
+    onSuccess: (_data, student) => {
+      showToast({
+        message: student.status === 'active' ? 'Aluno inativado.' : 'Aluno reativado.',
+        variant: 'success',
+      })
+      setToDeactivate(null)
+      invalidate()
+    },
+    onError: (error) => notifyError(error, 'Não foi possível alterar o status.'),
+  })
+
+  const openCreate = () => {
+    setEditing(null)
+    setModalOpen(true)
+  }
+
+  const handleSubmit = async (values: CreateStudentInput) => {
+    try {
+      await saveMutation.mutateAsync(values)
+    } catch (error) {
+      notifyError(error, 'Não foi possível salvar o aluno.')
+      throw error
+    }
+  }
+
+  const items = query.data?.data ?? []
+  const total = query.data?.meta.total ?? 0
+  const isFiltered = Boolean(search || status)
+
+  const columns: DataTableColumn<Student>[] = [
+    {
+      key: 'name',
+      header: 'Aluno',
+      sortKey: 'name',
+      render: (item) => (
+        <button
+          type="button"
+          onClick={() => navigate(`/alunos/${item.id}`)}
+          className="inline-flex cursor-pointer items-center gap-3 text-left transition-colors hover:text-chalkboard"
+        >
+          <Avatar name={item.name} size="sm" />
+          <span className="font-medium text-slate-dark">{item.name}</span>
+        </button>
+      ),
+    },
+    {
+      key: 'classroom',
+      header: 'Turma atual',
+      render: (item) => (
+        <span className="text-slate-mid">
+          {currentClassroomNameByStudentId.get(item.id) ?? '—'}
+        </span>
+      ),
+    },
+    {
+      key: 'dateOfBirth',
+      header: 'Nascimento',
+      sortKey: 'dateOfBirth',
+      render: (item) => <span className="text-slate-mid">{formatDateOfBirth(item.dateOfBirth)}</span>,
+    },
+    {
+      key: 'imageConsent',
+      header: 'Consent. imagem',
+      render: (item) => (
+        <Badge variant={item.imageConsentGiven ? 'success' : 'highlight'}>
+          {item.imageConsentGiven ? 'Autorizado' : 'Pendente'}
+        </Badge>
+      ),
+    },
+    {
+      key: 'status',
+      header: 'Status',
+      sortKey: 'status',
+      render: (item) => (
+        <StatusDot
+          active={item.status === 'active'}
+          activeLabel="Ativo"
+          inactiveLabel="Inativo"
+        />
+      ),
+    },
+    {
+      key: 'actions',
+      header: '',
+      className: 'text-right',
+      render: (item) => (
+        <div className="flex justify-end gap-2">
+          <Button
+            variant="primary"
+            size="sm"
+            leftIcon={<HiOutlinePencilSquare className="h-4 w-4" />}
+            onClick={() => {
+              setEditing(item)
+              setModalOpen(true)
+            }}
+          >
+            Editar
+          </Button>
+          <Button
+            variant={item.status === 'active' ? 'danger' : 'primary'}
+            size="sm"
+            leftIcon={
+              item.status === 'active' ? (
+                <HiOutlineArchiveBox className="h-4 w-4" />
+              ) : (
+                <HiOutlineArrowPath className="h-4 w-4" />
+              )
+            }
+            isLoading={statusMutation.isPending && statusMutation.variables?.id === item.id}
+            onClick={() =>
+              item.status === 'active' ? setToDeactivate(item) : statusMutation.mutate(item)
+            }
+          >
+            {item.status === 'active' ? 'Inativar' : 'Reativar'}
+          </Button>
+        </div>
+      ),
+    },
+  ]
+
+  return (
+    <PageTransition>
+      <PageContainer width="wide">
+        <ListToolbar
+          title="Alunos"
+          subtitle="Gerencie os alunos da escola."
+          searchValue={searchInput}
+          onSearchChange={setSearchInput}
+          searchPlaceholder="Buscar aluno…"
+          statusValue={status}
+          onStatusChange={setStatus}
+          action={
+            <div className="flex gap-2">
+              {/* Os filtros vigentes seguem na URL para que a folha reproduza
+                  exatamente o recorte visível na tela. */}
+              <Button
+                leftIcon={<HiOutlineArrowDownTray className="h-4 w-4" />}
+                onClick={() =>
+                  navigate(
+                    `/students/imprimir?${new URLSearchParams({
+                      ...(search ? { search } : {}),
+                      ...(status ? { status } : {}),
+                    })}`,
+                  )
+                }
+              >
+                Download
+              </Button>
+              <Button
+                leftIcon={<HiOutlineArrowUpTray className="h-4 w-4" />}
+                onClick={() => setImportOpen(true)}
+              >
+                Importar alunos
+              </Button>
+              <Button leftIcon={<HiOutlinePlus className="h-4 w-4" />} onClick={openCreate}>
+                Novo aluno
+              </Button>
+            </div>
+          }
+        />
+
+        {query.isError ? (
+          <EmptyState
+            icon={<HiOutlineUserGroup />}
+            title="Não foi possível carregar os alunos"
+            description={query.error instanceof ApiError ? query.error.message : undefined}
+            action={<Button size="sm" onClick={() => query.refetch()}>Tentar de novo</Button>}
+          />
+        ) : (
+          <DataTable
+            columns={columns}
+            items={items}
+            getRowKey={(item) => item.id}
+            isLoading={query.isLoading}
+            itemNoun="aluno(s)"
+            isFiltered={isFiltered}
+            emptyState={
+              <EmptyState
+                icon={<HiOutlineUserGroup />}
+                title={isFiltered ? 'Nenhum aluno encontrado' : 'Nenhum aluno cadastrado'}
+                description={
+                  isFiltered
+                    ? 'Ajuste a busca ou o filtro de status.'
+                    : 'Cadastre o primeiro aluno para começar.'
+                }
+              />
+            }
+            page={page}
+            pageSize={pageSize}
+            total={total}
+            onPageChange={setPage}
+            onPageSizeChange={setPageSize}
+            sort={sort}
+            onSortChange={toggleSort}
+          />
+        )}
+
+        <StudentFormModal
+          isOpen={modalOpen}
+          onClose={() => setModalOpen(false)}
+          onSubmit={handleSubmit}
+          student={editing}
+        />
+
+        <StudentImportModal
+          isOpen={importOpen}
+          onClose={() => setImportOpen(false)}
+          onImported={invalidate}
+        />
+
+        <ConfirmDialog
+          isOpen={toDeactivate !== null}
+          title="Inativar aluno"
+          description={
+            <>
+              <strong className="text-slate-dark">{toDeactivate?.name}</strong> deixará de
+              aparecer nas listas ativas e não poderá receber novos registros ou matrículas.
+              Você pode reativá-lo depois.
+            </>
+          }
+          confirmLabel="Inativar"
+          isLoading={statusMutation.isPending}
+          onConfirm={() => toDeactivate && statusMutation.mutate(toDeactivate)}
+          onClose={() => setToDeactivate(null)}
+        />
+      </PageContainer>
+    </PageTransition>
+  )
+}
