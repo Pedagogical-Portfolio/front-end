@@ -19,13 +19,13 @@ import { DashboardRouter } from '@/pages/DashboardRouter'
 import { StudentsPage } from '@/pages/coordinator/StudentsPage'
 import { StudentDetailPage } from '@/pages/coordinator/StudentDetailPage'
 import { AcademicYearsPage } from '@/pages/coordinator/AcademicYearsPage'
+import { AcademicYearDetailPage } from '@/pages/coordinator/AcademicYearDetailPage'
 import { ClassroomsPage } from '@/pages/coordinator/ClassroomsPage'
-import { EnrollmentsPage } from '@/pages/coordinator/EnrollmentsPage'
 import { GuardianLinksPage } from '@/pages/coordinator/GuardianLinksPage'
 import { AnnouncementsPage } from '@/pages/coordinator/AnnouncementsPage'
 import { AnnouncementFormPage } from '@/pages/coordinator/AnnouncementFormPage'
-import { TeamPage } from '@/pages/coordinator/TeamPage'
-import { PedagoguesPage } from '@/pages/coordinator/PedagoguesPage'
+import { UsersPage } from '@/pages/coordinator/UsersPage'
+import { UserDetailPage } from '@/pages/coordinator/UserDetailPage'
 import { TeacherAssignmentsPage } from '@/pages/coordinator/TeacherAssignmentsPage'
 import { MyClassroomsPage } from '@/pages/teacher/MyClassroomsPage'
 import { ClassroomStudentsPage } from '@/pages/teacher/ClassroomStudentsPage'
@@ -37,11 +37,13 @@ import { EditRecordPage } from '@/pages/teacher/EditRecordPage'
 import { StudentReportPage } from '@/pages/teacher/StudentReportPage'
 import { ClassroomSheetPage } from '@/pages/teacher/ClassroomSheetPage'
 import { ClassPortfolioPage } from '@/pages/teacher/ClassPortfolioPage'
+import { AttendancePage } from '@/pages/teacher/AttendancePage'
+import { ClassContentPage } from '@/pages/teacher/ClassContentPage'
+import { ClassroomWorkspacePage } from '@/pages/teacher/ClassroomWorkspacePage'
 import { MyReportSubmissionsPage } from '@/pages/teacher/MyReportSubmissionsPage'
 import { GuardianContactsPage } from '@/pages/coordinator/GuardianContactsPage'
 import { AnnouncementReceiptPage } from '@/pages/coordinator/AnnouncementReceiptPage'
 import { StudentsPrintPage } from '@/pages/coordinator/StudentsPrintPage'
-import { EnrollmentsPrintPage } from '@/pages/coordinator/EnrollmentsPrintPage'
 import { MyAnnouncementsPage } from '@/pages/guardian/MyAnnouncementsPage'
 import { TimelinePage } from '@/pages/guardian/TimelinePage'
 import { AcceptInvitePage } from '@/pages/guardian/AcceptInvitePage'
@@ -151,24 +153,48 @@ function App() {
               >
                 <Route path="/" element={<HomePage />} />
                 <Route path="/academic-years" element={<AcademicYearsPage />} />
+                <Route
+                  path="/academic-years/:academicYearId"
+                  element={<AcademicYearDetailPage />}
+                />
                 <Route path="/classrooms" element={<ClassroomsPage />} />
                 <Route path="/students" element={<StudentsPage />} />
                 <Route path="/alunos/:studentId" element={<StudentDetailPage />} />
-                <Route path="/enrollments" element={<EnrollmentsPage />} />
                 <Route path="/guardian-links" element={<GuardianLinksPage />} />
                 <Route path="/announcements" element={<AnnouncementsPage />} />
                 <Route path="/comunicados/novo" element={<AnnouncementFormPage />} />
                 <Route path="/comunicados" element={<TeacherAnnouncementsPage />} />
-                <Route path="/team" element={<TeamPage />} />
-                <Route path="/pedagogos" element={<PedagoguesPage />} />
+                <Route path="/team" element={<UsersPage />} />
+                <Route path="/team/:userId" element={<UserDetailPage />} />
                 <Route path="/teacher-assignments" element={<TeacherAssignmentsPage />} />
                 <Route path="/my-classrooms" element={<MyClassroomsPage />} />
-                <Route path="/my-classrooms/:classroomId" element={<ClassroomStudentsPage />} />
+                <Route
+                  path="/my-classrooms/:classroomId"
+                  element={<ClassroomWorkspacePage />}
+                />
                 <Route
                   path="/my-classrooms/:classroomId/mapa-de-crescimento"
                   element={<ClassroomGrowthMapPage />}
                 />
                 <Route path="/my-classrooms/:classroomId/diario" element={<DailyLogPage />} />
+                <Route
+                  path="/my-classrooms/:classroomId/frequencia"
+                  element={<AttendancePage />}
+                />
+                <Route
+                  path="/my-classrooms/:classroomId/conteudo-diario"
+                  element={<ClassContentPage />}
+                />
+                {/* Mesmo espaço de trabalho da turma, em modo leitura para o
+                    Coordenador (seção 7) — useClassroomWorkspaceContext
+                    decide sozinho, por role, qual conjunto de chamadas usar
+                    e marca isReadOnly; nenhum componente novo. */}
+                <Route path="/turmas/:classroomId" element={<ClassroomWorkspacePage />} />
+                <Route path="/turmas/:classroomId/frequencia" element={<AttendancePage />} />
+                <Route
+                  path="/turmas/:classroomId/conteudo-diario"
+                  element={<ClassContentPage />}
+                />
                 <Route path="/records" element={<MyRecordsPage />} />
                 <Route path="/registros/novo" element={<NewRecordPage />} />
                 <Route path="/registros/:recordId/editar" element={<EditRecordPage />} />
@@ -177,8 +203,15 @@ function App() {
                   path="/avaliacao/:studentId/relatorio"
                   element={<OfficialReportPage />}
                 />
+                {/* Visão geral (quem já foi avaliado, por etapa) é o
+                    primeiro passo da Avaliação BNCC — /avaliacao entra
+                    aqui, não direto no quadro NC/PC/C de um aluno. */}
                 <Route
                   path="/my-classrooms/:classroomId/avaliacao"
+                  element={<ClassroomStudentsPage />}
+                />
+                <Route
+                  path="/my-classrooms/:classroomId/avaliacao/preencher"
                   element={<AssessmentFillPage />}
                 />
                 <Route
@@ -193,7 +226,6 @@ function App() {
                 />
                 <Route path="/guardian-links/contatos" element={<GuardianContactsPage />} />
                 <Route path="/students/imprimir" element={<StudentsPrintPage />} />
-                <Route path="/enrollments/imprimir" element={<EnrollmentsPrintPage />} />
                 <Route
                   path="/announcements/:announcementId/comprovante"
                   element={<AnnouncementReceiptPage />}
@@ -204,7 +236,6 @@ function App() {
                 <Route path="/dashboard" element={<DashboardRouter />} />
                 <Route path="/report-cycles" element={<ReportCyclesPage />} />
                 <Route path="/report-cycles/turmas" element={<ClassroomReportsPage />} />
-                <Route path="/report-cycles/novo" element={<ReportCycleFormPage />} />
                 <Route path="/report-cycles/:cycleId" element={<ReportCycleDetailPage />} />
                 <Route path="/report-cycles/:cycleId/editar" element={<ReportCycleFormPage />} />
                 <Route path="/meus-relatorios" element={<MyReportSubmissionsPage />} />
