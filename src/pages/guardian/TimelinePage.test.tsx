@@ -68,9 +68,6 @@ describe('TimelinePage', () => {
     })
   })
 
-  // Card "Timeline de [filho]" na Home leva para /timeline?studentIds=<id> —
-  // sem isso, o link da Home abriria a timeline de todos os filhos, não do
-  // filho escolhido.
   it('pre-fills the filter from ?studentIds= for a Home card deep link', async () => {
     renderAt('/timeline?studentIds=s-1')
 

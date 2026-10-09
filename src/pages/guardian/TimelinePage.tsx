@@ -89,18 +89,12 @@ export function TimelinePage() {
   const [searchParams] = useSearchParams()
   const [view, setView] = useState<TimelineView>('timeline')
   const [page, setPage] = useState(1)
-  // Vazio = todos os filhos. Pré-preenchido por ?studentIds= quando a
-  // navegação vem de um card "Timeline de [filho]" na Home — só na carga
-  // inicial; depois disso o MultiSelect é a única fonte de verdade.
+  // Vazio = todos os filhos; ?studentIds= só pré-preenche na carga inicial.
   const [childIds, setChildIds] = useState<string[]>(
     () => searchParams.get('studentIds')?.split(',').filter(Boolean) ?? [],
   )
-  // O mapa de crescimento é sempre de UM filho por vez (a trilha por Campo
-  // de Experiência não faz sentido misturando duas crianças) — seletor
-  // separado do filtro multi-filho da linha do tempo.
+  // O mapa de crescimento é sempre de um filho por vez.
   const [growthChildId, setGrowthChildId] = useState('')
-  // O Diário também é sempre de um filho por vez, sempre um dia — mesmo
-  // racional do seletor de crescimento.
   const [dailyChildId, setDailyChildId] = useState('')
   const [dailyCursor, setDailyCursor] = useState(() => startOfDay(new Date()))
 
@@ -169,8 +163,6 @@ export function TimelinePage() {
 
         {view === 'timeline' ? (
           <>
-            {/* Seletor em vez de chips: com vários filhos vinculados a lista de
-                chips quebrava em várias linhas e empurrava o conteúdo para baixo. */}
             {children.length > 1 && (
               <div className="mb-5 sm:max-w-xs">
                 <MultiSelect

@@ -7,10 +7,7 @@ import { CardGrid } from '@/components/data/CardGrid'
 import { listMyChildren } from '@/services/myChildrenService'
 import { RedeemInviteModal } from './RedeemInviteModal'
 
-// Perfil do Responsável: quem sou eu e a quais alunos estou vinculado. O
-// vínculo em si nasce sempre na secretaria — por isso "Adicionar aluno" fica
-// aqui, como ação secundária, e não na navegação principal: o responsável
-// não se autovincula, apenas resgata um código já emitido pela escola.
+// O responsável não se autovincula: só resgata código da escola (por isso é ação secundária).
 export function ProfilePage() {
   const [redeemOpen, setRedeemOpen] = useState(false)
 
@@ -29,8 +26,6 @@ export function ProfilePage() {
           <p className="text-sm text-slate-mid">Seus dados e os alunos vinculados.</p>
         </header>
 
-        {/* No desktop os dois blocos ficam lado a lado: são curtos, e
-            empilhados deixavam a metade direita da tela vazia. */}
         <CardGrid className="items-start">
         <Card>
           <p className="mb-3 text-label font-medium text-slate-dark">Alunos vinculados</p>

@@ -11,8 +11,6 @@ export interface RedeemInviteModalProps {
   onClose: () => void
 }
 
-// Responsável já autenticado usa um código para vincular outro filho
-// (seção 2.2, "segundo filho na mesma escola").
 export function RedeemInviteModal({ isOpen, onClose }: RedeemInviteModalProps) {
   const { showToast } = useToast()
   const queryClient = useQueryClient()
@@ -50,9 +48,6 @@ export function RedeemInviteModal({ isOpen, onClose }: RedeemInviteModalProps) {
 
   return (
     <Modal isOpen={isOpen} onClose={onClose} title="Adicionar aluno" icon={<HiOutlineUserGroup />}>
-      {/* O código é sempre emitido pela escola: o responsável não se
-          autovincula a um aluno (regra da seção 2.2). O texto deixa isso
-          explícito para quem não sabe de onde tirar o código. */}
       <p className="mb-3 text-sm text-slate-mid">
         O código é gerado pela secretaria da escola e vale uma única vez. Se você
         ainda não recebeu o seu, peça na secretaria — não é possível vincular um
