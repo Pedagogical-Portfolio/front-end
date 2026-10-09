@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import { useQueries, useQuery } from '@tanstack/react-query'
 import { AnimatePresence, motion } from 'motion/react'
@@ -7,15 +7,24 @@ import {
   HiOutlineArrowDownTray,
   HiOutlineCheckCircle,
   HiOutlineClipboardDocumentCheck,
-  HiOutlineClipboardDocumentList,
   HiOutlineFunnel,
-  HiOutlineSparkles,
+  HiOutlineMagnifyingGlass,
   HiOutlineUserGroup,
   HiOutlineXMark,
 } from 'react-icons/hi2'
-import { Avatar, Button, Checkbox, EmptyState, PencilLoader, Spinner } from '@/components/ui'
+import {
+  Avatar,
+  Button,
+  Checkbox,
+  DownloadPdfButton,
+  EmptyState,
+  Input,
+  PencilLoader,
+  Spinner,
+} from '@/components/ui'
 import { Breadcrumb, PageContainer, PageTransition } from '@/components/layout'
 import { SortableHeader } from '@/components/data/SortableHeader'
+import { TablePagination } from '@/components/data/TablePagination'
 import { useDismissOnOutsideOrEscape } from '@/hooks/useDismissOnOutsideOrEscape'
 import { useSelectionMode } from '@/hooks/useSelectionMode'
 import { useTableSort } from '@/hooks/useTableSort'
@@ -31,42 +40,44 @@ import {
   type ClassroomAssessmentMatrix,
 } from '@/services/assessmentsService'
 import { buildOfficialReportPdf } from '@/utils/officialReportPdf'
+import { buildPdfFilename } from '@/utils/pdfFilename'
 import { cn } from '@/utils/cn'
 
-// Um status por (aluno, etapa): quantas ações do catálogo já têm situação
-// lançada para aquele aluno naquela etapa, comparado ao total de ações.
-type CompletionStatus = 'not_filled' | 'partial' | 'complete'
+// Um status por (aluno, etapa): "Preenchido" quando TODAS as ações do
+// catálogo já têm uma situação (NC/PC/C) lançada para aquele aluno naquela
+// etapa; "Pendente" caso falte pelo menos uma — sem distinguir "nada
+// lançado ainda" de "faltam só algumas", que pra quem olha esta visão geral
+// é a mesma pergunta ("preciso terminar essa etapa"). Não é um estado de
+// erro, por isso nunca usa a cor vermelha do sistema (reservada a
+// falha/bloqueio) — só um estado neutro ainda não concluído.
+type CompletionStatus = 'pending' | 'complete'
 
 const STATUS_LABELS: Record<CompletionStatus, string> = {
-  not_filled: 'Não preenchido',
-  partial: 'Parcial',
-  complete: 'Concluído',
+  pending: 'Pendente',
+  complete: 'Preenchido',
 }
 
 // Ordem usada tanto na ordenação (menor = mais "precisa de atenção") quanto
 // na lista de opções do filtro por coluna.
 const STATUS_FILTER_OPTIONS: { value: CompletionStatus; rank: number }[] = [
-  { value: 'not_filled', rank: 0 },
-  { value: 'partial', rank: 1 },
-  { value: 'complete', rank: 2 },
+  { value: 'pending', rank: 0 },
+  { value: 'complete', rank: 1 },
 ]
 
 function statusOf(matrix: ClassroomAssessmentMatrix | undefined, studentId: string): CompletionStatus {
-  if (!matrix) return 'not_filled'
+  if (!matrix) return 'pending'
   const actions = matrix.fields.flatMap((field) => field.actions)
-  if (actions.length === 0) return 'not_filled'
+  if (actions.length === 0) return 'pending'
   const filledCount = actions.filter(
     (action) => matrix.situations[`${studentId}:${action.id}`] !== undefined,
   ).length
-  if (filledCount === 0) return 'not_filled'
-  if (filledCount === actions.length) return 'complete'
-  return 'partial'
+  return filledCount === actions.length ? 'complete' : 'pending'
 }
 
 // Bolinha + texto — mesmo formato já documentado como padrão preferido para
-// "Ativo" (não um badge cheio, reservado a alerta/pendência). Segue a
-// convenção de cor do sistema: vermelho = não iniciado, dourado = em
-// andamento/pendente, verde = concluído.
+// "Ativo" (não um badge cheio, reservado a alerta/pendência). Verde =
+// preenchido, âmbar/dourado (pencil) = pendente — nunca vermelho aqui,
+// que no resto do sistema significa erro/bloqueio, não "ainda não fiz".
 function StatusIndicator({ status }: { status: CompletionStatus }) {
   return (
     <span className="inline-flex items-center gap-1.5">
@@ -74,9 +85,7 @@ function StatusIndicator({ status }: { status: CompletionStatus }) {
         aria-hidden="true"
         className={cn(
           'h-2.5 w-2.5 shrink-0 rounded-full',
-          status === 'complete' && 'bg-chalkboard',
-          status === 'partial' && 'bg-pencil',
-          status === 'not_filled' && 'bg-crayon-red',
+          status === 'complete' ? 'bg-chalkboard' : 'bg-pencil',
         )}
       />
       <span className="text-xs text-slate-dark">{STATUS_LABELS[status]}</span>
@@ -85,13 +94,12 @@ function StatusIndicator({ status }: { status: CompletionStatus }) {
 }
 
 // Opções do menu de filtro embutido no cabeçalho — "Todos" primeiro (limpa
-// o filtro daquela coluna), depois os 3 status. Seleção única: filtrar por
+// o filtro daquela coluna), depois os 2 status. Seleção única: filtrar por
 // uma etapa não é "marcar vários status", é "escolher um recorte" — colunas
 // diferentes combinam em E lógico entre si.
 const STATUS_FILTER_MENU_OPTIONS: { value: CompletionStatus | null; label: string }[] = [
   { value: null, label: 'Todos' },
-  { value: 'not_filled', label: STATUS_LABELS.not_filled },
-  { value: 'partial', label: STATUS_LABELS.partial },
+  { value: 'pending', label: STATUS_LABELS.pending },
   { value: 'complete', label: STATUS_LABELS.complete },
 ]
 
@@ -119,6 +127,7 @@ function ColumnStatusFilter({
       <button
         type="button"
         aria-label={`Filtrar ${columnLabel}`}
+        title={`Filtrar ${columnLabel}`}
         aria-expanded={isOpen}
         aria-haspopup="listbox"
         onClick={() => setIsOpen((open) => !open)}
@@ -183,6 +192,12 @@ export function ClassroomStudentsPage() {
   const { sort, toggleSort } = useTableSort('name')
   const [columnFilters, setColumnFilters] = useState<Record<string, CompletionStatus | null>>({})
   const [downloadingStudentId, setDownloadingStudentId] = useState<string | null>(null)
+  // Busca por nome + paginação padrão (seções 4 e 5 do pedido) — só afeta
+  // o que é MOSTRADO; "Baixar PDF" (todos) e as ações em lote continuam
+  // usando `students`/`rows` inteiros, nunca a página/filtro visível.
+  const [searchInput, setSearchInput] = useState('')
+  const [page, setPage] = useState(1)
+  const [pageSize, setPageSize] = useState(20)
 
   const studentsQuery = useQuery({
     queryKey: ['my-classroom-students', classroomId],
@@ -198,9 +213,15 @@ export function ClassroomStudentsPage() {
   const classroom = classroomsQuery.data?.data.find((item) => item.id === classroomId)
   const classroomName = classroom?.name
 
+  // Ano letivo da TURMA (dado fixo, já resolvido acima via classroomsQuery)
+  // — nunca o backend "adivinhando" o ciclo vigente por data (mesmo
+  // ajuste de AssessmentFillPage.tsx, mesma causa raiz do bug real de
+  // requisições falhando sem explicação enquanto o Ciclo Letivo vigente
+  // ficava momentaneamente ambíguo).
   const termsQuery = useQuery({
-    queryKey: ['assessment-terms'],
-    queryFn: () => listAcademicTerms(),
+    queryKey: ['assessment-terms', classroom?.academicYearId],
+    queryFn: () => listAcademicTerms(classroom?.academicYearId),
+    enabled: Boolean(classroom?.academicYearId),
   })
   const terms = useMemo(() => termsQuery.data ?? [], [termsQuery.data])
 
@@ -217,8 +238,12 @@ export function ClassroomStudentsPage() {
   const studentsData = studentsQuery.data
   const students = useMemo(() => studentsData ?? [], [studentsData])
 
-  const isMatrixLoading = termsQuery.isLoading || matrixQueries.some((query) => query.isLoading)
-  const isMatrixError = termsQuery.isError || matrixQueries.some((query) => query.isError)
+  const isMatrixLoading =
+    classroomsQuery.isLoading ||
+    termsQuery.isLoading ||
+    matrixQueries.some((query) => query.isLoading)
+  const isMatrixError =
+    classroomsQuery.isError || termsQuery.isError || matrixQueries.some((query) => query.isError)
 
   // O catálogo de ações é o mesmo em qualquer etapa — só as situações
   // lançadas mudam — então basta achar a primeira matriz já carregada.
@@ -238,7 +263,9 @@ export function ClassroomStudentsPage() {
   // no formulário genérico (Informativo/Avaliativo) seria voltar pro fluxo
   // que esta tela já deixou para trás.
   const goToBatchAssessment = () => {
-    navigate(`/my-classrooms/${classroomId}/avaliacao?studentIds=${selectedIds.join(',')}`)
+    navigate(
+      `/my-classrooms/${classroomId}/avaliacao/preencher?studentIds=${selectedIds.join(',')}`,
+    )
   }
 
   const rows = useMemo(() => {
@@ -253,7 +280,12 @@ export function ClassroomStudentsPage() {
 
     for (const [termId, allowed] of Object.entries(columnFilters)) {
       if (!allowed) continue
-      list = list.filter((row) => (row.statusByTerm.get(termId) ?? 'not_filled') === allowed)
+      list = list.filter((row) => (row.statusByTerm.get(termId) ?? 'pending') === allowed)
+    }
+
+    const term = searchInput.trim().toLowerCase()
+    if (term) {
+      list = list.filter((row) => row.student.name.toLowerCase().includes(term))
     }
 
     list = [...list].sort((a, b) => {
@@ -261,15 +293,21 @@ export function ClassroomStudentsPage() {
       if (sort.key === 'name') {
         comparison = a.student.name.localeCompare(b.student.name, 'pt-BR')
       } else {
-        const rankA = statusRank.get(a.statusByTerm.get(sort.key) ?? 'not_filled') ?? 0
-        const rankB = statusRank.get(b.statusByTerm.get(sort.key) ?? 'not_filled') ?? 0
+        const rankA = statusRank.get(a.statusByTerm.get(sort.key) ?? 'pending') ?? 0
+        const rankB = statusRank.get(b.statusByTerm.get(sort.key) ?? 'pending') ?? 0
         comparison = rankA - rankB || a.student.name.localeCompare(b.student.name, 'pt-BR')
       }
       return sort.direction === 'asc' ? comparison : -comparison
     })
 
     return list
-  }, [students, terms, matrixQueries, columnFilters, sort])
+  }, [students, terms, matrixQueries, columnFilters, sort, searchInput])
+
+  useEffect(() => {
+    setPage(1)
+  }, [searchInput, columnFilters, sort])
+
+  const paginatedRows = rows.slice((page - 1) * pageSize, (page - 1) * pageSize + pageSize)
 
   const downloadReport = async (student: Student) => {
     setDownloadingStudentId(student.id)
@@ -277,7 +315,7 @@ export function ClassroomStudentsPage() {
       const report = await fetchStudentOfficialReport(student.id)
       const logoDataUrl = report.network.hasLogo ? await fetchNetworkLogoDataUrl() : null
       const pdf = buildOfficialReportPdf([report], logoDataUrl)
-      pdf.save(`relatorio-${report.student.name}.pdf`)
+      pdf.save(buildPdfFilename(['relatorio', report.student.name, classroomName]))
     } catch (error) {
       showToast({
         message: error instanceof ApiError ? error.message : 'Não foi possível gerar o relatório.',
@@ -288,97 +326,112 @@ export function ClassroomStudentsPage() {
     }
   }
 
+  const [downloadingAll, setDownloadingAll] = useState(false)
+  // Botão de "Baixar PDF" padronizado desta tela (seção 2 do pedido): o
+  // relatório oficial de TODOS os alunos da turma, num único PDF — sem
+  // precisar entrar em "Selecionar vários" primeiro.
+  const handleDownloadAllReports = async () => {
+    if (students.length === 0) return
+    setDownloadingAll(true)
+    try {
+      const reports = await Promise.all(
+        students.map((student) => fetchStudentOfficialReport(student.id)),
+      )
+      const hasLogo = reports.some((report) => report.network.hasLogo)
+      const logoDataUrl = hasLogo ? await fetchNetworkLogoDataUrl() : null
+      const pdf = buildOfficialReportPdf(reports, logoDataUrl)
+      pdf.save(buildPdfFilename(['avaliacao-bncc', classroomName]))
+    } catch (error) {
+      showToast({
+        message: error instanceof ApiError ? error.message : 'Não foi possível gerar o PDF.',
+        variant: 'error',
+      })
+    } finally {
+      setDownloadingAll(false)
+    }
+  }
+
   const columnCount = 1 + terms.length + 1 + (selectionMode ? 1 : 0)
 
   return (
     <PageTransition>
-      <PageContainer className="pb-28 lg:pb-8">
+      <PageContainer width="wide" className="pb-28 lg:pb-8">
         <Breadcrumb
           items={[
             { label: 'Minhas turmas', to: '/my-classrooms' },
-            { label: classroomName ?? 'Turma' },
+            { label: classroomName ?? 'Turma', to: `/my-classrooms/${classroomId}` },
+            { label: 'Avaliação BNCC' },
           ]}
         />
 
+        {/* Só o que é Avaliação BNCC em si (seção 4 do pedido): título,
+            botão de baixar PDF padronizado e a tabela. "Mapa de
+            crescimento", "Ficha da turma" e "Diário" saíram daqui — telas
+            à parte, sem ponto de entrada nesta tela específica, mas com
+            suas próprias rotas continuando a funcionar. */}
         <header className="mb-6 flex flex-col gap-4">
-          <div>
-            <h1 className="text-title font-medium text-slate-dark">{classroomName ?? 'Turma'}</h1>
-            <p className="text-sm text-slate-mid">
-              {selectionMode
-                ? 'Selecione os alunos para avaliar em lote.'
-                : 'Acompanhe o progresso da avaliação por etapa e toque num aluno para avaliar.'}
-            </p>
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+            <div>
+              <h1 className="text-title font-medium text-slate-dark">{classroomName ?? 'Turma'}</h1>
+              <p className="text-sm text-slate-mid">
+                {selectionMode
+                  ? 'Selecione os alunos para avaliar em lote.'
+                  : 'Acompanhe o progresso da avaliação por etapa e toque num aluno para avaliar.'}
+              </p>
+            </div>
+            {/* Busca sempre na mesma linha do topo que o botão de baixar
+                PDF, com ou sem breadcrumb acima — mesmo padrão de
+                ListToolbar (referência: Matrículas). Antes ficava numa
+                linha própria, abaixo até dos botões de Avaliação/
+                Selecionar vários — fora do padrão. */}
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+              <div className="sm:w-64">
+                <Input
+                  bare
+                  type="search"
+                  aria-label="Buscar aluno"
+                  placeholder="Buscar aluno…"
+                  leftIcon={<HiOutlineMagnifyingGlass className="h-4 w-4" />}
+                  value={searchInput}
+                  onChange={(event) => setSearchInput(event.target.value)}
+                />
+              </div>
+              <DownloadPdfButton
+                isLoading={downloadingAll}
+                disabled={students.length === 0}
+                onClick={() => void handleDownloadAllReports()}
+              />
+            </div>
           </div>
-          {/* Botões sempre na largura total do cabeçalho (não disputando
-              espaço com o título ao lado) — é o que evita "Ficha da turma"
-              quebrar sozinha numa segunda linha em resoluções normais de
-              desktop. Agrupados em 2 pares: se precisar quebrar por falta de
-              espaço, quebra entre os pares, nunca um botão isolado. */}
-          <div className="flex flex-wrap gap-2">
-            <div className="flex gap-2">
-              {/* Avaliação / Selecionar vários são o par de modo atual desta
-                  tela — sempre um dos dois em destaque (preenchido) e o
-                  outro na alternativa (contorno), nunca os dois com o mesmo
-                  peso visual. */}
-              <Button
-                variant={selectionMode ? 'secondary' : 'primary'}
-                size="sm"
-                title="Preencher a avaliação oficial por Campo de Experiência (BNCC) e gerar o relatório"
-                leftIcon={<HiOutlineClipboardDocumentCheck className="h-4 w-4" />}
-                onClick={() => navigate(`/my-classrooms/${classroomId}/avaliacao`)}
-              >
-                Avaliação
-              </Button>
-              <Button
-                variant={selectionMode ? 'primary' : 'secondary'}
-                size="sm"
-                aria-pressed={selectionMode}
-                leftIcon={
-                  selectionMode ? (
-                    <HiOutlineXMark className="h-4 w-4" />
-                  ) : (
-                    <HiOutlineCheckCircle className="h-4 w-4" />
-                  )
-                }
-                onClick={() => (selectionMode ? exit() : enter())}
-              >
-                {selectionMode ? 'Cancelar seleção' : 'Selecionar vários'}
-              </Button>
-            </div>
-            <div className="flex flex-wrap gap-2">
-              {/* Mapa de crescimento / Ficha da turma (e Diário) levam pra
-                  fora desta tela — um único estilo entre si (`ghost`),
-                  visivelmente mais discreto que o par de modo atual. */}
-              {classroom?.dailyLogEnabled && (
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  title="Registro diário de rotina da turma (presença, alimentação, sono)"
-                  leftIcon={<HiOutlineClipboardDocumentList className="h-4 w-4" />}
-                  onClick={() => navigate(`/my-classrooms/${classroomId}/diario`)}
-                >
-                  Diário
-                </Button>
-              )}
-              <Button
-                variant="ghost"
-                size="sm"
-                title="Visão consolidada do desenvolvimento da turma ao longo do tempo"
-                leftIcon={<HiOutlineSparkles className="h-4 w-4" />}
-                onClick={() => navigate(`/my-classrooms/${classroomId}/mapa-de-crescimento`)}
-              >
-                Mapa de crescimento
-              </Button>
-              <Button
-                variant="ghost"
-                size="sm"
-                title="Baixar a ficha com a lista de alunos da turma"
-                leftIcon={<HiOutlineArrowDownTray className="h-4 w-4" />}
-                onClick={() => navigate(`/my-classrooms/${classroomId}/ficha`)}
-              >
-                Ficha da turma
-              </Button>
-            </div>
+          <div className="flex gap-2">
+            {/* Avaliação / Selecionar vários são o par de modo atual desta
+                tela — sempre um dos dois em destaque (preenchido) e o
+                outro na alternativa (contorno), nunca os dois com o mesmo
+                peso visual. */}
+            <Button
+              variant={selectionMode ? 'secondary' : 'primary'}
+              size="sm"
+              title="Preencher a avaliação oficial por Campo de Experiência (BNCC) e gerar o relatório"
+              leftIcon={<HiOutlineClipboardDocumentCheck className="h-4 w-4" />}
+              onClick={() => navigate(`/my-classrooms/${classroomId}/avaliacao/preencher`)}
+            >
+              Avaliação
+            </Button>
+            <Button
+              variant={selectionMode ? 'primary' : 'secondary'}
+              size="sm"
+              aria-pressed={selectionMode}
+              leftIcon={
+                selectionMode ? (
+                  <HiOutlineXMark className="h-4 w-4" />
+                ) : (
+                  <HiOutlineCheckCircle className="h-4 w-4" />
+                )
+              }
+              onClick={() => (selectionMode ? exit() : enter())}
+            >
+              {selectionMode ? 'Cancelar seleção' : 'Selecionar vários'}
+            </Button>
           </div>
         </header>
 
@@ -411,6 +464,12 @@ export function ClassroomStudentsPage() {
             title="Não foi possível carregar o progresso da avaliação"
             action={<Button size="sm" onClick={retryAssessmentData}>Tentar de novo</Button>}
           />
+        ) : terms.length === 0 ? (
+          <EmptyState
+            icon={<HiOutlineClipboardDocumentCheck />}
+            title="Nenhuma etapa cadastrada para este ciclo letivo"
+            description="Peça ao Coordenador para configurar as etapas em Ciclo Letivo antes de avaliar esta turma."
+          />
         ) : totalActions === 0 ? (
           <EmptyState
             icon={<HiOutlineClipboardDocumentCheck />}
@@ -418,12 +477,13 @@ export function ClassroomStudentsPage() {
             description="O instrumento de avaliação da rede ainda não foi cadastrado."
           />
         ) : (
-          <div className="overflow-x-auto rounded-xl border-soft border-chalk-dust bg-white">
+          <div className="rounded-xl border-soft border-chalk-dust bg-white">
+            <div className="overflow-x-auto">
             <table className="w-full border-collapse">
               <thead>
                 <tr className="border-b-2 border-chalk-dust">
                   {selectionMode && <th className="w-10 px-3 py-2" />}
-                  <th className="min-w-52 px-3 py-2 text-left text-2xs font-medium text-slate-soft uppercase">
+                  <th className="min-w-52 px-3 py-3 text-left text-sm font-medium text-slate-mid uppercase">
                     <SortableHeader
                       label="Aluno"
                       active={sort.key === 'name'}
@@ -434,7 +494,7 @@ export function ClassroomStudentsPage() {
                   {terms.map((term) => (
                     <th
                       key={term.id}
-                      className="min-w-40 border-l border-chalk-dust px-3 py-2 text-center text-2xs font-medium text-slate-soft uppercase"
+                      className="min-w-40 border-l border-chalk-dust px-3 py-3 text-center text-sm font-medium text-slate-mid uppercase"
                     >
                       <div className="flex items-center justify-center gap-1">
                         <SortableHeader
@@ -466,7 +526,7 @@ export function ClassroomStudentsPage() {
                     </td>
                   </tr>
                 ) : (
-                  rows.map(({ student, statusByTerm }, rowIndex) => (
+                  paginatedRows.map(({ student, statusByTerm }, rowIndex) => (
                     <tr
                       key={student.id}
                       role={selectionMode ? 'button' : undefined}
@@ -483,10 +543,14 @@ export function ClassroomStudentsPage() {
                           : undefined
                       }
                       className={cn(
-                        'border-b border-chalk-dust transition-colors last:border-0',
+                        // Fundo reage em toda a largura da linha ao passar o
+                        // mouse, não só no nome/avatar (seção 5 do pedido) —
+                        // deixa claro que a linha inteira tem ação, mesmo
+                        // fora do modo de seleção.
+                        'border-b border-chalk-dust transition-colors last:border-0 hover:bg-chalkboard-bg',
                         rowIndex % 2 === 1 && 'bg-chalk',
                         selectionMode &&
-                          'cursor-pointer hover:bg-chalkboard-bg focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-chalkboard',
+                          'cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-chalkboard',
                         selectionMode && selected.has(student.id) && 'bg-chalkboard-bg',
                       )}
                     >
@@ -511,7 +575,9 @@ export function ClassroomStudentsPage() {
                             type="button"
                             aria-label={`Avaliar ${student.name}`}
                             onClick={() =>
-                              navigate(`/my-classrooms/${classroomId}/avaliacao?studentId=${student.id}`)
+                              navigate(
+                                `/my-classrooms/${classroomId}/avaliacao/preencher?studentId=${student.id}`,
+                              )
                             }
                             className="flex cursor-pointer items-center gap-2.5 rounded px-1 py-1 -mx-1 transition-colors hover:bg-chalkboard-bg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-chalkboard"
                           >
@@ -521,7 +587,7 @@ export function ClassroomStudentsPage() {
                         )}
                       </td>
                       {terms.map((term) => {
-                        const status = statusByTerm.get(term.id) ?? 'not_filled'
+                        const status = statusByTerm.get(term.id) ?? 'pending'
                         return (
                           <td key={term.id} className="border-l border-chalk-dust px-3 py-2 text-center">
                             {selectionMode ? (
@@ -534,7 +600,7 @@ export function ClassroomStudentsPage() {
                                 aria-label={`Avaliar ${student.name} — ${term.label} — ${STATUS_LABELS[status]}`}
                                 onClick={() =>
                                   navigate(
-                                    `/my-classrooms/${classroomId}/avaliacao?studentId=${student.id}&termId=${term.id}`,
+                                    `/my-classrooms/${classroomId}/avaliacao/preencher?studentId=${student.id}&termId=${term.id}`,
                                   )
                                 }
                                 className="mx-auto flex cursor-pointer items-center rounded px-2 py-1 transition-colors hover:bg-chalkboard-bg focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-chalkboard"
@@ -568,6 +634,19 @@ export function ClassroomStudentsPage() {
                 )}
               </tbody>
             </table>
+            </div>
+            <TablePagination
+              page={page}
+              pageSize={pageSize}
+              total={rows.length}
+              onPageChange={setPage}
+              onPageSizeChange={(size) => {
+                setPageSize(size)
+                setPage(1)
+              }}
+              itemNoun="aluno(s)"
+              isFiltered={Boolean(searchInput.trim()) || Object.values(columnFilters).some(Boolean)}
+            />
           </div>
         )}
 
