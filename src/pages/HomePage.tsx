@@ -24,6 +24,7 @@ import { listMyChildren } from '@/services/myChildrenService'
 import { getPendingConfirmationCount } from '@/services/myAnnouncementsService'
 import { listStudents } from '@/services/studentsService'
 import { listTeachers } from '@/services/teachersService'
+import { listPedagogues } from '@/services/pedagoguesService'
 import { listAllMyStudents } from '@/services/myClassroomsService'
 import { listAnnouncements, type Announcement } from '@/services/announcementsService'
 import { listAcademicYears } from '@/services/academicYearsService'
@@ -328,6 +329,12 @@ function CoordinatorHome() {
     queryKey: ['teachers', 'count'],
     queryFn: () => listTeachers({ pageSize: 1 }),
   })
+  // Atalho "Usuários" mostra o total combinado (Professor + Pedagogo) —
+  // as duas telas viraram uma só (ver UsersPage).
+  const pedagoguesCountQuery = useQuery({
+    queryKey: ['pedagogues', 'count'],
+    queryFn: () => listPedagogues({ pageSize: 1 }),
+  })
   const statsQuery = useQuery({
     queryKey: ['report-submissions', 'stats'],
     queryFn: () => fetchReportSubmissionStats(),
@@ -386,7 +393,7 @@ function CoordinatorHome() {
     {
       label: 'Matricular um aluno numa turma',
       done: (enrollmentsCountQuery.data?.meta.total ?? 0) > 0,
-      to: '/enrollments',
+      to: '/students',
     },
   ]
   // Só mostra enquanto os dados já chegaram e falta pelo menos um passo —
@@ -413,7 +420,7 @@ function CoordinatorHome() {
       <QuickActions
         actions={[
           { label: 'Novo comunicado', to: '/comunicados/novo', icon: <HiOutlinePlus /> },
-          { label: 'Nova matrícula', to: '/enrollments?novo=1', icon: <HiOutlinePlus /> },
+          { label: 'Nova matrícula', to: '/students', icon: <HiOutlinePlus /> },
         ]}
       />
       <div className={GRID_CLASSES}>
@@ -431,11 +438,13 @@ function CoordinatorHome() {
       <NavCard
         to="/team"
         icon={<HiOutlineUserPlus />}
-        title="Equipe"
-        description="Professores da escola"
+        title="Usuários"
+        description="Professores e pedagogos da escola"
         badge={
-          teachersQuery.data ? (
-            <Badge variant="tag">{teachersQuery.data.meta.total}</Badge>
+          teachersQuery.data && pedagoguesCountQuery.data ? (
+            <Badge variant="tag">
+              {teachersQuery.data.meta.total + pedagoguesCountQuery.data.meta.total}
+            </Badge>
           ) : undefined
         }
       />

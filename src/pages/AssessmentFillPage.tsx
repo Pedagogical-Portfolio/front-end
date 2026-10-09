@@ -10,6 +10,7 @@ import { Button, EmptyState, PencilLoader, Select, Tabs } from '@/components/ui'
 import { Breadcrumb, PageContainer, PageTransition } from '@/components/layout'
 import { useToast } from '@/hooks/useToast'
 import { useValidatedSelection } from '@/hooks/useValidatedSelection'
+import { useClassroomWorkspaceContext } from '@/hooks/useClassroomWorkspaceContext'
 import { ApiError } from '@/services/apiClient'
 import {
   fetchClassroomMatrix,
@@ -116,9 +117,21 @@ export function AssessmentFillPage() {
   const [batchPending, setBatchPending] = useState<Record<string, AssessmentSituation | null>>({})
   const [isSaving, setIsSaving] = useState(false)
 
+  // Ano letivo da TURMA (dado fixo, nunca inferido) — nunca deixa o
+  // backend "adivinhar" o ciclo vigente por data. Antes esta tela chamava
+  // listAcademicTerms() sem argumento, que caía num ciclo "vigente"
+  // resolvido por data; enquanto o Ciclo Letivo estava sendo editado (ex.:
+  // sem nenhum ciclo cobrindo hoje), a consulta falhava silenciosamente a
+  // cada visita à tela, sem nenhuma mensagem clara pro professor.
+  const {
+    academicYearId,
+    isLoading: workspaceLoading,
+    isError: workspaceError,
+  } = useClassroomWorkspaceContext(classroomId)
   const termsQuery = useQuery({
-    queryKey: ['assessment-terms'],
-    queryFn: () => listAcademicTerms(),
+    queryKey: ['assessment-terms', academicYearId],
+    queryFn: () => listAcademicTerms(academicYearId),
+    enabled: Boolean(academicYearId),
   })
 
   useValidatedSelection(termsQuery.data, termId, setTermId)
@@ -270,7 +283,11 @@ export function AssessmentFillPage() {
           items={[
             { label: 'Minhas turmas', to: '/my-classrooms' },
             { label: matrix?.classroomName ?? 'Turma', to: `/my-classrooms/${classroomId}` },
-            { label: 'Avaliação' },
+            {
+              label: 'Avaliação BNCC',
+              to: `/my-classrooms/${classroomId}/avaliacao`,
+            },
+            { label: 'Preencher' },
           ]}
         />
 
@@ -344,10 +361,29 @@ export function AssessmentFillPage() {
           </div>
         )}
 
-        {matrixQuery.isLoading || termsQuery.isLoading ? (
+        {matrixQuery.isLoading || termsQuery.isLoading || workspaceLoading ? (
           <div className="flex justify-center py-10">
             <PencilLoader label="Carregando a avaliação" />
           </div>
+        ) : workspaceError || termsQuery.isError ? (
+          <EmptyState
+            icon={<HiOutlineClipboardDocumentCheck />}
+            title="Não foi possível carregar as etapas do ciclo letivo"
+            description={
+              termsQuery.error instanceof ApiError ? termsQuery.error.message : undefined
+            }
+            action={
+              <Button size="sm" onClick={() => termsQuery.refetch()}>
+                Tentar de novo
+              </Button>
+            }
+          />
+        ) : (termsQuery.data ?? []).length === 0 ? (
+          <EmptyState
+            icon={<HiOutlineClipboardDocumentCheck />}
+            title="Nenhuma etapa cadastrada para este ciclo letivo"
+            description="Peça ao Coordenador para configurar as etapas em Ciclo Letivo antes de avaliar esta turma."
+          />
         ) : matrixQuery.isError ? (
           <EmptyState
             icon={<HiOutlineClipboardDocumentCheck />}

@@ -9,6 +9,7 @@ import * as myChildrenService from '@/services/myChildrenService'
 import * as myAnnouncementsService from '@/services/myAnnouncementsService'
 import * as studentsService from '@/services/studentsService'
 import * as teachersService from '@/services/teachersService'
+import * as pedagoguesService from '@/services/pedagoguesService'
 import * as myClassroomsService from '@/services/myClassroomsService'
 import * as announcementsService from '@/services/announcementsService'
 import * as academicYearsService from '@/services/academicYearsService'
@@ -23,6 +24,7 @@ vi.mock('@/services/myChildrenService')
 vi.mock('@/services/myAnnouncementsService')
 vi.mock('@/services/studentsService')
 vi.mock('@/services/teachersService')
+vi.mock('@/services/pedagoguesService')
 vi.mock('@/services/myClassroomsService')
 vi.mock('@/services/announcementsService')
 vi.mock('@/services/academicYearsService')
@@ -96,6 +98,7 @@ describe('HomePage', () => {
           reportCycleId: 'cycle-1',
           teacherId: 'u-1',
           classroomId: 'classroom-1',
+          type: 'frequencia',
           status: 'pending',
           fileName: null,
           fileSize: null,
@@ -115,6 +118,7 @@ describe('HomePage', () => {
           reportCycleId: 'cycle-1',
           teacherId: 'u-1',
           classroomId: 'classroom-2',
+          type: 'avaliacao',
           status: 'submitted',
           fileName: 'relatorio.pdf',
           fileSize: 1000,
@@ -164,6 +168,10 @@ describe('HomePage', () => {
       data: [],
       meta: { page: 1, pageSize: 1, total: 5 },
     })
+    vi.mocked(pedagoguesService.listPedagogues).mockResolvedValue({
+      data: [],
+      meta: { page: 1, pageSize: 1, total: 2 },
+    })
     vi.mocked(reportSubmissionsService.fetchReportSubmissionStats).mockResolvedValue({
       total: 10,
       awaitingReview: 3,
@@ -190,11 +198,12 @@ describe('HomePage', () => {
     renderAs('coordinator')
 
     expect(screen.getByText('Turmas')).toBeInTheDocument()
-    // Card renomeado para "Equipe" — mesmo nome do item de menu lateral
-    // (antes divergiam: card dizia "Professores", menu dizia "Equipe").
-    expect(screen.getByText('Equipe')).toBeInTheDocument()
+    // Card renomeado para "Usuários" — Equipe (Professor) e Pedagogos
+    // viraram uma única tela unificada (ver UsersPage).
+    expect(screen.getByText('Usuários')).toBeInTheDocument()
     expect(await screen.findByText('42 alunos')).toBeInTheDocument()
-    expect(await screen.findByText('5')).toBeInTheDocument()
+    // Badge combina Professor (5) + Pedagogo (2) — total de usuários.
+    expect(await screen.findByText('7')).toBeInTheDocument()
     expect(await screen.findByText('3')).toBeInTheDocument()
     // Fatia 5: o dashboard existe agora — o card deixou de ser "em breve".
     const metricsLink = screen.getByText('Métricas').closest('a')
@@ -253,6 +262,7 @@ describe('HomePage', () => {
           reportCycleId: 'cycle-1',
           teacherId: 'u-1',
           classroomId: 'classroom-1',
+          type: 'frequencia',
           status: 'returned',
           fileName: 'relatorio.pdf',
           fileSize: 1000,

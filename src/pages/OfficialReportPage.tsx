@@ -12,6 +12,7 @@ import {
   fetchNetworkLogoDataUrl,
 } from '@/services/assessmentsService'
 import { buildOfficialReportPdf } from '@/utils/officialReportPdf'
+import { buildPdfFilename } from '@/utils/pdfFilename'
 
 // Relatório oficial de avaliação por Campo de Experiência (BNCC) de um
 // aluno. A tela em volta segue a identidade do app; o documento no meio
@@ -63,7 +64,7 @@ export function OfficialReportPage() {
       // não busca uma URL sozinho, precisa do dado da imagem já em base64.
       const logoDataUrl = hasLogo ? await fetchNetworkLogoDataUrl() : null
       const pdf = buildOfficialReportPdf([report], logoDataUrl)
-      pdf.save(`relatorio-${report.student.name}.pdf`)
+      pdf.save(buildPdfFilename(['relatorio', report.student.name, report.classroomName]))
     } finally {
       setIsGenerating(false)
     }

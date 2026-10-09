@@ -6,6 +6,8 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { ToastProvider } from '@/contexts/ToastContext'
 import { AssessmentFillPage } from './AssessmentFillPage'
 import * as assessmentsService from '@/services/assessmentsService'
+import * as myClassroomsService from '@/services/myClassroomsService'
+import { useAuth } from '@/hooks/useAuth'
 import type { AcademicTerm, ClassroomAssessmentMatrix } from '@/services/assessmentsService'
 
 vi.mock('@/services/assessmentsService', async (importOriginal) => {
@@ -17,6 +19,18 @@ vi.mock('@/services/assessmentsService', async (importOriginal) => {
     saveAssessmentEntries: vi.fn(),
   }
 })
+vi.mock('@/services/myClassroomsService')
+vi.mock('@/hooks/useAuth')
+
+const CLASSROOM = {
+  id: 'c-1',
+  name: 'Jardim II',
+  academicYearId: 'ay-1',
+  schoolId: 'school-1',
+  dailyLogEnabled: false,
+  status: 'active' as const,
+  createdAt: '2026-01-01T00:00:00.000Z',
+}
 
 const TERM: AcademicTerm = {
   id: 't-1',
@@ -47,7 +61,7 @@ const MATRIX: ClassroomAssessmentMatrix = {
 }
 
 function renderPage(
-  initialPath = '/my-classrooms/c-1/avaliacao',
+  initialPath = '/my-classrooms/c-1/avaliacao/preencher',
   queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } }),
 ) {
   return render(
@@ -55,7 +69,7 @@ function renderPage(
       <ToastProvider>
         <MemoryRouter initialEntries={[initialPath]}>
           <Routes>
-            <Route path="/my-classrooms/:classroomId/avaliacao" element={<AssessmentFillPage />} />
+            <Route path="/my-classrooms/:classroomId/avaliacao/preencher" element={<AssessmentFillPage />} />
           </Routes>
         </MemoryRouter>
       </ToastProvider>
@@ -65,6 +79,18 @@ function renderPage(
 
 beforeEach(() => {
   vi.clearAllMocks()
+  vi.mocked(useAuth).mockReturnValue({
+    status: 'authenticated',
+    user: { userId: 'u-1', role: 'teacher', schoolId: 'school-1', mustChangePassword: false },
+    login: vi.fn(),
+    refreshSession: vi.fn(),
+    logout: vi.fn(),
+  })
+  vi.mocked(myClassroomsService.listMyClassrooms).mockResolvedValue({
+    data: [CLASSROOM],
+    meta: { page: 1, pageSize: 100, total: 1 },
+  })
+  vi.mocked(myClassroomsService.listClassroomStudents).mockResolvedValue([])
   vi.mocked(assessmentsService.listAcademicTerms).mockResolvedValue([TERM])
   vi.mocked(assessmentsService.fetchClassroomMatrix).mockResolvedValue(MATRIX)
 })
@@ -74,7 +100,7 @@ describe('AssessmentFillPage', () => {
   // aluno" com ELE selecionado — sem isso, o clique caía sempre no modo
   // "Turma toda" ou no primeiro aluno da lista.
   it('opens focused on that one student, with no way to switch mode or student, when a studentId is passed via URL', async () => {
-    renderPage('/my-classrooms/c-1/avaliacao?studentId=s-2')
+    renderPage('/my-classrooms/c-1/avaliacao/preencher?studentId=s-2')
 
     await screen.findByText('AÇÃO 1')
     // O nome aparece no título — sem o seletor visível, é o único jeito de
@@ -105,7 +131,7 @@ describe('AssessmentFillPage', () => {
       Promise.resolve({ ...MATRIX, termId }),
     )
 
-    renderPage('/my-classrooms/c-1/avaliacao?termId=t-2')
+    renderPage('/my-classrooms/c-1/avaliacao/preencher?termId=t-2')
 
     await screen.findByText('AÇÃO 1')
     expect(screen.getByRole('combobox', { name: 'Etapa' })).toHaveValue('t-2')
@@ -115,7 +141,7 @@ describe('AssessmentFillPage', () => {
   // tela numa etapa que não existe — mesma disciplina já aplicada ao
   // studentId pré-selecionado.
   it('falls back to the first term when the preselected termId does not exist', async () => {
-    renderPage('/my-classrooms/c-1/avaliacao?termId=does-not-exist')
+    renderPage('/my-classrooms/c-1/avaliacao/preencher?termId=does-not-exist')
 
     await screen.findByText('AÇÃO 1')
     expect(screen.getByRole('combobox', { name: 'Etapa' })).toHaveValue('t-1')
@@ -125,7 +151,7 @@ describe('AssessmentFillPage', () => {
   // (?studentIds=s-1,s-2): modo de lote — sem tabs, sem seletor de aluno, e
   // sem o botão de gerar PDF (que só faz sentido pra 1 aluno).
   it('opens in batch mode, with no way to switch mode or student, when studentIds is passed via URL', async () => {
-    renderPage('/my-classrooms/c-1/avaliacao?studentIds=s-1,s-2')
+    renderPage('/my-classrooms/c-1/avaliacao/preencher?studentIds=s-1,s-2')
 
     await screen.findByText('AÇÃO 1')
     expect(
@@ -147,7 +173,7 @@ describe('AssessmentFillPage', () => {
       { id: 'e-2' },
     ])
 
-    renderPage('/my-classrooms/c-1/avaliacao?studentIds=s-1,s-2')
+    renderPage('/my-classrooms/c-1/avaliacao/preencher?studentIds=s-1,s-2')
     await screen.findByText('AÇÃO 1')
 
     const cellGroup = screen.getByRole('group', { name: 'AÇÃO 1' })
@@ -164,8 +190,31 @@ describe('AssessmentFillPage', () => {
     })
   })
 
+  // Antes, uma turma sem nenhuma etapa cadastrada (ciclo recém-criado, ou
+  // ano letivo sem configurar ainda) deixava a tela em branco, repetindo a
+  // mesma consulta falha a cada visita, sem explicar o motivo — exatamente
+  // o sintoma do bug real reportado (várias requisições falhando sem
+  // mensagem nenhuma pro professor).
+  it('shows a clear empty state when the classroom academic year has no terms yet', async () => {
+    vi.mocked(assessmentsService.listAcademicTerms).mockResolvedValue([])
+
+    renderPage()
+
+    expect(
+      await screen.findByText('Nenhuma etapa cadastrada para este ciclo letivo'),
+    ).toBeInTheDocument()
+    expect(assessmentsService.fetchClassroomMatrix).not.toHaveBeenCalled()
+  })
+
+  it('resolves terms from the classroom academic year, never a server-guessed "current" cycle', async () => {
+    renderPage()
+
+    await screen.findByText('AÇÃO 1')
+    expect(assessmentsService.listAcademicTerms).toHaveBeenCalledWith('ay-1')
+  })
+
   it('shows the normal mode tabs when there is no preselected student', async () => {
-    renderPage('/my-classrooms/c-1/avaliacao')
+    renderPage('/my-classrooms/c-1/avaliacao/preencher')
 
     expect(await screen.findByRole('tab', { name: 'Turma toda' })).toBeInTheDocument()
     expect(screen.getByRole('tab', { name: 'Por aluno' })).toBeInTheDocument()
@@ -208,7 +257,7 @@ describe('AssessmentFillPage', () => {
       { id: 'entry-1' },
     ])
 
-    renderPage('/my-classrooms/c-1/avaliacao', queryClient)
+    renderPage('/my-classrooms/c-1/avaliacao/preencher', queryClient)
     await screen.findByText('AÇÃO 1')
 
     const cellGroup = screen.getByRole('group', { name: 'Ana — AÇÃO 1' })

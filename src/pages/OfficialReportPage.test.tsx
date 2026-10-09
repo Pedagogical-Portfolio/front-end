@@ -94,7 +94,7 @@ describe('OfficialReportPage', () => {
       )
     })
     expect(assessmentsService.fetchNetworkLogoDataUrl).not.toHaveBeenCalled()
-    expect(saveMock).toHaveBeenCalledWith('relatorio-Maria Silva.pdf')
+    expect(saveMock).toHaveBeenCalledWith('relatorio-maria-silva-jardim-ii.pdf')
   })
 
   it('fetches the logo as a data URL (not an object URL) before generating, when one is configured', async () => {

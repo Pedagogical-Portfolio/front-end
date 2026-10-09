@@ -9,6 +9,7 @@ import {
   fetchNetworkLogoDataUrl,
 } from '@/services/assessmentsService'
 import { buildOfficialReportPdf } from '@/utils/officialReportPdf'
+import { buildPdfFilename } from '@/utils/pdfFilename'
 
 // Gera um único PDF com o relatório oficial de um ou vários alunos, um após
 // o outro — o mesmo mecanismo "selecionar de um a vários" que a tela de
@@ -60,7 +61,7 @@ export function BulkOfficialReportPage() {
       const hasLogo = reports.some((report) => report.network.hasLogo)
       const logoDataUrl = hasLogo ? await fetchNetworkLogoDataUrl() : null
       const pdf = buildOfficialReportPdf(reports, logoDataUrl)
-      pdf.save(`relatorios-turma-${studentIds.length}-alunos.pdf`)
+      pdf.save(buildPdfFilename(['relatorios-turma', classroomName, studentIds.length, 'alunos']))
     } finally {
       setIsGenerating(false)
     }
