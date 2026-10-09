@@ -187,7 +187,6 @@ describe('StudentImportModal', () => {
       newClassroom: {
         name: 'Maternal III',
         academicYearId: 'year-1',
-        dailyLogEnabled: false,
       },
     })
   })

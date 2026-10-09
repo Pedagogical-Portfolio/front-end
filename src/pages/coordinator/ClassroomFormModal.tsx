@@ -3,13 +3,12 @@ import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { HiOutlineRectangleStack } from 'react-icons/hi2'
-import { Button, Checkbox, Input, Select, Modal, type SelectOption } from '@/components/ui'
+import { Button, Input, Select, Modal, type SelectOption } from '@/components/ui'
 import type { Classroom, CreateClassroomInput } from '@/services/classroomsService'
 
 const schema = z.object({
   name: z.string().min(1, 'Informe o nome da turma'),
   academicYearId: z.string().min(1, 'Selecione o ciclo letivo'),
-  dailyLogEnabled: z.boolean(),
 })
 
 type FormValues = z.infer<typeof schema>
@@ -39,7 +38,7 @@ export function ClassroomFormModal({
     formState: { errors, isSubmitting },
   } = useForm<FormValues>({
     resolver: zodResolver(schema),
-    defaultValues: { name: '', academicYearId: '', dailyLogEnabled: false },
+    defaultValues: { name: '', academicYearId: '' },
   })
 
   useEffect(() => {
@@ -47,7 +46,6 @@ export function ClassroomFormModal({
     reset({
       name: classroom?.name ?? '',
       academicYearId: classroom?.academicYearId ?? '',
-      dailyLogEnabled: classroom?.dailyLogEnabled ?? false,
     })
   }, [isOpen, classroom, reset])
 
@@ -87,13 +85,6 @@ export function ClassroomFormModal({
           error={errors.academicYearId?.message}
           {...register('academicYearId')}
         />
-        <div className="mt-2">
-          <Checkbox
-            label="Ativar Relatório Diário"
-            description="Sono, alimentação, higiene e humor — recomendado para berçário/maternal."
-            {...register('dailyLogEnabled')}
-          />
-        </div>
       </form>
     </Modal>
   )

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useMutation, useQuery } from '@tanstack/react-query'
 import { HiOutlineArrowDownTray, HiOutlineArrowUpTray } from 'react-icons/hi2'
-import { Button, Checkbox, Input, Modal, Select, Spinner, Tabs } from '@/components/ui'
+import { Button, Input, Modal, Select, Spinner, Tabs } from '@/components/ui'
 import { useToast } from '@/hooks/useToast'
 import { ApiError } from '@/services/apiClient'
 import {
@@ -39,7 +39,6 @@ export function StudentImportModal({ isOpen, onClose, onImported }: StudentImpor
   const [classroomId, setClassroomId] = useState('')
   const [newClassroomName, setNewClassroomName] = useState('')
   const [newClassroomYearId, setNewClassroomYearId] = useState('')
-  const [newClassroomDailyLog, setNewClassroomDailyLog] = useState(false)
 
   const previewMutation = useMutation({ mutationFn: previewStudentImport })
   const confirmMutation = useMutation({
@@ -65,7 +64,6 @@ export function StudentImportModal({ isOpen, onClose, onImported }: StudentImpor
     setClassroomId('')
     setNewClassroomName('')
     setNewClassroomYearId('')
-    setNewClassroomDailyLog(false)
     previewMutation.reset()
     confirmMutation.reset()
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -98,7 +96,6 @@ export function StudentImportModal({ isOpen, onClose, onImported }: StudentImpor
             newClassroom: {
               name: newClassroomName.trim(),
               academicYearId: newClassroomYearId,
-              dailyLogEnabled: newClassroomDailyLog,
             },
           }),
     })
@@ -212,14 +209,6 @@ export function StudentImportModal({ isOpen, onClose, onImported }: StudentImpor
                     value={newClassroomYearId}
                     onChange={(event) => setNewClassroomYearId(event.target.value)}
                   />
-                  <div className="mt-1">
-                    <Checkbox
-                      label="Ativar Relatório Diário"
-                      description="Sono, alimentação, higiene e humor — recomendado para berçário/maternal."
-                      checked={newClassroomDailyLog}
-                      onChange={(event) => setNewClassroomDailyLog(event.target.checked)}
-                    />
-                  </div>
                 </div>
               )}
             </div>

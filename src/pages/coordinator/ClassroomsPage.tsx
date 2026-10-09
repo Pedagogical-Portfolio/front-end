@@ -207,18 +207,6 @@ export function ClassroomsPage() {
       ),
     },
     {
-      key: 'dailyLog',
-      header: 'Relatório Diário',
-      render: (item) => (
-        <StatusDot
-          active={item.dailyLogEnabled}
-          activeLabel="Ativo"
-          inactiveLabel="Inativo"
-          className="text-slate-mid"
-        />
-      ),
-    },
-    {
       key: 'status',
       header: 'Status',
       sortKey: 'status',
