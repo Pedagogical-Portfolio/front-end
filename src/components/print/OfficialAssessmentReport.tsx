@@ -4,29 +4,16 @@ import type {
   StudentOfficialReport,
 } from '@/services/assessmentsService'
 
-// Reprodução do relatório oficial impresso da secretaria (avaliação por
-// Campo de Experiência / BNCC).
-//
-// EXCEÇÃO CONSCIENTE à identidade visual do app: este componente usa a
-// paleta e a tipografia do DOCUMENTO DE GOVERNO (cabeçalhos amarelo/ciano/
-// verde, texto em caixa alta justificado, bordas pretas), não a estética de
-// sala de aula do sistema. O objetivo declarado é que o PDF gerado seja
-// praticamente indistinguível do papel que a secretaria já usa — o design
-// system governa a tela ao redor, não o documento em si. As cores vivem em
-// tokens `--color-official-*` no index.css, nunca em valores arbitrários.
+// Exceção consciente ao design system: reproduz a paleta do documento de governo (tokens --color-official-*).
 
 interface OfficialHeaderProps {
   report: StudentOfficialReport
-  // Object URL do logo já baixado com autenticação (ver
-  // fetchNetworkLogoObjectUrl) — a rota do logo é protegida, então um
-  // <img src> apontando direto para a API não funcionaria.
+  // Object URL do logo baixado com autenticação: a rota é protegida, e um <img src> direto não funciona.
   logoUrl?: string | null
 }
 
 function OfficialHeader({ report, logoUrl }: OfficialHeaderProps) {
   const { network } = report
-  // Sem identidade configurada, o documento sai com cabeçalho neutro
-  // (Cenário 1): só o nome da escola, sem logo e sem textos de prefeitura.
   const hasInstitutionalIdentity = Boolean(
     network.brandLine ||
       network.headerLine1 ||
@@ -74,8 +61,7 @@ function OfficialFooter({ report }: OfficialHeaderProps) {
   )
 }
 
-// Uma tabela por Campo de Experiência — o bloco que NUNCA pode ser cortado
-// entre duas páginas (por isso a paginação é medida, ver OfficialReportPages).
+// Bloco que nunca pode ser cortado entre páginas (a paginação é medida).
 function ExperienceFieldTable({
   block,
   report,
@@ -94,20 +80,7 @@ function ExperienceFieldTable({
       <h2 className="text-xs font-medium tracking-wide uppercase">
         CAMPO DE EXPERIÊNCIA: {block.experienceField.toUpperCase()}
       </h2>
-      {/*
-        SEM `table-fixed`, de propósito: é a causa confirmada da sobreposição
-        de texto no PDF gerado. Com `table-fixed` + `border-collapse` e uma
-        célula cujo texto quebra em várias linhas, o `html2canvas` mede a
-        altura da linha ANTES do texto terminar de quebrar e pinta a linha
-        seguinte por cima — a célula em si ficava certa na tela, só a
-        exportação saía errada. Nenhuma outra tabela de impressão do projeto
-        usa `table-fixed` (ver PrintableTable/StudentReportBody), e são
-        justamente essas que sempre exportaram corretamente.
-        Em `table-layout: auto`, a largura das colunas de etapa continua
-        fixa (o conteúdo — C/PC/NC — nunca precisa de mais que isso), e a
-        altura de cada linha volta a ser calculada pelo `html2canvas` a
-        partir do conteúdo real, crescendo o quanto for preciso.
-      */}
+      {/* Sem `table-fixed`: com ele o html2canvas pinta a linha seguinte por cima no PDF. */}
       <table className="w-full border-collapse">
         <thead>
           <tr>
@@ -129,17 +102,7 @@ function ExperienceFieldTable({
         <tbody>
           {block.actions.map((action) => (
             <tr key={action.id}>
-              {/* Caixa alta, alinhado à esquerda (não justificado). A
-                  pré-visualização em tela com text-justify sempre saiu
-                  perfeita — o navegador sabe justificar; quem não sabe é o
-                  html2canvas, que reimplementa layout de texto por conta
-                  própria pra pintar no canvas e não recalcula a
-                  justificação corretamente. O resultado no PDF era texto
-                  de uma linha sobrepondo a linha seguinte, mesmo com a
-                  altura da linha já correta (bug diferente do que o
-                  table-fixed causava, embora com sintoma parecido).
-                  Alinhado à esquerda funciona nos dois — tela e PDF —
-                  porque não depende de recálculo de espaçamento. */}
+              {/* Alinhado à esquerda: o html2canvas não justifica texto corretamente no PDF. */}
               <td className="border border-official-border px-1 py-0.5 text-left text-2xs leading-tight uppercase">
                 {action.text}
               </td>
@@ -148,7 +111,6 @@ function ExperienceFieldTable({
                   key={term.id}
                   className="border border-official-border px-1 py-0.5 text-center text-xs"
                 >
-                  {/* Vazio = etapa ainda não avaliada, nunca um código. */}
                   {report.situations[`${action.id}:${term.id}`] ?? ''}
                 </td>
               ))}
@@ -192,12 +154,7 @@ export function IdentificationBlock({ report }: OfficialHeaderProps) {
   )
 }
 
-// Ordem e texto exatos do documento oficial (página recebida depois da
-// primeira leva) — NC, PC, C nessa ordem, com a "Descrição da avaliação"
-// literal. Não reaproveita ASSESSMENT_SITUATION_LABELS porque aquele objeto
-// governa também a ordem dos botões na tela de preenchimento (C, PC, NC) —
-// mudar a ordem ali só porque a legenda do papel é diferente reordenaria
-// botões que não têm nada a ver com este documento.
+// Ordem e texto exatos do documento (NC, PC, C), diferente da ordem dos botões na tela.
 const OFFICIAL_LEGEND_ROWS: { code: string; name: string; description: string }[] = [
   {
     code: 'NC',
@@ -217,8 +174,6 @@ const OFFICIAL_LEGEND_ROWS: { code: string; name: string; description: string }[
   },
 ]
 
-// Fica junto das assinaturas, no fim do documento — não com a
-// identificação no início. É onde ela aparece no papel de verdade.
 export function LegendBlock() {
   return (
     <section className="mb-4">
@@ -279,9 +234,7 @@ export interface OfficialPageProps {
   children: React.ReactNode
 }
 
-// Uma folha A4. O tamanho fixo em milímetros (via style, não classe) é o
-// que garante que o canvas gerado tenha a proporção exata de uma A4 — o
-// PDF então recebe a página inteira, sem corte por altura.
+// Tamanho em mm via style: garante a proporção exata de A4 no canvas.
 export const OfficialPage = forwardRef<HTMLDivElement, OfficialPageProps>(
   function OfficialPage({ report, logoUrl, children }, ref) {
     return (
@@ -292,9 +245,7 @@ export const OfficialPage = forwardRef<HTMLDivElement, OfficialPageProps>(
         className="flex flex-col bg-white px-8 py-6 font-sans text-slate-dark"
       >
         <OfficialHeader report={report} logoUrl={logoUrl} />
-        {/* `data-official-content` delimita a área útil: a paginação mede a
-            diferença entre a folha e este bloco para saber quanto o
-            cabeçalho/rodapé/padding já consomem. */}
+        {/* Delimita a área útil que a paginação mede. */}
         <div data-official-content className="flex-1">
           {children}
         </div>

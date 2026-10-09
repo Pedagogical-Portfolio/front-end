@@ -12,12 +12,7 @@ export interface SignatureLine {
   label: string
 }
 
-// Identidade da escola/rede — mesmo dado que o cabeçalho do relatório
-// oficial da BNCC já usa (OfficialHeader, components/print/OfficialAssessmentReport.tsx),
-// aqui SEM a paleta/layout exclusivos daquele documento (decisão
-// confirmada: só a identidade é reaproveitada, não a "exceção consciente"
-// de cor do documento de governo). Quando nada está configurado, mostra só
-// o nome — mesmo fallback "cabeçalho neutro" do relatório oficial.
+// Reaproveita só a identidade do relatório oficial, não a paleta dele.
 export interface PrintableSheetIdentity {
   name: string
   brandLine: string | null
@@ -30,9 +25,8 @@ export interface PrintableSheetIdentity {
 export interface PrintableSheetProps {
   title: string
   subtitle?: string
-  // Pares rótulo→valor do cabeçalho (turma, período, total de linhas).
   facts?: { label: string; value: string }[]
-  // Controles que ficam na tela e somem no PDF (filtros, voltar).
+  // Ficam na tela e somem no PDF.
   controls?: ReactNode
   downloadDisabled?: boolean
   downloadLabel?: string
@@ -51,20 +45,10 @@ function formatIssuedAt(): string {
   })
 }
 
-const PDF_PAGE_WIDTH_MM = 210 // A4
-const PDF_PAGE_HEIGHT_MM = 297 // A4
+const PDF_PAGE_WIDTH_MM = 210
+const PDF_PAGE_HEIGHT_MM = 297
 
-// Baixa o conteúdo como PDF de verdade em vez de abrir o diálogo de
-// impressão do navegador (decisão revista — a versão anterior dependia da
-// pessoa escolher "Salvar como PDF" na caixa de impressão, o que não ficou
-// claro como "baixar o arquivo"). html2canvas tira uma "foto" do documento
-// já renderizado na tela — reaproveita 100% do layout/CSS existente — e o
-// jsPDF fatia essa imagem em páginas do tamanho de uma folha A4, já que o
-// canvas resultante não tem paginação própria. Limitação conhecida: como o
-// corte é por altura fixa, um bloco de conteúdo bem no limite de uma página
-// pode ficar dividido entre duas — aceitável pelo ganho de não precisar de
-// uma biblioteca de PDF vetorial (que exigiria reescrever o conteúdo das
-// telas imprimíveis num sistema de layout separado do Tailwind).
+// O html2canvas fotografa o DOM e o jsPDF fatia em páginas A4; um bloco no limite pode ficar dividido (limitação aceita).
 async function buildPdfFromElement(element: HTMLElement): Promise<jsPDF | null> {
   const canvas = await html2canvas(element, {
     scale: 2,
@@ -123,8 +107,6 @@ async function downloadElementAsPdf(element: HTMLElement, fileName: string): Pro
   pdf.save(fileName)
 }
 
-// Moldura comum de todo documento baixável: cabeçalho, dados de emissão,
-// corpo e assinaturas.
 export function PrintableSheet({
   title,
   subtitle,
@@ -139,10 +121,6 @@ export function PrintableSheet({
   const articleRef = useRef<HTMLElement>(null)
   const [isGenerating, setIsGenerating] = useState(false)
 
-  // Identidade da escola buscada aqui dentro — não pelas páginas que usam
-  // PrintableSheet — pra ser exatamente um componente único e
-  // compartilhado (nenhum outro lugar do sistema precisa saber que esse
-  // dado existe). Mesma fonte que a tela de "Identidade" da rede já grava.
   const networkQuery = useQuery({
     queryKey: ['education-network'],
     queryFn: fetchEducationNetwork,
@@ -174,10 +152,7 @@ export function PrintableSheet({
       }
     : undefined
 
-  // Espera o logo carregar antes de liberar o download — html2canvas
-  // fotografa o DOM como está no momento do clique; sem essa espera, um
-  // clique rápido geraria o PDF sem a logo (mesma cautela já usada em
-  // OfficialReportPage).
+  // Espera o logo: o html2canvas fotografa o DOM no momento do clique.
   const isWaitingForLogo = hasLogo && logoQuery.isLoading
 
   const handleDownload = async () => {
@@ -214,13 +189,6 @@ export function PrintableSheet({
         )}
       >
         <header className="print-block mb-6 border-b-2 border-chalkboard pb-4">
-          {/* Letreiro institucional: logo+nome à ESQUERDA, bloco de
-              endereço/secretaria à DIREITA — mesmo layout do cabeçalho do
-              relatório oficial (utils/officialReportPdf.ts#drawHeader), pra
-              todo PDF do sistema ter a mesma "cara". Antes, o bloco de
-              headerLine1-3 ficava empilhado embaixo do título, à esquerda —
-              o "invertido" relatado: metade do padrão de referência, do
-              lado errado. */}
           <div className="flex items-start justify-between gap-4">
             <div className="flex min-w-0 items-start gap-3">
               {identity?.logoUrl ? (

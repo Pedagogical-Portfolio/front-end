@@ -9,13 +9,10 @@ export interface PrintableTableProps<T> {
   columns: PrintableColumn<T>[]
   items: T[]
   getRowKey: (item: T) => string
-  // Colunas em branco para preencher à mão no papel (presença, observação).
   writeInColumns?: string[]
 }
 
-// Tabela de documento: texto puro, sem botão nem badge. Não reaproveita a
-// DataTable porque aquela renderiza ReactNode (ações, avatares) e vira
-// borrão no papel — aqui cada coluna devolve string.
+// Não usa DataTable: ReactNode (ações, avatares) vira borrão no papel.
 export function PrintableTable<T>({
   columns,
   items,
@@ -56,8 +53,6 @@ export function PrintableTable<T>({
               </td>
             ))}
             {writeInColumns.map((header) => (
-              // Altura maior que a da célula de texto: é espaço para escrever
-              // à mão, não para exibir valor.
               <td key={header} className="py-2.5 pr-3">
                 <span className="block h-7 border-b border-dotted border-slate-soft" />
               </td>

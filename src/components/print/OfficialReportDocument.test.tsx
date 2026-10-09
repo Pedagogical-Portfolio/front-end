@@ -35,18 +35,7 @@ function buildReport(): StudentOfficialReport {
 }
 
 describe('OfficialReportDocument', () => {
-  // Regressão original: dois useLayoutEffect competiam no mesmo commit — o
-  // efeito "resetar ao trocar de aluno" disparava também na MONTAGEM (todo
-  // efeito roda ao menos uma vez, não importa a dependência) e sobrescrevia
-  // de volta pra null o resultado que o efeito de medição acabara de
-  // calcular. O documento ficava preso pra sempre na passagem de medição
-  // (invisível de propósito) e "Baixar PDF" não tinha nenhuma página pra
-  // exportar. Renderizado dentro de <StrictMode>, igual ao app de verdade
-  // (ver main.tsx) — a 1ª correção (uma flag booleana "já passou da
-  // primeira vez") continuava quebrada sob StrictMode, que roda todo
-  // useLayoutEffect DUAS vezes de propósito em desenvolvimento; a flag já
-  // estaria "passada" na 2ª chamada mesmo sem `report` ter mudado de fato.
-  // Um teste sem <StrictMode> não pega essa classe de bug.
+  // Renderizado em <StrictMode>: sem ele o teste não pega a execução dupla dos efeitos.
   it('leaves the measuring pass and reports pages ready, instead of staying stuck forever', async () => {
     const onPagesReady = vi.fn()
     render(

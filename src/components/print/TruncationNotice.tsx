@@ -3,8 +3,7 @@ export interface TruncationNoticeProps {
   total: number
 }
 
-// Vai para o papel de propósito: quem recebe a folha precisa saber que ela
-// não contém a lista inteira, senão trata um documento parcial como completo.
+// Vai para o papel de propósito: quem recebe precisa saber que a lista é parcial.
 export function TruncationNotice({ shown, total }: TruncationNoticeProps) {
   return (
     <p className="print-block mb-4 rounded-lg border-soft border-pencil-deep/30 bg-pencil-soft px-4 py-3 text-sm text-pencil-deep">

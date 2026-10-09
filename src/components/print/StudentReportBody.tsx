@@ -9,10 +9,6 @@ export interface StudentReportBodyProps {
   report: StudentReport
 }
 
-// Miolo do portfólio de um aluno: mapa de crescimento + quadro consolidado
-// da BNCC + registros em ordem cronológica. Compartilhado entre o relatório
-// individual e o portfólio da turma inteira, para que os dois documentos
-// nunca divirjam.
 export function StudentReportBody({ report }: StudentReportBodyProps) {
   return (
     <>

@@ -27,10 +27,6 @@ export interface PrintableListViewProps<T> {
   writeInColumns?: string[]
 }
 
-// Documento imprimível de qualquer listagem paginada. Concentra o que todas
-// as listas em papel repetem — buscar todas as páginas, estados de
-// carregando/erro/vazio, aviso de truncamento e a moldura — para que cada
-// documento novo seja só configuração de colunas.
 export function PrintableListView<T>({
   queryKey,
   fetchPage,
