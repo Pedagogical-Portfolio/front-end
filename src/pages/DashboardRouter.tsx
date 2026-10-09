@@ -2,11 +2,7 @@ import { lazy, Suspense } from 'react'
 import { PencilLoader } from '@/components/ui'
 import { useAuth } from '@/hooks/useAuth'
 
-// Uma só rota (/dashboard) para os dois papéis, igual ao que a Home já faz
-// por role — o dashboard do Coordenador (nível turma) e o do Diretor
-// (nível institucional) são páginas totalmente diferentes, não uma view
-// condicional dentro da mesma. Os dois import()s são lazy: cada um só
-// baixa o próprio bundle de recharts, nunca os dois juntos.
+// Imports lazy: cada dashboard baixa só o próprio bundle de recharts.
 const CoordinatorDashboardPage = lazy(() =>
   import('@/pages/coordinator/DashboardPage').then((module) => ({
     default: module.DashboardPage,

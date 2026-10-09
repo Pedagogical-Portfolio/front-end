@@ -103,10 +103,6 @@ describe('BulkOfficialReportPage', () => {
     await waitFor(() => expect(downloadButton).not.toBeDisabled())
   })
 
-  // Regressão do bug real: a busca do logo institucional disparando
-  // incondicionalmente derrubava com 404 quando a rede não tem logo
-  // configurado (Cenário 1). Só deve ser chamada se algum relatório
-  // carregado sinalizar `network.hasLogo`.
   it('only fetches the logo when at least one loaded report has one configured', async () => {
     renderPage()
     const downloadButton = await screen.findByRole('button', { name: 'Baixar PDF' })

@@ -11,16 +11,7 @@ import {
 import { buildOfficialReportPdf } from '@/utils/officialReportPdf'
 import { buildPdfFilename } from '@/utils/pdfFilename'
 
-// Gera um único PDF com o relatório oficial de um ou vários alunos, um após
-// o outro — o mesmo mecanismo "selecionar de um a vários" que a tela de
-// turma já usa para registro em lote, aplicado ao relatório oficial.
-//
-// O documento é desenhado com jsPDF (texto vetorial), não mais fotografando
-// o DOM de cada aluno — antes esta tela montava um <OfficialReportDocument>
-// inteiro por aluno fora da tela só pra medir a paginação, com uma janela
-// de concorrência pra não travar em turmas grandes. Sem html2canvas nesse
-// caminho, não há mais nada pra medir: só buscar os dados de cada aluno e
-// desenhar — muito mais simples e sem a classe de bugs que vinha daí.
+// Desenhado com jsPDF (texto vetorial), sem fotografar o DOM de cada aluno.
 export function BulkOfficialReportPage() {
   const { classroomId = '' } = useParams()
   const navigate = useNavigate()
@@ -39,18 +30,12 @@ export function BulkOfficialReportPage() {
     })),
   })
 
-  // `!query.isFetching` (não só `isSuccess`): quando o cache chega aqui já
-  // invalidado (ver AssessmentFillPage — salvar invalida
-  // ['official-report', studentId] de cada aluno afetado), react-query
-  // busca de novo no mount mas continua mostrando o retrato antigo durante
-  // essa busca (stale-while-revalidate). Sem essa checagem, o botão
-  // liberava com o retrato de antes de salvar.
+  // !isFetching: com o cache invalidado, o retrato antigo aparece durante a nova busca (stale-while-revalidate).
   const allLoaded = reportQueries.every(
     (query) => query.isSuccess && !query.isFetching,
   )
   const anyErrored = reportQueries.some((query) => query.isError)
-  // O nome da turma não vem da URL — só existe dentro de cada relatório já
-  // carregado. Sem isso o breadcrumb mostrava o texto literal "Turma".
+  // O nome da turma só existe dentro dos relatórios carregados.
   const classroomName = reportQueries.find((query) => query.data)?.data?.classroomName
 
   const download = async () => {

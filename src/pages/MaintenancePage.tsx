@@ -6,11 +6,6 @@ export interface MaintenancePageProps {
   message?: string | null
 }
 
-// Tela pública mostrada sempre que o backend recusa uma requisição com
-// MAINTENANCE_MODE (flag no banco ou variável de ambiente — as duas levam
-// aqui, o motivo não importa pra quem está do lado de fora). Sem
-// navegação, sem ação — só a mensagem, mesma identidade visual de
-// LoginPage/ChangePasswordPage.
 export function MaintenancePage({ message }: MaintenancePageProps) {
   return (
     <div className="flex min-h-screen items-center justify-center bg-chalk px-4 py-10">

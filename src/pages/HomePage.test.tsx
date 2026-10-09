@@ -139,9 +139,6 @@ describe('HomePage', () => {
     renderAs('teacher')
 
     expect(await screen.findByText('Meus relatórios')).toBeInTheDocument()
-    // Só a entrega 'pending' conta — 'submitted' já saiu das mãos do
-    // professor, está com quem revisa. O badge só aparece depois que a
-    // query resolve, por isso findByText (espera), não getByText.
     expect(await screen.findByText('1')).toBeInTheDocument()
   })
 
@@ -198,14 +195,10 @@ describe('HomePage', () => {
     renderAs('coordinator')
 
     expect(screen.getByText('Turmas')).toBeInTheDocument()
-    // Card renomeado para "Usuários" — Equipe (Professor) e Pedagogos
-    // viraram uma única tela unificada (ver UsersPage).
     expect(screen.getByText('Usuários')).toBeInTheDocument()
     expect(await screen.findByText('42 alunos')).toBeInTheDocument()
-    // Badge combina Professor (5) + Pedagogo (2) — total de usuários.
     expect(await screen.findByText('7')).toBeInTheDocument()
     expect(await screen.findByText('3')).toBeInTheDocument()
-    // Fatia 5: o dashboard existe agora — o card deixou de ser "em breve".
     const metricsLink = screen.getByText('Métricas').closest('a')
     expect(metricsLink).toHaveAttribute('href', '/dashboard')
   })
@@ -222,7 +215,6 @@ describe('HomePage', () => {
 
     expect(screen.getByText('Painel de relatórios')).toBeInTheDocument()
     expect(await screen.findByText('62% entregue')).toBeInTheDocument()
-    // Fatia 6: o dashboard institucional existe agora.
     const dashboardLink = screen.getByText('Dashboard geral').closest('a')
     expect(dashboardLink).toHaveAttribute('href', '/dashboard')
   })
@@ -282,19 +274,15 @@ describe('HomePage', () => {
 
     renderAs('teacher')
 
-    // Banner (TodayHighlights) — sempre visível, não é dispensável.
     expect(await screen.findByText(/relatório\(s\) devolvido\(s\)/)).toBeInTheDocument()
 
-    // Modal — aparece ao entrar, junto do banner.
     expect(await screen.findByRole('dialog', { name: 'Relatório devolvido' })).toBeInTheDocument()
     expect(
       screen.getByText('Faltou avaliar o campo "O eu, o outro e o nós".'),
     ).toBeInTheDocument()
 
-    // Dispensável — fecha nesta visita, sem travar a tela.
     await userEvent.click(screen.getByRole('button', { name: 'Depois' }))
     expect(screen.queryByRole('dialog', { name: 'Relatório devolvido' })).not.toBeInTheDocument()
-    // O banner continua visível mesmo com o modal fechado.
     expect(screen.getByText(/relatório\(s\) devolvido\(s\)/)).toBeInTheDocument()
   })
 })

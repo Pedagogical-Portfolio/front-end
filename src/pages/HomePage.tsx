@@ -87,10 +87,6 @@ function buildPendingConfirmationHighlight(announcements: Announcement[]): Today
   }
 }
 
-// Aviso "bem explícito" pedido pro Professor quando um relatório é
-// devolvido — o banner sozinho (TodayHighlights) já não é discreto, mas
-// não é dispensável; o modal (ReturnedReportsModal, abaixo) é a segunda
-// camada, mais difícil de ignorar ao entrar. Link direto pra onde reenviar.
 function buildReturnedReportsHighlight(count: number): TodayHighlightItem | null {
   if (count === 0) return null
   return {
@@ -107,11 +103,7 @@ function buildReturnedReportsHighlight(count: number): TodayHighlightItem | null
   }
 }
 
-// Modal ao entrar, junto do banner (pedido explícito: "os dois"). Dispensável
-// nesta visita — fecha via estado local, nunca localStorage — porque precisa
-// voltar a aparecer sozinho na próxima visita enquanto o relatório continuar
-// devolvido; "lembrar que já fechei" permanentemente reproduziria o mesmo
-// problema de aviso que passa despercebido que motivou o pedido.
+// Fecha só nesta visita (estado local, nunca localStorage): reaparece enquanto o relatório seguir devolvido.
 function ReturnedReportsModal({
   submissions,
   onClose,
@@ -166,10 +158,7 @@ function ReturnedReportsModal({
   )
 }
 
-// Grid da Home: 2 colunas no mobile, 3-4 no desktop (seção 1.1 do plano de
-// acessibilidade) — diferente do CardGrid de listas de registro, que é
-// 1 coluna no mobile de propósito (lê parágrafo). Aqui os cards são curtos
-// e a tela de entrada ganha mais com densidade do que com respiro.
+// 2 colunas no mobile: cards curtos, a tela de entrada ganha com densidade.
 const GRID_CLASSES = 'grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4'
 
 interface QuickAction {
@@ -178,9 +167,6 @@ interface QuickAction {
   icon: ReactNode
 }
 
-// Atalhos pras tarefas mais frequentes do dia a dia, direto na Início —
-// sem eles, chegar em "criar algo" sempre passa por abrir a tela de lista
-// primeiro, mesmo pra quem já sabe exatamente o que quer fazer.
 function QuickActions({ actions }: { actions: QuickAction[] }) {
   const navigate = useNavigate()
   return (
@@ -225,8 +211,7 @@ function TeacherHome() {
     buildPendingConfirmationHighlight(announcementsQuery.data?.data ?? []),
   ].filter((item): item is TodayHighlightItem => item !== null)
 
-  // Só 'pending' e 'returned' pedem uma ação do professor agora — 'submitted'
-  // e 'in_review' já saíram das mãos dele, estão com quem revisa.
+  // Só 'pending' e 'returned' pedem ação do professor; o resto está com quem revisa.
   const awaitingMyAction = (reportSubmissionsQuery.data?.data ?? []).filter(
     (item) => item.status === 'pending' || item.status === 'returned',
   ).length
@@ -319,8 +304,7 @@ function CoordinatorHome() {
     () => window.localStorage.getItem(SETUP_CHECKLIST_DISMISSED_KEY) === '1',
   )
 
-  // pageSize maior que o necessário só pra contagem porque também alimenta
-  // o cálculo de aniversariantes — evita uma segunda chamada à mesma rota.
+  // pageSize maior porque também alimenta os aniversariantes (evita uma segunda chamada).
   const studentsQuery = useQuery({
     queryKey: ['students', 'lookup', 'active'],
     queryFn: () => listStudents({ pageSize: LOOKUP_SIZE, status: 'active' }),
@@ -329,8 +313,6 @@ function CoordinatorHome() {
     queryKey: ['teachers', 'count'],
     queryFn: () => listTeachers({ pageSize: 1 }),
   })
-  // Atalho "Usuários" mostra o total combinado (Professor + Pedagogo) —
-  // as duas telas viraram uma só (ver UsersPage).
   const pedagoguesCountQuery = useQuery({
     queryKey: ['pedagogues', 'count'],
     queryFn: () => listPedagogues({ pageSize: 1 }),
@@ -343,10 +325,7 @@ function CoordinatorHome() {
     queryKey: ['announcements', 'lookup'],
     queryFn: () => listAnnouncements({ pageSize: LOOKUP_SIZE }),
   })
-  // Contagens leves (pageSize 1) só pra saber se a escola já passou de cada
-  // passo — não precisamos dos dados, só do `meta.total`. Desabilitadas
-  // assim que a checklist já estiver completa/ocultada, pra não continuar
-  // gastando 3 requests por visita à Início numa escola já em uso.
+  // pageSize 1: só o meta.total importa; desligadas quando a checklist some.
   const checklistEnabled = !checklistDismissed
   const academicYearsCountQuery = useQuery({
     queryKey: ['academic-years', 'count'],
@@ -396,9 +375,6 @@ function CoordinatorHome() {
       to: '/students',
     },
   ]
-  // Só mostra enquanto os dados já chegaram e falta pelo menos um passo —
-  // nada de piscar a checklist e sumir com ela num primeiro render sem
-  // dado nenhum ainda.
   const setupQueriesLoaded =
     academicYearsCountQuery.isSuccess &&
     classroomsCountQuery.isSuccess &&
@@ -499,11 +475,7 @@ function PrincipalHome() {
     queryFn: () => fetchReportSubmissionStats(),
   })
 
-  // Sem resumo de aniversariantes aqui de propósito: `GET /students` é
-  // exclusivo do Coordenador (RBAC), e o Diretor nunca deveria ver
-  // identidade individual de aluno mesmo que o endpoint permitisse (mesma
-  // regra já aplicada em "Alunos sem registro" nas Métricas, que soma por
-  // turma sem nomear ninguém).
+  // Sem aniversariantes para o Diretor: GET /students é só do Coordenador, e o Diretor não vê aluno individual.
   return (
     <>
       <QuickActions
@@ -557,10 +529,6 @@ function SupportHome() {
   )
 }
 
-// Tela inicial pós-login: cards grandes por perfil, não uma listagem
-// (seção 1.1 do plano de acessibilidade) — cada card é a porta de entrada
-// para a ação principal daquele papel, com ícone e descrição claros para
-// quem tem pouca familiaridade com o sistema.
 export function HomePage() {
   const { user } = useAuth()
 

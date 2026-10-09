@@ -49,11 +49,6 @@ function buildReport(overrides: Partial<StudentOfficialReport> = {}): StudentOff
 }
 
 function renderPage(queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })) {
-  // Duas entradas no histórico, começando na segunda — permite testar
-  // "Voltar" de verdade (navigate(-1)) em vez de só verificar que o botão
-  // existe. A origem anterior é genuinamente variável no app real (pode
-  // ser a avaliação do aluno, o perfil dele no Coordenador, etc.) — por
-  // isso um marcador genérico aqui, não uma rota específica.
   return render(
     <QueryClientProvider client={queryClient}>
       <MemoryRouter
@@ -121,10 +116,6 @@ describe('OfficialReportPage', () => {
     })
   })
 
-  // Regressão: a tela só tinha um Breadcrumb de um item só, sem link nem
-  // trilha — nenhum jeito de voltar. A origem é genuinamente dinâmica (dá
-  // pra chegar aqui de vários lugares), então o botão usa o histórico do
-  // navegador em vez de um caminho fixo.
   it('goes back to wherever the user came from when clicking "Voltar"', async () => {
     vi.mocked(assessmentsService.fetchStudentOfficialReport).mockResolvedValue(buildReport())
 
@@ -136,23 +127,13 @@ describe('OfficialReportPage', () => {
     expect(await screen.findByText('Tela anterior')).toBeInTheDocument()
   })
 
-  // A causa raiz de "salvei, mas o relatório não mostra" era a query de
-  // avaliação (AssessmentFillPage) nunca invalidar o cache do relatório —
-  // corrigido e testado lá (AssessmentFillPage.test.tsx). Este teste cobre
-  // o lado de cá: quando o cache CHEGA aqui já invalidado, o `isFetching`
-  // no botão de baixar impede gerar o PDF durante a janela de
-  // stale-while-revalidate, antes da busca nova terminar.
   it('waits for a fresh fetch to finish before allowing download, even with stale cached data present', async () => {
     const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
-    // Simula a visita anterior à tela, antes do professor preencher —
-    // fica em cache um relatório sem nenhuma situação marcada.
     queryClient.setQueryData(
       ['official-report', 's-1'],
       buildReport({ situations: {} }),
     )
 
-    // A chamada de rede de verdade (a que aconteceria depois de preencher e
-    // salvar) devolve as situações já marcadas.
     vi.mocked(assessmentsService.fetchStudentOfficialReport).mockResolvedValue(
       buildReport({ situations: { 'a-1:t-1': 'C' } }),
     )
@@ -163,8 +144,6 @@ describe('OfficialReportPage', () => {
 
     renderPage(queryClient)
 
-    // Mesmo com dado em cache, a rede é chamada de novo — é essa chamada
-    // que precisa ganhar, nunca o retrato antigo.
     await waitFor(() =>
       expect(assessmentsService.fetchStudentOfficialReport).toHaveBeenCalled(),
     )

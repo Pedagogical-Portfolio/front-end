@@ -161,12 +161,8 @@ describe('CalendarEventFormPage — coordinator/principal', () => {
     expect(categorySelect).not.toBeNull()
     await userEvent.selectOptions(categorySelect!, 'school_party')
 
-    // Escopado ao próprio campo Categoria (não à lista suspensa que
-    // `selectOptions` pode deixar aberta) — o ícone/cor devem aparecer no
-    // campo já preenchido, não só dentro das opções.
     const closedField = categorySelect!.parentElement?.querySelector('div[aria-hidden="true"]')
     expect(closedField).not.toBeNull()
-    // "Festa" é contorno azul (sem texto em cima do azul — contraste).
     expect(closedField?.querySelector('.border-crayon-blue')).not.toBeNull()
     expect(closedField).toHaveTextContent('Festa/evento escolar')
   })

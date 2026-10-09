@@ -83,8 +83,6 @@ beforeEach(() => {
 })
 
 describe('CalendarPage — lista', () => {
-  // Bug real (print do usuário): "SEGUNDA-FEIRA, 07 DE SETEMBRO" no
-  // cabeçalho de um evento de 08/09 — o startDate era lido como UTC.
   it('groups an event under its own day, never the day before', async () => {
     mockAuth('coordinator')
     vi.mocked(calendarEventsService.listCalendarEvents).mockResolvedValue([
@@ -105,8 +103,6 @@ describe('CalendarPage — lista', () => {
 })
 
 describe('CalendarPage — feriados como eventos da escola', () => {
-  // Item 1 do pedido: feriado precisa abrir, editar e excluir pela própria
-  // tela — antes eram calculados no navegador e não abriam nada.
   it('opens a holiday from the list with Editar and Excluir', async () => {
     mockAuth('coordinator')
     vi.mocked(calendarEventsService.listCalendarEvents).mockResolvedValue([
@@ -127,8 +123,6 @@ describe('CalendarPage — feriados como eventos da escola', () => {
     expect(screen.getByRole('button', { name: 'Excluir' })).toBeInTheDocument()
   })
 
-  // Item 1 do pedido: o botão não grava mais nada direto — abre a tela de
-  // revisão já na aba "Feriados padrão".
   it('opens the review screen on the standard holidays tab instead of saving right away', async () => {
     mockAuth('coordinator')
     const year = new Date().getFullYear()
@@ -201,15 +195,12 @@ describe('CalendarPage — cores por tipo, legenda e tooltip', () => {
     renderPage()
 
     const legend = await screen.findByRole('region', { name: 'Legenda das cores do calendário' })
-    // O quadradinho de cor + ícone fica ao lado do texto de cada item.
     const holidaySwatch = within(legend).getByText('Feriado nacional').previousElementSibling
     const breakSwatch = within(legend).getByText('Férias escolares').previousElementSibling
     expect(holidaySwatch?.className).not.toEqual(breakSwatch?.className)
     expect(holidaySwatch?.querySelector('svg')).not.toBeNull()
   })
 
-  // Pedido: o ícone do tipo aparece no próprio registro do calendário, não
-  // só na legenda.
   it('shows the type icon inside each event chip of the grid, next to the color', async () => {
     mockAuth('coordinator')
     const today = new Date()
@@ -231,8 +222,6 @@ describe('CalendarPage — cores por tipo, legenda e tooltip', () => {
     expect(chip?.querySelector('svg')).not.toBeNull()
   })
 
-  // Item 3 do pedido: passar o mouse no dia mostra nome e tipo de tudo que
-  // tem nele, mesmo quando o chip corta o texto.
   it('puts the full name and type of every event of the day in the day tooltip', async () => {
     mockAuth('coordinator')
     const today = new Date()
@@ -259,7 +248,7 @@ describe('CalendarPage — cores por tipo, legenda e tooltip', () => {
 
     expect(
       screen.getByTitle(
-        // O normalizador do Testing Library troca a quebra de linha por espaço.
+        // O Testing Library troca a quebra de linha por espaço.
         'Férias de meio de ano com um nome bem comprido — Férias escolares Finados — Feriado nacional',
       ),
     ).toBeInTheDocument()

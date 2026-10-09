@@ -63,9 +63,6 @@ const schema = z
 
 type FormValues = z.infer<typeof schema>
 
-// Ícone + amostra de cor já na lista suspensa (não só depois de escolhida)
-// — reforça a identificação rápida por cor que é o motivo de a categoria
-// existir, e ajuda a diferenciar visualmente uma opção da outra.
 function buildCategoryOptions(categories: CalendarEventCategory[]): SelectOption[] {
   return categories.map((value) => {
     const Icon = CALENDAR_EVENT_CATEGORY_ICONS[value]
@@ -82,10 +79,6 @@ const AUDIENCE_OPTIONS = [
   { value: 'classrooms', label: 'Turma(s) específica(s)' },
 ]
 
-// Tela inteira, não modal (mais de 3 campos): título, categoria, datas,
-// descrição, público-alvo e turmas passam bem do limite que reserva modal
-// a confirmações rápidas. Serve criação e edição — só muda se `eventId`
-// está na URL.
 export function CalendarEventFormPage() {
   const { eventId } = useParams()
   const isEditing = Boolean(eventId)
@@ -154,10 +147,7 @@ export function CalendarEventFormPage() {
   const audienceScope = watch('audienceScope')
   const category = watch('category')
   const isSystemGenerated = eventQuery.data && eventQuery.data.sourceType !== 'manual'
-  // Calendário letivo (feriado/recesso/etc.) é sempre escola inteira — o
-  // backend rejeita qualquer outro público-alvo pra estas categorias
-  // (CalendarEventsService#assertSchoolCalendarCategoryRules), então nem
-  // mostra a escolha aqui, já trava em 'school' assim que a categoria muda.
+  // Calendário letivo é sempre escola inteira (o backend rejeita outro público).
   const isSchoolCalendarCategory = SCHOOL_CALENDAR_CATEGORY_SET.has(category)
   useEffect(() => {
     if (isSchoolCalendarCategory && audienceScope !== 'school') {

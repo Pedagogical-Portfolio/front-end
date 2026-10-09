@@ -96,28 +96,17 @@ beforeEach(() => {
 })
 
 describe('AssessmentFillPage', () => {
-  // Vindo do card do aluno na turma (?studentId=s-2): já abre em "Por
-  // aluno" com ELE selecionado — sem isso, o clique caía sempre no modo
-  // "Turma toda" ou no primeiro aluno da lista.
   it('opens focused on that one student, with no way to switch mode or student, when a studentId is passed via URL', async () => {
     renderPage('/my-classrooms/c-1/avaliacao/preencher?studentId=s-2')
 
     await screen.findByText('AÇÃO 1')
-    // O nome aparece no título — sem o seletor visível, é o único jeito de
-    // saber de quem é a avaliação.
     expect(screen.getByRole('heading', { name: 'Avaliação de Bruno' })).toBeInTheDocument()
-    // Nem a troca de modo (Turma toda / Por aluno) nem a troca de aluno
-    // podem aparecer — a tela é só a avaliação DESSE aluno.
     expect(screen.queryByRole('tab', { name: 'Turma toda' })).not.toBeInTheDocument()
     expect(screen.queryByRole('tab', { name: 'Por aluno' })).not.toBeInTheDocument()
     expect(screen.queryByRole('combobox', { name: 'Aluno' })).not.toBeInTheDocument()
-    // A etapa continua disponível.
     expect(screen.getByRole('combobox', { name: 'Etapa' })).toBeInTheDocument()
   })
 
-  // Vindo de uma célula de etapa na tabela da turma (?termId=t-2): abre já
-  // naquela etapa — sem isso, o professor precisava trocar de etapa de novo
-  // manualmente depois de clicar na célula.
   it('opens on the preselected term when a termId is passed via URL', async () => {
     const secondTerm: AcademicTerm = {
       id: 't-2',
@@ -137,9 +126,6 @@ describe('AssessmentFillPage', () => {
     expect(screen.getByRole('combobox', { name: 'Etapa' })).toHaveValue('t-2')
   })
 
-  // Um termId inválido (etapa removida, ou link velho) não pode travar a
-  // tela numa etapa que não existe — mesma disciplina já aplicada ao
-  // studentId pré-selecionado.
   it('falls back to the first term when the preselected termId does not exist', async () => {
     renderPage('/my-classrooms/c-1/avaliacao/preencher?termId=does-not-exist')
 
@@ -147,9 +133,6 @@ describe('AssessmentFillPage', () => {
     expect(screen.getByRole('combobox', { name: 'Etapa' })).toHaveValue('t-1')
   })
 
-  // Vindo de "Selecionar vários" + "Avaliar selecionados" na turma
-  // (?studentIds=s-1,s-2): modo de lote — sem tabs, sem seletor de aluno, e
-  // sem o botão de gerar PDF (que só faz sentido pra 1 aluno).
   it('opens in batch mode, with no way to switch mode or student, when studentIds is passed via URL', async () => {
     renderPage('/my-classrooms/c-1/avaliacao/preencher?studentIds=s-1,s-2')
 
@@ -164,9 +147,6 @@ describe('AssessmentFillPage', () => {
     expect(screen.queryByRole('button', { name: 'Gerar relatório em PDF' })).not.toBeInTheDocument()
   })
 
-  // O ponto central do modo de lote: marcar UMA situação por ação e ela
-  // vira um lançamento por aluno selecionado ao salvar — não pede pra
-  // escolher o tipo de registro de novo, e não cai no formulário genérico.
   it('applies the marked situation to every selected student when saving in batch mode', async () => {
     vi.mocked(assessmentsService.saveAssessmentEntries).mockResolvedValue([
       { id: 'e-1' },
@@ -190,11 +170,6 @@ describe('AssessmentFillPage', () => {
     })
   })
 
-  // Antes, uma turma sem nenhuma etapa cadastrada (ciclo recém-criado, ou
-  // ano letivo sem configurar ainda) deixava a tela em branco, repetindo a
-  // mesma consulta falha a cada visita, sem explicar o motivo — exatamente
-  // o sintoma do bug real reportado (várias requisições falhando sem
-  // mensagem nenhuma pro professor).
   it('shows a clear empty state when the classroom academic year has no terms yet', async () => {
     vi.mocked(assessmentsService.listAcademicTerms).mockResolvedValue([])
 
@@ -220,8 +195,6 @@ describe('AssessmentFillPage', () => {
     expect(screen.getByRole('tab', { name: 'Por aluno' })).toBeInTheDocument()
   })
 
-  // Sem isso, quem preenche pela primeira vez não sabe o que C/PC/NC
-  // significam — pedido explícito do usuário.
   it('shows a legend explaining what each situation code means', async () => {
     renderPage()
 
@@ -243,15 +216,8 @@ describe('AssessmentFillPage', () => {
     expect(firstRow?.className).not.toEqual(secondRow?.className)
   })
 
-  // Regressão real: o professor preenchia e salvava a avaliação, mas o
-  // relatório oficial (tela separada) continuava mostrando o retrato de
-  // ANTES do preenchimento — porque salvar aqui só atualizava o próprio
-  // grid, nunca avisava a query do relatório (['official-report',
-  // studentId]) de que os dados mudaram.
   it('invalidates the official report cache of every affected student after saving', async () => {
     const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
-    // Simula o relatório já ter sido aberto antes (mesmo que só pra ver o
-    // formato) — fica em cache um retrato sem nenhuma situação marcada.
     queryClient.setQueryData(['official-report', 's-1'], { situations: {} })
     vi.mocked(assessmentsService.saveAssessmentEntries).mockResolvedValue([
       { id: 'entry-1' },
@@ -266,9 +232,6 @@ describe('AssessmentFillPage', () => {
 
     await screen.findByText('1 lançamento(s) salvo(s).')
 
-    // O que importa não é COMO foi invalidado, é que qualquer tela que
-    // dependa de ['official-report', 's-1'] saiba que precisa buscar de
-    // novo — exatamente o que faltava antes da correção.
     expect(queryClient.getQueryState(['official-report', 's-1'])?.isInvalidated).toBe(
       true,
     )

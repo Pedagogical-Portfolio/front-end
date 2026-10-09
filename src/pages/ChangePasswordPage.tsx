@@ -19,10 +19,6 @@ import { ApiError } from '@/services/apiClient'
 import { PASSWORD_POLICY_RULES, isPasswordPolicyCompliant } from '@/utils/passwordPolicy'
 import { cn } from '@/utils/cn'
 
-// currentPassword só é obrigatório fora do primeiro acesso — como isso
-// depende de user.mustChangePassword (estado de sessão, não um campo
-// irmão fixo), o schema é montado dinamicamente por buildSchema() em vez
-// de uma forma estática única.
 function buildSchema(isForced: boolean) {
   return z
     .object({
@@ -44,12 +40,7 @@ function buildSchema(isForced: boolean) {
 
 type FormValues = z.infer<ReturnType<typeof buildSchema>>
 
-// Compartilhada por primeiro acesso obrigatório (conta nascida com senha
-// temporária, Suporte criando um Coordenador) e troca voluntária (qualquer
-// perfil, a qualquer momento) — o modo vem direto de user.mustChangePassword,
-// nunca de uma prop separada: uma prop poderia dessincronizar da sessão de
-// verdade, o mesmo tipo de bug de duas fontes de verdade que o resto do
-// app evita.
+// O modo vem de user.mustChangePassword, nunca de prop (que poderia dessincronizar da sessão).
 export function ChangePasswordPage() {
   const { user, logout, refreshSession } = useAuth()
   const navigate = useNavigate()
@@ -179,9 +170,7 @@ export function ChangePasswordPage() {
                     key={rule.key}
                     className={cn(
                       'flex items-center gap-2 text-xs transition-colors',
-                      // chalkboard (não chalkboard-light) — mesmo verde do
-                      // botão "Salvar" desta tela; o tom claro tinha
-                      // contraste insuficiente sobre fundo branco.
+                      // chalkboard, não chalkboard-light: o tom claro tem contraste insuficiente sobre branco.
                       satisfied ? 'text-chalkboard' : 'text-slate-soft',
                     )}
                   >

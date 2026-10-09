@@ -24,7 +24,6 @@ export interface CalendarImportModalProps {
   onClose: () => void
   onImported: () => void
   initialTab?: CalendarImportTab
-  // Ano sugerido na aba "Feriados padrão" (o mês exibido no calendário).
   holidaysYear?: number
 }
 
@@ -51,8 +50,6 @@ function CategoryDot({ event }: { event: ImportEventPreviewRow }) {
   )
 }
 
-// Painel "Resumo" + erros — o mesmo nas duas abas: as duas desembocam na
-// mesma etapa de revisão antes de gravar qualquer coisa.
 function ReviewSummary({
   newLabel,
   newCount,
@@ -97,11 +94,6 @@ function ReviewSummary({
   )
 }
 
-// Uma tela só pra tudo que entra no calendário letivo em lote: a lista fixa
-// de feriados nacionais (revisada a cada ano) e a planilha. Nas duas abas a
-// pessoa VÊ o que vai entrar antes de gravar, e a gravação é a mesma
-// (confirmSchoolCalendarImport → dedupe no backend). Etapas nunca entram
-// aqui — são do Ciclo Letivo (/academic-years/:id).
 export function CalendarImportModal({
   isOpen,
   onClose,
@@ -151,8 +143,7 @@ export function CalendarImportModal({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isOpen])
 
-  // Feriados de lei vêm marcados; pontos facultativos (Carnaval, Corpus
-  // Christi), desmarcados — cada escola decide se fecha.
+  // Feriados de lei vêm marcados; pontos facultativos, desmarcados.
   useEffect(() => {
     if (!holidays) return
     setSelectedKeys(new Set(holidays.events.filter((event) => !event.optional).map(eventKey)))

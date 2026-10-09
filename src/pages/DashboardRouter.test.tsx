@@ -35,8 +35,7 @@ beforeEach(() => {
 describe('DashboardRouter', () => {
   it('renders the institutional dashboard for the principal', async () => {
     renderAs('principal')
-    // Cruza uma fronteira real de React.lazy/Suspense — o import()
-    // dinâmico é mais lento para resolver num teste do que os 5s padrão.
+    // React.lazy é mais lento num teste que os 5s padrão.
     expect(await screen.findByText('Dashboard geral', {}, { timeout: 15000 })).toBeInTheDocument()
   })
 

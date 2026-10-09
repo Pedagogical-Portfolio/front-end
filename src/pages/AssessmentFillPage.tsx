@@ -28,10 +28,7 @@ function cellKey(studentId: string, actionId: string): string {
   return `${studentId}:${actionId}`
 }
 
-// Botõezinhos C / PC / NC. Seleção simples entre um conjunto pequeno e
-// fixo — o documento não tem escala nem texto livre aqui. Clicar no código
-// já marcado desmarca (volta a "etapa não avaliada"), que é como se apaga
-// um lançamento errado sem precisar de um quarto código.
+// Clicar no código já marcado desmarca (volta a "não avaliada").
 function SituationPicker({
   value,
   onChange,
@@ -56,8 +53,6 @@ function SituationPicker({
               'h-7 w-9 cursor-pointer rounded border-soft text-2xs font-medium transition-colors',
               'focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2',
               isActive
-                // Fundo já é chalkboard — contorno na mesma cor ficaria
-                // invisível; branco garante contraste nos dois estados.
                 ? 'border-chalkboard bg-chalkboard text-white focus-visible:outline-white'
                 : 'border-chalk-dust bg-white text-slate-mid hover:border-chalkboard-light hover:bg-chalkboard-bg hover:text-chalkboard focus-visible:outline-chalkboard',
             )}
@@ -70,34 +65,16 @@ function SituationPicker({
   )
 }
 
-// Tela de preenchimento da avaliação por Campo de Experiência.
-//
-// Dois modos, porque os dois usos são reais: a GRADE (uma ação por linha,
-// uma coluna por aluno) é o modo rápido — o professor avalia a turma toda
-// numa ação de uma vez, que é como ele de fato observa; o modo POR ALUNO
-// serve para revisar/ajustar uma criança específica antes de emitir o
-// documento. São ~27 ações × N alunos por etapa, então abrir aluno por
-// aluno como único caminho seria inviável na prática.
+// Dois modos: grade (turma toda por ação, o rápido) e por aluno (revisar uma criança).
 export function AssessmentFillPage() {
   const { classroomId = '' } = useParams()
   const navigate = useNavigate()
   const { showToast } = useToast()
   const queryClient = useQueryClient()
   const [searchParams] = useSearchParams()
-  // Vindo direto do card do aluno na turma (?studentId=...): abre já em
-  // "Por aluno", com aquele aluno selecionado — sem isso, clicar num aluno
-  // pra avaliar exigia abrir a tela e escolher ele de novo no seletor.
   const preselectedStudentId = searchParams.get('studentId')
-  // Vindo de uma célula de etapa na tabela da turma (?termId=...): abre já
-  // na etapa daquela célula — sem isso, o professor precisava abrir a
-  // avaliação e trocar a etapa manualmente de novo.
   const preselectedTermId = searchParams.get('termId')
-  // Vindo de "Selecionar vários" + "Avaliar selecionados" na turma
-  // (?studentIds=a,b,c): modo de LOTE — marcar a situação de cada ação uma
-  // vez só e aplicar a todos os alunos selecionados ao salvar. Sem isso, o
-  // professor caía no formulário genérico de registro (Informativo/
-  // Avaliativo) em vez de continuar no fluxo de avaliação BNCC que já
-  // estava usando.
+  // ?studentIds= abre o modo de lote: marca cada ação uma vez e aplica a todos os selecionados.
   const studentIdsParam = searchParams.get('studentIds')
   const batchStudentIds = useMemo(
     () => (studentIdsParam ? studentIdsParam.split(',').filter(Boolean) : []),
@@ -108,21 +85,11 @@ export function AssessmentFillPage() {
   const [mode, setMode] = useState<FillMode>(preselectedStudentId ? 'student' : 'grid')
   const [termId, setTermId] = useState(preselectedTermId ?? '')
   const [studentId, setStudentId] = useState(preselectedStudentId ?? '')
-  // Alterações ainda não salvas, sobrepostas ao que veio do servidor.
   const [pending, setPending] = useState<Record<string, AssessmentSituation | null>>({})
-  // Rascunho do modo de lote: uma situação por AÇÃO, sem aluno — não lê o
-  // estado atual de ninguém (pode divergir entre os selecionados), porque
-  // esta é uma ferramenta de "marcar pra todos de uma vez", não de revisão
-  // individual.
   const [batchPending, setBatchPending] = useState<Record<string, AssessmentSituation | null>>({})
   const [isSaving, setIsSaving] = useState(false)
 
-  // Ano letivo da TURMA (dado fixo, nunca inferido) — nunca deixa o
-  // backend "adivinhar" o ciclo vigente por data. Antes esta tela chamava
-  // listAcademicTerms() sem argumento, que caía num ciclo "vigente"
-  // resolvido por data; enquanto o Ciclo Letivo estava sendo editado (ex.:
-  // sem nenhum ciclo cobrindo hoje), a consulta falhava silenciosamente a
-  // cada visita à tela, sem nenhuma mensagem clara pro professor.
+  // Ano letivo da TURMA, nunca o ciclo "vigente" por data (falhava em silêncio quando nenhum ciclo cobria hoje).
   const {
     academicYearId,
     isLoading: workspaceLoading,
@@ -145,8 +112,7 @@ export function AssessmentFillPage() {
   const matrix = matrixQuery.data
   useValidatedSelection(matrix?.students, studentId, setStudentId, !isBatchMode)
 
-  // Trocar de etapa descarta o rascunho: o que foi digitado pertence à
-  // etapa anterior e salvá-lo na nova seria lançar na coluna errada.
+  // Trocar de etapa descarta o rascunho: salvá-lo lançaria na coluna errada.
   useEffect(() => {
     setPending({})
     setBatchPending({})
@@ -168,10 +134,6 @@ export function AssessmentFillPage() {
 
   const pendingCount = isBatchMode ? Object.keys(batchPending).length : Object.keys(pending).length
 
-  // Compartilhado entre o salvamento normal e o em lote — a única diferença
-  // real entre os dois é como as `entries` são montadas (uma por célula vs.
-  // uma por ação × cada aluno selecionado); chamada ao servidor, toast e
-  // invalidação de cache são exatamente os mesmos nos dois casos.
   const submitEntries = async (
     entries: { studentId: string; actionId: string; situation: AssessmentSituation }[],
     affectedStudentIds: string[],
@@ -183,14 +145,7 @@ export function AssessmentFillPage() {
       const result = await saveAssessmentEntries(classroomId, { termId, entries })
       showToast({ message: successMessage(result.length), variant: 'success' })
       onSuccess()
-      // Causa raiz do "salvei, mas o relatório não mostra": esta tela só
-      // atualizava o próprio grid (matrixQuery) — a query do relatório
-      // oficial (['official-report', studentId], usada em
-      // OfficialReportPage/BulkOfficialReportPage) nunca era avisada de
-      // que os dados mudaram. Sem essa invalidação, quem já tinha aberto o
-      // relatório antes (mesmo antes de preencher, só pra ver o formato)
-      // continuava vendo — e baixando — o retrato de antes do
-      // preenchimento, mesmo depois de salvar de verdade.
+      // Invalida o relatório oficial, senão ele seguiria mostrando o retrato de antes do preenchimento.
       await Promise.all([
         matrixQuery.refetch(),
         ...affectedStudentIds.map((affectedStudentId) =>
@@ -214,8 +169,6 @@ export function AssessmentFillPage() {
     if (!matrix) return
 
     if (isBatchMode) {
-      // Só ações de fato marcadas viram lançamento — e cada uma vira UM
-      // lançamento por aluno selecionado (é o "aplicar a todos de uma vez").
       const entries = Object.entries(batchPending)
         .filter((entry): entry is [string, AssessmentSituation] => entry[1] !== null)
         .flatMap(([actionId, situation]) =>
@@ -231,9 +184,7 @@ export function AssessmentFillPage() {
       return
     }
 
-    // Só situações de fato escolhidas vão para o servidor. Desmarcar uma
-    // célula é um caso diferente (apagar lançamento) que o endpoint atual
-    // não cobre — sinalizado abaixo em vez de fingir que funciona.
+    // Desmarcar (apagar lançamento) não é coberto pelo endpoint; sinalizado abaixo.
     const entries = Object.entries(pending)
       .filter((entry): entry is [string, AssessmentSituation] => entry[1] !== null)
       .map(([key, situation]) => {
@@ -262,9 +213,6 @@ export function AssessmentFillPage() {
       })),
     [matrix],
   )
-  // Sem o seletor de aluno visível (veio direto do card de um aluno), o
-  // nome precisa aparecer em algum lugar — senão não dá pra saber de quem
-  // é a avaliação só olhando a tela.
   const currentStudentName = matrix?.students.find(
     (student) => student.id === studentId,
   )?.name
@@ -306,8 +254,6 @@ export function AssessmentFillPage() {
           </p>
         </header>
 
-        {/* Legenda dos códigos — sem isso não fica claro o que cada letra
-            significa pra quem está preenchendo pela primeira vez. */}
         <div className="mb-5 flex flex-wrap gap-x-5 gap-y-1.5 rounded-lg border-soft border-chalk-dust bg-white px-4 py-3">
           {ASSESSMENT_SITUATIONS.map((situation) => (
             <div key={situation} className="flex items-center gap-2">
@@ -330,12 +276,7 @@ export function AssessmentFillPage() {
               onChange={(event) => setTermId(event.target.value)}
             />
           </div>
-          {/* Sem aluno pré-selecionado (veio da turma toda ou de "Selecionar
-              vários"), o professor pode trocar de modo e de aluno aqui. Já
-              vindo do card de UM aluno específico (?studentId=), a tela é só
-              a avaliação dele — trocar de modo ou de aluno nem deveria
-              aparecer como opção, senão parece a mesma tela genérica de
-              antes. */}
+          {/* Vindo do card de UM aluno, a troca de modo e de aluno não aparece. */}
           {mode === 'student' && !preselectedStudentId && !isBatchMode && (
             <div className="w-64">
               <Select
@@ -423,8 +364,6 @@ export function AssessmentFillPage() {
                 </h2>
 
                 {mode === 'grid' && !isBatchMode ? (
-                  // Rolagem horizontal: a turma pode ter 25+ colunas e
-                  // espremer não deixaria nem o nome do aluno legível.
                   <div className="overflow-x-auto">
                     <table className="w-full border-collapse">
                       <thead>
@@ -511,8 +450,6 @@ export function AssessmentFillPage() {
           </div>
         )}
 
-        {/* Barra fixa no mobile, acima da bottom navigation — mesmo padrão
-            das outras telas de formulário do Professor. */}
         <div className="bottom-nav-offset fixed inset-x-0 z-40 border-t border-chalk-dust bg-white/95 px-4 py-3 backdrop-blur lg:static lg:mt-6 lg:border-0 lg:bg-transparent lg:p-0">
           <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 lg:px-0">
             <span className="text-sm text-slate-mid">

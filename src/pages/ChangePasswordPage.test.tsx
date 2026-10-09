@@ -87,8 +87,6 @@ describe('ChangePasswordPage — primeiro acesso obrigatório', () => {
 
     await userEvent.type(screen.getByLabelText('Nova senha'), 'Forte123!')
 
-    // text-chalkboard (não text-chalkboard-light — contraste insuficiente
-    // sobre fundo branco, mesmo tom do botão "Salvar" desta tela).
     expect(minLength.className.split(' ')).toContain('text-chalkboard')
   })
 

@@ -53,8 +53,6 @@ function addDays(date: Date, days: number): Date {
   return next
 }
 
-// Rótulo de dia legível: hoje/amanhã em vez da data crua, mesma ideia já
-// usada em MyRecordsPage (lá é "Hoje/Ontem", aqui olhando pra frente).
 function dayHeading(date: Date): string {
   const today = new Date()
   today.setHours(0, 0, 0, 0)
@@ -101,15 +99,10 @@ function eventTooltip(event: CalendarEvent): string {
   return `${event.title} — ${CALENDAR_EVENT_CATEGORY_LABELS[event.category]}`
 }
 
-// Tooltip do dia inteiro: nome e tipo de tudo que tem nele — o chip corta o
-// texto e a cor sozinha não basta.
 function dayTooltip(dayEvents: CalendarEvent[]): string | undefined {
   return dayEvents.length > 0 ? dayEvents.map(eventTooltip).join('\n') : undefined
 }
 
-// Mesma tabela compacta da legenda da Frequência (LegendTable), com o
-// quadradinho de cor + ícone que também aparece em cada registro do
-// calendário — legenda e registros leem o mesmo mapa de calendarEventsService.
 function CalendarLegend() {
   return (
     <LegendTable
@@ -182,9 +175,6 @@ export function CalendarPage() {
 
   const canCreate =
     user?.role === 'teacher' || user?.role === 'coordinator' || user?.role === 'principal'
-  // Só Coordenador mexe no calendário letivo (feriados/recessos), por
-  // planilha ou pelo botão de feriados nacionais — nem o Diretor, que já
-  // pode criar eventos sociais.
   const canManageSchoolCalendar = user?.role === 'coordinator'
 
   const canModify = (event: CalendarEvent): boolean =>
@@ -385,8 +375,6 @@ export function CalendarPage() {
                     {dayEvents.length > 0 && (
                       <div className="flex w-full flex-col gap-0.5">
                         {visibleEvents.map((event) => {
-                          // Cor E ícone do tipo no próprio registro — os mesmos
-                          // da legenda, não só a cor.
                           const Icon = CALENDAR_EVENT_CATEGORY_ICONS[event.category]
                           return (
                             <span
