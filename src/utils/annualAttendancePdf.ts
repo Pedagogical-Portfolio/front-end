@@ -20,14 +20,7 @@ export interface AnnualAttendanceTerm {
   endDate: string
 }
 
-// PDF "Controle de frequência anual" — formato da planilha oficial de
-// referência: uma linha por aluno, uma coluna por Etapa (total de faltas
-// daquela etapa) + uma coluna final de total anual. Diferente do PDF
-// mensal (buildAttendancePdf), este cobre o ano letivo inteiro e classifica
-// cada falta na Etapa cuja faixa de datas contém aquele dia — nunca uma
-// escolha manual do professor. `terms` é a MESMA fonte que a Avaliação
-// BNCC usa (GET /assessments/terms) — nunca uma segunda definição de
-// "quando é a 2ª Etapa".
+// Classifica cada falta na Etapa cuja faixa contém o dia; `terms` é a mesma fonte da Avaliação BNCC.
 export interface AnnualAttendancePdfInput {
   schoolName: string
   network: PdfNetworkIdentity
@@ -40,9 +33,7 @@ export interface AnnualAttendancePdfInput {
   records: AttendanceRecord[]
 }
 
-// Uma data pode não cair em nenhuma etapa (gap/recesso entre elas, seção
-// "Etapa" do pedido) — nesse caso a falta simplesmente não conta pra
-// nenhuma coluna, em vez de forçar um encaixe errado.
+// Data em recesso entre etapas não conta para nenhuma coluna.
 function findTermForDate(terms: AnnualAttendanceTerm[], date: string): AnnualAttendanceTerm | undefined {
   return terms.find((term) => date >= term.startDate && date <= term.endDate)
 }
@@ -56,8 +47,7 @@ export function buildAnnualAttendancePdf(
   const doc = new jsPDF({ unit: 'mm', format: 'a4' })
   const chromeHook = pdfPageChromeHook(doc, network, schoolName, logoDataUrl)
 
-  // Faltas por (aluno, etapa) — "F" e "falta justificada" contam igual,
-  // mesmo critério do PDF mensal (buildAttendancePdf): só presença não soma.
+  // "F" e falta justificada contam igual; só presença não soma.
   const absencesByStudentAndTerm = new Map<string, number>()
   for (const record of records) {
     if (record.presenceStatus === 'present') continue

@@ -4,9 +4,7 @@ export interface CalendarGridDay {
   isToday: boolean
 }
 
-// Sempre 6 semanas (42 dias) — tamanho de grade fixo evita que o layout
-// "pule" de altura ao trocar de mês (alguns meses cabem em 5 linhas,
-// outros em 6).
+// Sempre 6 semanas: a grade não muda de altura entre meses.
 const GRID_CELL_COUNT = 42
 
 export function buildMonthGrid(year: number, month: number): CalendarGridDay[] {
@@ -30,10 +28,7 @@ export function buildMonthGrid(year: number, month: number): CalendarGridDay[] {
   return days
 }
 
-// Data AAAA-MM-DD (ou o prefixo de um timestamp ISO) como meia-noite LOCAL.
-// `new Date('AAAA-MM-DD')` interpreta como meia-noite UTC, que no Brasil
-// (UTC-3) ainda é o dia anterior — todo dado "só data" vindo da API passa
-// por aqui antes de virar Date.
+// Meia-noite LOCAL: new Date('AAAA-MM-DD') é UTC, que no Brasil ainda é o dia anterior.
 export function parseDateOnly(iso: string): Date {
   const [year, month, day] = iso.slice(0, 10).split('-').map(Number)
   return new Date(year, month - 1, day)
@@ -46,9 +41,6 @@ export function toISODateOnly(date: Date): string {
   return `${year}-${month}-${day}`
 }
 
-// Um evento "toca" um dia quando o dia cai dentro de [startDate, endDate]
-// (inclusive), comparando só a parte de data — eventos guardam hora zero,
-// mas normalizar aqui evita depender disso.
 export function eventTouchesDay(
   startIso: string,
   endIso: string,

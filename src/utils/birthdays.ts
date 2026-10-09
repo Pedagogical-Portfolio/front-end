@@ -4,11 +4,7 @@ export interface BirthdayPerson {
   dateOfBirth: string
 }
 
-// Quantos dias faltam até o próximo aniversário (0 = hoje) — calcula a
-// partir de mês/dia da string 'YYYY-MM-DD', não de `new Date(dateOfBirth)`
-// diretamente, pelo mesmo motivo de fuso já documentado em `formatDate`
-// (data de nascimento não tem hora e não deveria "andar" com o fuso do
-// navegador).
+// Calcula por mês/dia da string, não new Date(): data de nascimento não deve andar com o fuso.
 function daysUntilNextBirthday(dateOfBirth: string, today: Date): number {
   const [, month, day] = dateOfBirth.split('-').map(Number)
   const todayMidnight = new Date(today.getFullYear(), today.getMonth(), today.getDate())

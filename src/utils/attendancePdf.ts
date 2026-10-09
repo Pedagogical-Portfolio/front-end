@@ -12,20 +12,7 @@ import {
   type PdfNetworkIdentity,
 } from './pdfDocument'
 
-// PDF da grade mensal de Frequência — mesmo formato da ficha de chamada em
-// papel (docs/images/frequencia.png): uma linha por aluno, uma coluna por
-// dia letivo do mês (só dia letivo — fim de semana/feriado/"sem aula" nunca
-// vira coluna, igual ao papel só listar os dias de fato dados), "." pra
-// presença e "F" pra falta, e uma coluna de total de faltas no fim.
-//
-// Adaptações conscientes em relação ao papel de referência: (1) o papel
-// numera o aluno ("Nº DO ALUNO") — aqui usa o nome, porque o sistema não
-// tem (nem precisa ter) uma numeração própria de aluno; (2) o papel mostra
-// várias colunas de MÊS lado a lado dentro da mesma etapa — esta tela é
-// por um mês por vez, então o documento cobre um mês só (o mês já
-// selecionado em "Mês inteiro"); (3) datas na coluna aparecem só como o
-// dia (não a data cheia), já que o mês/ano já estão no bloco de
-// identificação — evita colunas estreitas demais pra caber texto rotacionado.
+// Formato da ficha em papel (docs/images/frequencia.png): aluno por nome, um mês só, só o dia na coluna.
 export interface AttendancePdfInput {
   schoolName: string
   network: PdfNetworkIdentity
@@ -33,8 +20,7 @@ export interface AttendancePdfInput {
   monthLabel: string
   academicYear: number
   teacherName?: string | null
-  // Só os dias letivos de fato (sem fim de semana/feriado/"sem aula"),
-  // strings 'YYYY-MM-DD' em ordem cronológica.
+  // Dias das colunas, 'YYYY-MM-DD' em ordem cronológica.
   schoolDays: string[]
   students: { id: string; name: string }[]
   records: AttendanceRecord[]

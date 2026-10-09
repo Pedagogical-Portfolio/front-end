@@ -3,8 +3,6 @@ import { autoTable } from 'jspdf-autotable'
 import { buildAttendancePdf, type AttendancePdfInput } from './attendancePdf'
 import type { AttendanceRecord } from '@/services/attendanceService'
 
-// Espiona a chamada real ao autoTable (sem substituir a implementação),
-// mesmo padrão de officialReportPdf.test.ts.
 vi.mock('jspdf-autotable', async (importOriginal) => {
   const actual = await importOriginal<typeof import('jspdf-autotable')>()
   return { ...actual, autoTable: vi.fn(actual.autoTable) }
@@ -61,9 +59,6 @@ describe('buildAttendancePdf', () => {
     expect(raw).toContain('Camila Rodrigues')
   })
 
-  // "." pra presença, "F" pra falta, célula em branco pra dia sem chamada
-  // salva (nunca inventa um valor) — mesmo vocabulário do papel de
-  // referência (docs/images/frequencia.png).
   it('marks presence as ".", falta as "F", and leaves days without a saved record blank', () => {
     const mockedAutoTable = vi.mocked(autoTable)
     mockedAutoTable.mockClear()
@@ -73,7 +68,6 @@ describe('buildAttendancePdf', () => {
         records: [
           buildRecord({ studentId: 's-1', date: '2026-06-01', presenceStatus: 'present' }),
           buildRecord({ studentId: 's-1', date: '2026-06-02', presenceStatus: 'absent_justified' }),
-          // Ana não tem registro em 2026-06-03; Bruno não tem nenhum registro.
         ],
       }),
     )

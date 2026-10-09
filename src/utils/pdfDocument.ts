@@ -1,18 +1,6 @@
 import type { jsPDF } from 'jspdf'
 
-// Cabeçalho/rodapé institucional compartilhado por TODO PDF vetorial
-// (jsPDF) do sistema — extraído do relatório oficial da Avaliação BNCC
-// (o primeiro a existir) pra Frequência e Conteúdo diário reaproveitarem o
-// mesmo desenho, em vez de cada gerador montar o seu. Layout: logo+nome da
-// rede à ESQUERDA, endereço/secretaria à DIREITA, linha separadora abaixo
-// — mesmo padrão do cabeçalho em components/print/PrintableSheet.tsx
-// (que é o equivalente pros PDFs baseados em html2canvas), só que desenhado
-// com primitivas do jsPDF em vez de DOM.
-//
-// PrintableSheet e este módulo NÃO compartilham código de desenho — são
-// motores de PDF diferentes (DOM fotografado vs. texto vetorial) — mas
-// compartilham o MESMO layout visual de propósito, pra todo PDF do sistema
-// ter a mesma "cara" independente de qual motor gerou o arquivo.
+// Cabeçalho/rodapé de todo PDF vetorial; mesmo layout do PrintableSheet (html2canvas), sem compartilhar código.
 
 export const PAGE_WIDTH_MM = 210
 export const PAGE_HEIGHT_MM = 297
@@ -20,8 +8,7 @@ export const MARGIN_LEFT_MM = 15
 export const MARGIN_RIGHT_MM = 15
 export const MARGIN_TOP_MM = 15
 export const CONTENT_WIDTH_MM = PAGE_WIDTH_MM - MARGIN_LEFT_MM - MARGIN_RIGHT_MM
-// Espaço reservado pro cabeçalho (logo/textos institucionais) em toda
-// página — inclusive as que o autoTable cria sozinho ao paginar.
+// Reservado em toda página, inclusive nas criadas pelo autoTable.
 export const HEADER_HEIGHT_MM = 24
 export const FOOTER_Y_MM = PAGE_HEIGHT_MM - 12
 
@@ -62,8 +49,7 @@ export function drawPdfHeader(
         doc.addImage(logoDataUrl, MARGIN_LEFT_MM, MARGIN_TOP_MM, logoSizeMm, logoSizeMm)
         logoWidthMm = logoSizeMm + 3
       } catch {
-        // Formato de imagem que o jsPDF não reconhece — segue sem o logo
-        // em vez de quebrar a geração do documento inteiro.
+        // Formato de imagem não reconhecido: segue sem o logo.
       }
     }
     if (identity.brandLine) {
@@ -101,10 +87,7 @@ export function drawPdfFooter(doc: jsPDF, identity: PdfNetworkIdentity): void {
   doc.text(identity.footerLine, PAGE_WIDTH_MM / 2, FOOTER_Y_MM, { align: 'center' })
 }
 
-// Único lugar que desenha o cabeçalho/rodapé — inclusive nas páginas que o
-// autoTable cria sozinho ao estourar a altura, via este hook (`didDrawPage`).
-// Evita desenhar o cabeçalho manualmente ANTES de cada tabela E de novo
-// aqui, o que sairia duplicado na primeira página de cada chamada.
+// Único lugar que desenha cabeçalho/rodapé, inclusive nas páginas criadas pelo autoTable (didDrawPage).
 export function pdfPageChromeHook(
   doc: jsPDF,
   identity: PdfNetworkIdentity,

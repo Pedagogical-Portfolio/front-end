@@ -17,12 +17,7 @@ function formatDateOnly(isoDate: string): string {
   return `${day}/${month}/${year}`
 }
 
-// PDF do Conteúdo diário — mesmo formato do diário em papel
-// (docs/images/conteudos-trabalhados.png): uma tabela por Campo de
-// Experiência, cada uma com a lista cronológica "DD/MM/AAAA - atividade".
-// Uma mesma entrada que marca mais de um Campo aparece em cada uma das
-// tabelas correspondentes — é o mesmo conteúdo aplicado em mais de uma
-// frente, não uma duplicação.
+// Formato do diário em papel; entrada com mais de um Campo aparece em cada tabela.
 export interface ClassContentPdfInput {
   schoolName: string
   network: PdfNetworkIdentity
@@ -70,10 +65,7 @@ export function buildClassContentPdf(
   })
   let y = (doc as unknown as { lastAutoTable: { finalY: number } }).lastAutoTable.finalY + 8
 
-  // Ordem: a mesma ordem em que os Campos aparecem pela primeira vez nas
-  // entradas (cronológica), não alfabética — não há uma ordem oficial
-  // separada pra esta lista (diferente do instrumento de Avaliação BNCC,
-  // que tem displayOrder fixo).
+  // Ordem de primeira aparição (cronológica): não há ordem oficial para esta lista.
   const byField = new Map<string, ClassContent[]>()
   const sortedContents = [...input.contents].sort((a, b) => a.date.localeCompare(b.date))
   for (const content of sortedContents) {
@@ -98,9 +90,7 @@ export function buildClassContentPdf(
       ],
       body: entries.map((entry) => [`${formatDateOnly(entry.date)} - ${entry.text}`]),
       theme: 'grid',
-      // Nunca corta um Campo no meio — mesma regra do relatório oficial:
-      // se título + lista inteira não couberem na página atual, tudo vai
-      // junto pra próxima.
+      // Nunca corta um Campo no meio.
       pageBreak: 'avoid',
       styles: {
         fontSize: 8,

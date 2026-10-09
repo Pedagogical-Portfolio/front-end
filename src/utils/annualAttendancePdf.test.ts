@@ -69,14 +69,10 @@ describe('buildAnnualAttendancePdf', () => {
     buildAnnualAttendancePdf(
       baseInput({
         records: [
-          // 1ª Etapa (até 05-01): 2 faltas de Ana.
           buildRecord({ studentId: 's-1', date: '2026-02-10', presenceStatus: 'absent' }),
           buildRecord({ studentId: 's-1', date: '2026-03-10', presenceStatus: 'absent_justified' }),
-          // 2ª Etapa (05-01 a 09-01): 1 falta de Ana.
           buildRecord({ studentId: 's-1', date: '2026-06-01', presenceStatus: 'absent' }),
-          // Presença não conta.
           buildRecord({ studentId: 's-1', date: '2026-06-02', presenceStatus: 'present' }),
-          // Bruno sem nenhuma falta.
         ],
       }),
     )
@@ -106,7 +102,6 @@ describe('buildAnnualAttendancePdf', () => {
           { id: 'term-3', label: '3ª Etapa', startDate: '2026-09-01', endDate: '2026-12-15' },
         ],
         records: [
-          // Cai no recesso entre a 1ª e a 2ª etapa (04-01 a 04-15).
           buildRecord({ studentId: 's-1', date: '2026-04-08', presenceStatus: 'absent' }),
         ],
       }),

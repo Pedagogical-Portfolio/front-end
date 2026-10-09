@@ -53,9 +53,6 @@ describe('buildClassContentPdf', () => {
     expect(raw).toContain('Camila Rodrigues')
   })
 
-  // Uma tabela por Campo de Experiência, título "CAMPO DE EXPERIÊNCIAS: ..."
-  // e as linhas em ordem cronológica "DD/MM/AAAA - texto" — mesmo formato
-  // do diário em papel (docs/images/conteudos-trabalhados.png).
   it('groups entries by experience field with a chronological "date - text" list', () => {
     const mockedAutoTable = vi.mocked(autoTable)
     mockedAutoTable.mockClear()
@@ -90,9 +87,6 @@ describe('buildClassContentPdf', () => {
     expect(options.pageBreak).toBe('avoid')
   })
 
-  // Uma entrada com mais de um Campo aparece em cada tabela correspondente
-  // — não é duplicação de dado, é a mesma atividade trabalhando duas
-  // frentes no mesmo dia.
   it('lists an entry under every experience field it marks, not just the first', () => {
     const mockedAutoTable = vi.mocked(autoTable)
     mockedAutoTable.mockClear()

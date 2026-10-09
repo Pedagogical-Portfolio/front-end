@@ -12,13 +12,7 @@ export interface TruncatedTickProps {
   payload?: { value?: string | number }
 }
 
-// Rótulo de eixo categórico (nome de turma/professor) truncado com
-// reticências — sem isso, nomes longos colidem uns com os outros no eixo Y
-// de um gráfico de barras horizontal. O nome completo aparece num balão ao
-// passar o mouse OU tocar: `<title>` nativo do SVG (usado antes aqui) não
-// dispara em touch e, na prática, se mostrou pouco confiável até no hover —
-// por isso o balão é inteiramente próprio (estado local + portal), não
-// dependente do navegador.
+// Balão próprio (estado + portal): o <title> do SVG não dispara em touch e falhava no hover.
 export function makeTruncatedTick(maxChars = 18) {
   function TruncatedTick({ x = 0, y = 0, payload }: TruncatedTickProps) {
     const [isOpen, setIsOpen] = useState(false)

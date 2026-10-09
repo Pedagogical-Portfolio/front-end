@@ -1,8 +1,4 @@
-// Espelha as mesmas 4 regras do backend
-// (backend/src/common/utils/password-policy.util.ts) — mantidas num lugar
-// só aqui também (não dá pra importar util do Nest no Vite), consumidas
-// tanto pelo schema zod quanto pelo checklist visual, pra nunca divergir
-// uma da outra dentro do próprio frontend.
+// Espelha as 4 regras do backend (não dá para importar util do Nest no Vite).
 export const PASSWORD_MIN_LENGTH = 8
 
 export interface PasswordPolicyRule {

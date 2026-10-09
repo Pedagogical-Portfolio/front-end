@@ -10,8 +10,6 @@ const STATUS_LABELS: Record<Exclude<DayAttendanceStatus, null>, string> = {
   pending: 'chamada pendente',
 }
 
-// Texto curto de "o que é este dia" pro seletor de dias e o cabeçalho da
-// grade do mês — sempre a partir da classificação que veio do backend.
 export function describeDay(day: MonthlyDayView): string {
   const parts: string[] = []
   if (day.kind === 'weekend') parts.push('Fim de semana')
@@ -21,9 +19,6 @@ export function describeDay(day: MonthlyDayView): string {
   return parts.join(' · ')
 }
 
-// Classes do dia (seletor de dias e cabeçalho da grade do mês) a partir da
-// classificação que veio do backend — feriado/recesso/férias/sábado letivo
-// com a cor do tipo do evento, igual ao Calendário.
 export function attendanceDayClasses(day: {
   kind: 'school' | 'extra_school_day' | 'weekend' | 'non_instructional'
   event: { category: CalendarEventCategory } | null
