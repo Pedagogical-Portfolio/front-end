@@ -30,6 +30,15 @@ export function buildMonthGrid(year: number, month: number): CalendarGridDay[] {
   return days
 }
 
+// Data AAAA-MM-DD (ou o prefixo de um timestamp ISO) como meia-noite LOCAL.
+// `new Date('AAAA-MM-DD')` interpreta como meia-noite UTC, que no Brasil
+// (UTC-3) ainda é o dia anterior — todo dado "só data" vindo da API passa
+// por aqui antes de virar Date.
+export function parseDateOnly(iso: string): Date {
+  const [year, month, day] = iso.slice(0, 10).split('-').map(Number)
+  return new Date(year, month - 1, day)
+}
+
 export function toISODateOnly(date: Date): string {
   const year = date.getFullYear()
   const month = String(date.getMonth() + 1).padStart(2, '0')

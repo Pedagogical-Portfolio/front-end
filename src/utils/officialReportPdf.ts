@@ -1,6 +1,16 @@
 import { jsPDF } from 'jspdf'
 import { autoTable } from 'jspdf-autotable'
 import type { StudentOfficialReport } from '@/services/assessmentsService'
+import {
+  PAGE_HEIGHT_MM,
+  MARGIN_LEFT_MM,
+  MARGIN_RIGHT_MM,
+  MARGIN_TOP_MM,
+  CONTENT_WIDTH_MM,
+  HEADER_HEIGHT_MM,
+  COLOR_BLACK,
+  pdfPageChromeHook,
+} from './pdfDocument'
 
 // Gera o relatório oficial desenhando texto vetorial de verdade (jsPDF +
 // jspdf-autotable), em vez de fotografar o HTML com html2canvas.
@@ -19,17 +29,11 @@ import type { StudentOfficialReport } from '@/services/assessmentsService'
 // resto do app — embutir uma fonte customizada no jsPDF exige converter o
 // arquivo .ttf pro formato dele, o que não valia o esforço frente ao
 // ganho de corrigir a sobreposição de texto de vez.
-
-const PAGE_WIDTH_MM = 210
-const PAGE_HEIGHT_MM = 297
-const MARGIN_LEFT_MM = 15
-const MARGIN_RIGHT_MM = 15
-const MARGIN_TOP_MM = 15
-const CONTENT_WIDTH_MM = PAGE_WIDTH_MM - MARGIN_LEFT_MM - MARGIN_RIGHT_MM
-// Espaço reservado pro cabeçalho (logo/textos institucionais) em toda
-// página — inclusive as que o autoTable cria sozinho ao paginar.
-const HEADER_HEIGHT_MM = 24
-const FOOTER_Y_MM = PAGE_HEIGHT_MM - 12
+//
+// Cabeçalho/rodapé institucional (logo+nome à esquerda, endereço à
+// direita) vivem em utils/pdfDocument.ts — compartilhados com os PDFs de
+// Frequência e Conteúdo diário (utils/attendancePdf.ts,
+// utils/classContentPdf.ts), pra todo PDF do sistema ter a mesma "cara".
 
 // Cores extraídas do documento oficial de referência — mesmos valores dos
 // tokens `--color-official-*` do index.css, usados na pré-visualização em
@@ -40,7 +44,6 @@ const COLOR_TERM_HEADERS: [number, number, number][] = [
   [169, 209, 142],
   [255, 230, 153],
 ]
-const COLOR_BLACK: [number, number, number] = [0, 0, 0]
 
 // Ordem e texto exatos do documento oficial (página recebida com o 5º
 // campo) — NC, PC, C nessa ordem. Fica local, não junto do enum de
@@ -56,80 +59,11 @@ const OFFICIAL_LEGEND_ROWS: [string, string][] = [
   ['C — Consolidado', 'Quando demonstra o domínio total da ação sugerida pelo objetivo.'],
 ]
 
-function drawHeader(
-  doc: jsPDF,
-  report: StudentOfficialReport,
-  logoDataUrl?: string | null,
-): void {
-  const { network } = report
-  const hasInstitutionalIdentity = Boolean(
-    network.brandLine || network.headerLine1 || network.headerLine2 || network.headerLine3,
-  )
-
-  doc.setTextColor(...COLOR_BLACK)
-
-  if (!hasInstitutionalIdentity) {
-    doc.setFont('helvetica', 'bold')
-    doc.setFontSize(11)
-    doc.text(report.schoolName.toUpperCase(), PAGE_WIDTH_MM / 2, MARGIN_TOP_MM + 4, {
-      align: 'center',
-    })
-  } else {
-    let logoWidthMm = 0
-    if (network.hasLogo && logoDataUrl) {
-      const logoSizeMm = 14
-      try {
-        doc.addImage(logoDataUrl, MARGIN_LEFT_MM, MARGIN_TOP_MM, logoSizeMm, logoSizeMm)
-        logoWidthMm = logoSizeMm + 3
-      } catch {
-        // Formato de imagem que o jsPDF não reconhece — segue sem o logo
-        // em vez de quebrar a geração do documento inteiro.
-      }
-    }
-    if (network.brandLine) {
-      doc.setFont('helvetica', 'bold')
-      doc.setFontSize(11)
-      doc.text(network.brandLine, MARGIN_LEFT_MM + logoWidthMm, MARGIN_TOP_MM + 6)
-    }
-
-    doc.setFont('helvetica', 'normal')
-    doc.setFontSize(8)
-    const headerLines = [network.headerLine1, network.headerLine2, network.headerLine3].filter(
-      (line): line is string => Boolean(line),
-    )
-    headerLines.forEach((line, index) => {
-      doc.text(line, PAGE_WIDTH_MM - MARGIN_RIGHT_MM, MARGIN_TOP_MM + 3 + index * 4, {
-        align: 'right',
-      })
-    })
-  }
-
-  doc.setDrawColor(...COLOR_BLACK)
-  doc.line(
-    MARGIN_LEFT_MM,
-    MARGIN_TOP_MM + HEADER_HEIGHT_MM - 6,
-    PAGE_WIDTH_MM - MARGIN_RIGHT_MM,
-    MARGIN_TOP_MM + HEADER_HEIGHT_MM - 6,
-  )
-}
-
-function drawFooter(doc: jsPDF, report: StudentOfficialReport): void {
-  if (!report.network.footerLine) return
-  doc.setFont('helvetica', 'italic')
-  doc.setFontSize(7)
-  doc.setTextColor(...COLOR_BLACK)
-  doc.text(report.network.footerLine, PAGE_WIDTH_MM / 2, FOOTER_Y_MM, { align: 'center' })
-}
-
-// Único lugar que desenha o cabeçalho/rodapé — inclusive nas páginas que o
-// autoTable cria sozinho ao estourar a altura, via este hook. Evita
-// desenhar o cabeçalho manualmente ANTES de cada tabela E de novo aqui,
-// o que sairia duplicado na primeira página de cada chamada.
+// Adaptador fino: o hook compartilhado (pdfPageChromeHook) recebe a
+// identidade institucional "crua" (PdfNetworkIdentity) — aqui só repassa
+// os dois campos de dentro de `report` que ele precisa.
 function pageChromeHook(doc: jsPDF, report: StudentOfficialReport, logoDataUrl?: string | null) {
-  return () => {
-    drawHeader(doc, report, logoDataUrl)
-    drawFooter(doc, report)
-  }
+  return pdfPageChromeHook(doc, report.network, report.schoolName, logoDataUrl)
 }
 
 function drawIdentification(
@@ -357,8 +291,7 @@ export function buildOfficialReportPdf(
     const legendAndSignaturesMinimumMm = 25 + report.terms.length * 16
     if (y + legendAndSignaturesMinimumMm > PAGE_HEIGHT_MM - 25) {
       doc.addPage()
-      drawHeader(doc, report, logoDataUrl)
-      drawFooter(doc, report)
+      pageChromeHook(doc, report, logoDataUrl)()
       y = MARGIN_TOP_MM + HEADER_HEIGHT_MM
     }
     drawLegendAndSignatures(doc, report, logoDataUrl, y)
