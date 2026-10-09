@@ -57,8 +57,6 @@ const GROUP_BY_OPTIONS = [
 ]
 const LOW_ACTIVITY_PAGE_SIZE = 5
 
-// Truncar o rótulo evita que nomes longos de turma/professor colidam uns
-// com os outros no eixo Y — o nome completo ainda aparece ao passar o mouse.
 const CategoryTick = makeTruncatedTick(18)
 
 function errorMessageOf(error: unknown): string | undefined {
@@ -74,14 +72,7 @@ function TopNCaption({ shown, total, noun }: { shown: number; total: number; nou
   )
 }
 
-// Dashboard do Diretor (Bloco 3, nível institucional): tela inteira, nunca
-// modal. Nunca identifica aluno — "Alunos sem registro" reaproveita o
-// endpoint do Coordenador, mas o backend força a agregação por turma para
-// este papel (não é o frontend que decide isso, é o servidor). Grade de
-// tiles largura total (`width="full"`). Em vez de rolagem própria dentro
-// do card, cada gráfico mostra só as `CHART_TOP_N` maiores categorias — dois
-// scrolls competindo (o da página e o do card) era pior que uma legenda de
-// corte explícita.
+// Nunca identifica aluno: o backend força agregação por turma para o Diretor.
 export function PrincipalDashboardPage() {
   const [filters, setFilters] = useState<DashboardFilterState>({
     from: '',
