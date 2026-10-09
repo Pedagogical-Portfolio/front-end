@@ -5,7 +5,6 @@ import {
   HiOutlineArrowPath,
   HiOutlineEnvelope,
   HiOutlinePlus,
-  HiOutlineArrowDownTray,
   HiOutlineUsers,
 } from 'react-icons/hi2'
 import { useNavigate } from 'react-router-dom'
@@ -17,6 +16,7 @@ import {
   CardHeader,
   CardTitle,
   ConfirmDialog,
+  DownloadPdfButton,
   EmptyState,
   InviteTokenModal,
   StatusDot,
@@ -25,6 +25,7 @@ import { PageContainer, PageTransition } from '@/components/layout'
 import { DataTable, type DataTableColumn } from '@/components/data/DataTable'
 import { ListToolbar } from '@/components/data/ListToolbar'
 import { useToast } from '@/hooks/useToast'
+import { useDebouncedValue } from '@/hooks/useDebouncedValue'
 import { useUrlNumberState, useUrlState } from '@/hooks/useUrlState'
 import { useTableSort } from '@/hooks/useTableSort'
 import { ApiError } from '@/services/apiClient'
@@ -52,6 +53,7 @@ export function GuardianLinksPage() {
   const queryClient = useQueryClient()
   const [page, setPage] = useUrlNumberState('page', 1)
   const [pageSize, setPageSize] = useUrlNumberState('pageSize', DEFAULT_PAGE_SIZE)
+  const [searchInput, setSearchInput] = useUrlState('search')
   const [status, setStatus] = useUrlState('status')
   const { sort, toggleSort } = useTableSort('createdAt')
   const [modalOpen, setModalOpen] = useState(false)
@@ -59,16 +61,19 @@ export function GuardianLinksPage() {
   const [toRevokeInvite, setToRevokeInvite] = useState<Invite | null>(null)
   const [resendResult, setResendResult] = useState<GuardianInvite | null>(null)
 
+  const search = useDebouncedValue(searchInput.trim(), 350)
+
   useEffect(() => {
     setPage(1)
-  }, [status, sort.key, sort.direction, pageSize, setPage])
+  }, [search, status, sort.key, sort.direction, pageSize, setPage])
 
   const query = useQuery({
-    queryKey: ['guardian-links', { page, pageSize, status, sort }],
+    queryKey: ['guardian-links', { page, pageSize, search, status, sort }],
     queryFn: () =>
       listGuardianLinks({
         page,
         pageSize,
+        search: search || undefined,
         status: (status || undefined) as GuardianLinkStatus | undefined,
         sortBy: sort.key,
         sortOrder: sort.direction,
@@ -251,16 +256,17 @@ export function GuardianLinksPage() {
         <ListToolbar
           title="Responsáveis"
           subtitle="Vínculos entre responsáveis e alunos."
+          searchValue={searchInput}
+          onSearchChange={setSearchInput}
+          searchPlaceholder="Buscar responsável…"
           statusValue={status}
           onStatusChange={setStatus}
           action={
             <div className="flex gap-2">
-              <Button
-                leftIcon={<HiOutlineArrowDownTray className="h-4 w-4" />}
+              <DownloadPdfButton
+                label="Contatos"
                 onClick={() => navigate('/guardian-links/contatos')}
-              >
-                Contatos
-              </Button>
+              />
               <Button
                 leftIcon={<HiOutlinePlus className="h-4 w-4" />}
                 onClick={() => setModalOpen(true)}
@@ -292,7 +298,7 @@ export function GuardianLinksPage() {
             getRowKey={(item) => item.id}
             isLoading={query.isLoading}
             itemNoun="vínculo(s)"
-            isFiltered={Boolean(status)}
+            isFiltered={Boolean(search || status)}
             emptyState={
               <EmptyState
                 icon={<HiOutlineUsers />}

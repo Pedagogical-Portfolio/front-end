@@ -5,7 +5,9 @@ import { z } from 'zod'
 import { HiOutlineClipboardDocumentList } from 'react-icons/hi2'
 import { Button, DatePicker, Select, Modal, type SelectOption } from '@/components/ui'
 
-const currentDate = '2026-07-22'
+function todayDateOnly(): string {
+  return new Date().toISOString().slice(0, 10)
+}
 
 const schema = z.object({
   studentId: z.string().min(1, 'Selecione o aluno'),
@@ -19,16 +21,22 @@ export interface EnrollmentFormModalProps {
   isOpen: boolean
   onClose: () => void
   onSubmit: (values: FormValues) => Promise<void>
-  studentOptions: SelectOption[]
+  // Lista completa (lista de Alunos) ou omitido quando `fixedStudent` já
+  // decide o aluno (chamado a partir da própria página do aluno).
+  studentOptions?: SelectOption[]
   classroomOptions: SelectOption[]
+  // Fixa o aluno e esconde o select — sem isso, quem já está na página do
+  // aluno precisaria escolher de novo alguém que já está vendo na tela.
+  fixedStudent?: { id: string; name: string }
 }
 
 export function EnrollmentFormModal({
   isOpen,
   onClose,
   onSubmit,
-  studentOptions,
+  studentOptions = [],
   classroomOptions,
+  fixedStudent,
 }: EnrollmentFormModalProps) {
   const formId = useId()
   const {
@@ -38,13 +46,17 @@ export function EnrollmentFormModal({
     formState: { errors, isSubmitting },
   } = useForm<FormValues>({
     resolver: zodResolver(schema),
-    defaultValues: { studentId: '', classroomId: '', startDate: currentDate },
+    defaultValues: {
+      studentId: fixedStudent?.id ?? '',
+      classroomId: '',
+      startDate: todayDateOnly(),
+    },
   })
 
   useEffect(() => {
     if (!isOpen) return
-    reset({ studentId: '', classroomId: '', startDate: currentDate })
-  }, [isOpen, reset])
+    reset({ studentId: fixedStudent?.id ?? '', classroomId: '', startDate: todayDateOnly() })
+  }, [isOpen, fixedStudent, reset])
 
   const submit = handleSubmit(async (values) => {
     await onSubmit(values)
@@ -69,13 +81,19 @@ export function EnrollmentFormModal({
       }
     >
       <form id={formId} onSubmit={submit} noValidate className="flex flex-col gap-1 pb-2">
-        <Select
-          label="Aluno"
-          placeholder="Selecione o aluno"
-          options={studentOptions}
-          error={errors.studentId?.message}
-          {...register('studentId')}
-        />
+        {fixedStudent ? (
+          <p className="mb-1 text-sm text-slate-dark">
+            Aluno: <span className="font-medium">{fixedStudent.name}</span>
+          </p>
+        ) : (
+          <Select
+            label="Aluno"
+            placeholder="Selecione o aluno"
+            options={studentOptions}
+            error={errors.studentId?.message}
+            {...register('studentId')}
+          />
+        )}
         <Select
           label="Turma"
           placeholder="Selecione a turma"

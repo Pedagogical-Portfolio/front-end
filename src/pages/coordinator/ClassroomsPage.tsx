@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
   HiOutlineArchiveBox,
@@ -179,7 +180,17 @@ export function ClassroomsPage() {
       key: 'name',
       header: 'Turma',
       sortKey: 'name',
-      render: (item) => <span className="font-medium text-slate-dark">{item.name}</span>,
+      // Leva ao mesmo espaço de trabalho do Professor (Frequência,
+      // Conteúdo diário, Avaliação BNCC), em modo leitura — segundo
+      // caminho de entrada do Coordenador (seção 7 da especificação).
+      render: (item) => (
+        <Link
+          to={`/turmas/${item.id}`}
+          className="font-medium text-chalkboard underline-offset-2 hover:underline"
+        >
+          {item.name}
+        </Link>
+      ),
     },
     {
       key: 'year',

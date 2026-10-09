@@ -6,11 +6,18 @@ import {
   HiOutlineArrowPath,
   HiOutlinePencilSquare,
   HiOutlineArrowUpTray,
-  HiOutlineArrowDownTray,
   HiOutlinePlus,
   HiOutlineUserGroup,
 } from 'react-icons/hi2'
-import { Avatar, Badge, Button, ConfirmDialog, EmptyState, StatusDot } from '@/components/ui'
+import {
+  Avatar,
+  Badge,
+  Button,
+  ConfirmDialog,
+  DownloadPdfButton,
+  EmptyState,
+  StatusDot,
+} from '@/components/ui'
 import { PageContainer, PageTransition } from '@/components/layout'
 import { DataTable, type DataTableColumn } from '@/components/data/DataTable'
 import { ListToolbar } from '@/components/data/ListToolbar'
@@ -45,7 +52,10 @@ export function StudentsPage() {
   const [pageSize, setPageSize] = useUrlNumberState('pageSize', DEFAULT_PAGE_SIZE)
   const [searchInput, setSearchInput] = useUrlState('search')
   const [status, setStatus] = useUrlState('status')
-  const { sort, toggleSort } = useTableSort('createdAt')
+  // Padrão inicial por nome, ordem alfabética (seção 7 do pedido) — é o
+  // mais previsível pra quem está procurando um aluno específico, não
+  // "mais recente primeiro" como as demais listas do sistema.
+  const { sort, toggleSort } = useTableSort('name')
   const [modalOpen, setModalOpen] = useState(false)
   const [editing, setEditing] = useState<Student | null>(null)
   const [toDeactivate, setToDeactivate] = useState<Student | null>(null)
@@ -251,8 +261,7 @@ export function StudentsPage() {
             <div className="flex gap-2">
               {/* Os filtros vigentes seguem na URL para que a folha reproduza
                   exatamente o recorte visível na tela. */}
-              <Button
-                leftIcon={<HiOutlineArrowDownTray className="h-4 w-4" />}
+              <DownloadPdfButton
                 onClick={() =>
                   navigate(
                     `/students/imprimir?${new URLSearchParams({
@@ -261,9 +270,7 @@ export function StudentsPage() {
                     })}`,
                   )
                 }
-              >
-                Download
-              </Button>
+              />
               <Button
                 leftIcon={<HiOutlineArrowUpTray className="h-4 w-4" />}
                 onClick={() => setImportOpen(true)}

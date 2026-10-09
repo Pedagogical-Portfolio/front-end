@@ -1,7 +1,7 @@
 import { useNavigate } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
-import { HiOutlineEye, HiOutlineArrowDownTray } from 'react-icons/hi2'
-import { Button, Modal, PencilLoader, Badge } from '@/components/ui'
+import { HiOutlineEye } from 'react-icons/hi2'
+import { DownloadPdfButton, Modal, PencilLoader, Badge } from '@/components/ui'
 import { ApiError } from '@/services/apiClient'
 import { getReadReceiptPanel } from '@/services/announcementsService'
 
@@ -53,15 +53,12 @@ export function ReadReceiptModal({ announcementId, title, onClose }: ReadReceipt
             </p>
           )}
 
-          <Button
-            variant="secondary"
+          <DownloadPdfButton
             size="sm"
-            leftIcon={<HiOutlineArrowDownTray className="h-4 w-4" />}
+            label="Gerar comprovante"
             className="self-start"
             onClick={() => navigate(`/announcements/${announcementId}/comprovante`)}
-          >
-            Gerar comprovante
-          </Button>
+          />
         </div>
       )}
     </Modal>

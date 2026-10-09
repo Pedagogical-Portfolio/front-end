@@ -6,6 +6,7 @@ import { PageContainer, PageTransition } from '@/components/layout'
 import { DataTable, type DataTableColumn } from '@/components/data/DataTable'
 import { ListToolbar } from '@/components/data/ListToolbar'
 import { useToast } from '@/hooks/useToast'
+import { useDebouncedValue } from '@/hooks/useDebouncedValue'
 import { useUrlNumberState, useUrlState } from '@/hooks/useUrlState'
 import { useTableSort } from '@/hooks/useTableSort'
 import { ApiError } from '@/services/apiClient'
@@ -29,21 +30,25 @@ export function TeacherAssignmentsPage() {
   const queryClient = useQueryClient()
   const [page, setPage] = useUrlNumberState('page', 1)
   const [pageSize, setPageSize] = useUrlNumberState('pageSize', DEFAULT_PAGE_SIZE)
+  const [searchInput, setSearchInput] = useUrlState('search')
   const [status, setStatus] = useUrlState('status')
   const { sort, toggleSort } = useTableSort('createdAt')
   const [modalOpen, setModalOpen] = useState(false)
   const [toEnd, setToEnd] = useState<TeacherAssignment | null>(null)
 
+  const search = useDebouncedValue(searchInput.trim(), 350)
+
   useEffect(() => {
     setPage(1)
-  }, [status, sort.key, sort.direction, pageSize, setPage])
+  }, [search, status, sort.key, sort.direction, pageSize, setPage])
 
   const query = useQuery({
-    queryKey: ['teacher-assignments', { page, pageSize, status, sort }],
+    queryKey: ['teacher-assignments', { page, pageSize, search, status, sort }],
     queryFn: () =>
       listTeacherAssignments({
         page,
         pageSize,
+        search: search || undefined,
         status: (status || undefined) as TeacherAssignmentStatus | undefined,
         sortBy: sort.key,
         sortOrder: sort.direction,
@@ -188,6 +193,9 @@ export function TeacherAssignmentsPage() {
         <ListToolbar
           title="Atribuições"
           subtitle="Professores responsáveis por cada turma."
+          searchValue={searchInput}
+          onSearchChange={setSearchInput}
+          searchPlaceholder="Buscar professor…"
           statusValue={status}
           onStatusChange={setStatus}
           action={
@@ -221,7 +229,7 @@ export function TeacherAssignmentsPage() {
             getRowKey={(item) => item.id}
             isLoading={query.isLoading}
             itemNoun="atribuição(ões)"
-            isFiltered={Boolean(status)}
+            isFiltered={Boolean(search || status)}
             emptyState={
               <EmptyState
                 icon={<HiOutlineLink />}

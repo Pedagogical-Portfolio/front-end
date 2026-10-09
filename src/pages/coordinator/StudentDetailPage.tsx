@@ -2,14 +2,26 @@ import { useMemo, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
+  HiOutlineArchiveBox,
+  HiOutlineArrowPath,
   HiOutlineCheckCircle,
   HiOutlineClipboardDocumentCheck,
   HiOutlineDocumentText,
   HiOutlinePencilSquare,
+  HiOutlinePlus,
   HiOutlineUserGroup,
   HiOutlineXCircle,
 } from 'react-icons/hi2'
-import { Avatar, Badge, Button, Card, EmptyState, PencilLoader, StatusDot } from '@/components/ui'
+import {
+  Avatar,
+  Badge,
+  Button,
+  Card,
+  ConfirmDialog,
+  EmptyState,
+  PencilLoader,
+  StatusDot,
+} from '@/components/ui'
 import { Breadcrumb, PageContainer, PageTransition } from '@/components/layout'
 import { useToast } from '@/hooks/useToast'
 import { ApiError } from '@/services/apiClient'
@@ -18,11 +30,18 @@ import {
   updateStudent,
   type UpdateStudentInput,
 } from '@/services/studentsService'
-import { listEnrollments } from '@/services/enrollmentsService'
+import {
+  listEnrollments,
+  createEnrollment,
+  toggleEnrollmentStatus,
+  type CreateEnrollmentInput,
+  type Enrollment,
+} from '@/services/enrollmentsService'
 import { listGuardianLinks } from '@/services/guardianLinksService'
 import { listClassrooms } from '@/services/classroomsService'
 import { formatDate, formatDateOfBirth } from '@/utils/format'
 import { StudentFormModal } from './StudentFormModal'
+import { EnrollmentFormModal } from './EnrollmentFormModal'
 
 const LOOKUP_SIZE = 100
 
@@ -37,6 +56,8 @@ export function StudentDetailPage() {
   const { showToast } = useToast()
   const queryClient = useQueryClient()
   const [editing, setEditing] = useState(false)
+  const [enrollmentModalOpen, setEnrollmentModalOpen] = useState(false)
+  const [toEndEnrollment, setToEndEnrollment] = useState<Enrollment | null>(null)
 
   const studentQuery = useQuery({
     queryKey: ['students', studentId],
@@ -65,6 +86,13 @@ export function StudentDetailPage() {
     () => new Map((classroomsData ?? []).map((item) => [item.id, item.name])),
     [classroomsData],
   )
+  const classroomOptions = useMemo(
+    () =>
+      (classroomsData ?? [])
+        .filter((item) => item.status === 'active')
+        .map((item) => ({ value: item.id, label: item.name })),
+    [classroomsData],
+  )
 
   const updateMutation = useMutation({
     mutationFn: (input: UpdateStudentInput) => updateStudent(studentId, input),
@@ -79,6 +107,42 @@ export function StudentDetailPage() {
         variant: 'error',
       }),
   })
+
+  const invalidateEnrollments = () =>
+    queryClient.invalidateQueries({ queryKey: ['enrollments', { studentId }] })
+  const notifyEnrollmentError = (error: unknown, fallback: string) =>
+    showToast({ message: error instanceof ApiError ? error.message : fallback, variant: 'error' })
+
+  const createEnrollmentMutation = useMutation({
+    mutationFn: (values: CreateEnrollmentInput) => createEnrollment(values),
+    onSuccess: () => {
+      showToast({ message: 'Aluno matriculado.', variant: 'success' })
+      invalidateEnrollments()
+    },
+  })
+
+  const enrollmentStatusMutation = useMutation({
+    mutationFn: (item: Enrollment) =>
+      toggleEnrollmentStatus(item.id, item.status === 'active' ? 'inactive' : 'active'),
+    onSuccess: (_data, item) => {
+      showToast({
+        message: item.status === 'active' ? 'Matrícula encerrada.' : 'Matrícula reativada.',
+        variant: 'success',
+      })
+      setToEndEnrollment(null)
+      invalidateEnrollments()
+    },
+    onError: (error) => notifyEnrollmentError(error, 'Não foi possível alterar a matrícula.'),
+  })
+
+  const handleEnrollmentSubmit = async (values: CreateEnrollmentInput) => {
+    try {
+      await createEnrollmentMutation.mutateAsync(values)
+    } catch (error) {
+      notifyEnrollmentError(error, 'Não foi possível matricular.')
+      throw error
+    }
+  }
 
   const student = studentQuery.data
   const enrollments = enrollmentsQuery.data?.data ?? []
@@ -174,7 +238,18 @@ export function StudentDetailPage() {
 
         <div className="grid gap-4 lg:grid-cols-2">
           <Card>
-            <h2 className="mb-3 text-sm font-medium text-slate-dark">Histórico de matrículas</h2>
+            <div className="mb-3 flex items-center justify-between gap-2">
+              <h2 className="text-sm font-medium text-slate-dark">Histórico de matrículas</h2>
+              <Button
+                variant="secondary"
+                size="sm"
+                leftIcon={<HiOutlinePlus className="h-4 w-4" />}
+                onClick={() => setEnrollmentModalOpen(true)}
+                disabled={classroomOptions.length === 0}
+              >
+                Matricular
+              </Button>
+            </div>
             {enrollmentsQuery.isLoading ? (
               <PencilLoader label="Carregando matrículas" />
             ) : enrollments.length === 0 ? (
@@ -195,12 +270,36 @@ export function StudentDetailPage() {
                         {enrollment.endDate && ` até ${formatDate(enrollment.endDate)}`}
                       </p>
                     </div>
-                    <StatusDot
-                      active={enrollment.status === 'active'}
-                      activeLabel="Vigente"
-                      inactiveLabel="Encerrada"
-                      className="text-sm text-slate-mid"
-                    />
+                    <div className="flex items-center gap-2">
+                      <StatusDot
+                        active={enrollment.status === 'active'}
+                        activeLabel="Vigente"
+                        inactiveLabel="Encerrada"
+                        className="text-sm text-slate-mid"
+                      />
+                      <Button
+                        variant={enrollment.status === 'active' ? 'danger' : 'primary'}
+                        size="sm"
+                        leftIcon={
+                          enrollment.status === 'active' ? (
+                            <HiOutlineArchiveBox className="h-4 w-4" />
+                          ) : (
+                            <HiOutlineArrowPath className="h-4 w-4" />
+                          )
+                        }
+                        isLoading={
+                          enrollmentStatusMutation.isPending &&
+                          enrollmentStatusMutation.variables?.id === enrollment.id
+                        }
+                        onClick={() =>
+                          enrollment.status === 'active'
+                            ? setToEndEnrollment(enrollment)
+                            : enrollmentStatusMutation.mutate(enrollment)
+                        }
+                      >
+                        {enrollment.status === 'active' ? 'Encerrar' : 'Reativar'}
+                      </Button>
+                    </div>
                   </li>
                 ))}
               </ul>
@@ -237,6 +336,32 @@ export function StudentDetailPage() {
           onSubmit={async (values) => {
             await updateMutation.mutateAsync(values)
           }}
+        />
+
+        <EnrollmentFormModal
+          isOpen={enrollmentModalOpen}
+          onClose={() => setEnrollmentModalOpen(false)}
+          onSubmit={handleEnrollmentSubmit}
+          classroomOptions={classroomOptions}
+          fixedStudent={{ id: student.id, name: student.name }}
+        />
+
+        <ConfirmDialog
+          isOpen={toEndEnrollment !== null}
+          title="Encerrar matrícula"
+          description={
+            <>
+              A matrícula de <strong className="text-slate-dark">{student.name}</strong> em{' '}
+              <strong className="text-slate-dark">
+                {toEndEnrollment ? (classroomNameById.get(toEndEnrollment.classroomId) ?? 'turma') : ''}
+              </strong>{' '}
+              será encerrada. O aluno deixará de aparecer para o professor da turma.
+            </>
+          }
+          confirmLabel="Encerrar"
+          isLoading={enrollmentStatusMutation.isPending}
+          onConfirm={() => toEndEnrollment && enrollmentStatusMutation.mutate(toEndEnrollment)}
+          onClose={() => setToEndEnrollment(null)}
         />
       </PageContainer>
     </PageTransition>

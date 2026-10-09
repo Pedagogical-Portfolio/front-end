@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Routes, Route } from 'react-router-dom'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { ToastProvider } from '@/contexts/ToastContext'
@@ -122,6 +123,82 @@ describe('StudentDetailPage', () => {
 
     expect(await screen.findByText('Responsável Fictício')).toBeInTheDocument()
     expect(screen.getByText('responsavel@escola-piloto.dev')).toBeInTheDocument()
+  })
+
+  it('enrolls the student in a classroom from the enrollment history card', async () => {
+    vi.mocked(studentsService.fetchStudent).mockResolvedValue(makeStudent())
+    vi.mocked(enrollmentsService.listEnrollments).mockResolvedValue({
+      data: [],
+      meta: { page: 1, pageSize: 100, total: 0 },
+    })
+    vi.mocked(guardianLinksService.listGuardianLinks).mockResolvedValue({
+      data: [],
+      meta: { page: 1, pageSize: 100, total: 0 },
+    })
+    vi.mocked(enrollmentsService.createEnrollment).mockResolvedValue({
+      id: 'e-1',
+      studentId: 's-1',
+      classroomId: 'c-1',
+      schoolId: 'school-1',
+      startDate: '2026-01-01T00:00:00.000Z',
+      endDate: null,
+      status: 'active',
+      createdAt: '2026-01-01T00:00:00.000Z',
+    })
+
+    renderAt()
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Matricular' }))
+
+    const dialog = await screen.findByRole('dialog')
+    expect(within(dialog).getByText('Maria Silva')).toBeInTheDocument()
+    await userEvent.selectOptions(within(dialog).getByLabelText('Turma'), 'c-1')
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Matricular' }))
+
+    expect(enrollmentsService.createEnrollment).toHaveBeenCalledWith(
+      expect.objectContaining({ studentId: 's-1', classroomId: 'c-1' }),
+    )
+  })
+
+  it('ends an active enrollment after confirmation', async () => {
+    vi.mocked(studentsService.fetchStudent).mockResolvedValue(makeStudent())
+    vi.mocked(enrollmentsService.listEnrollments).mockResolvedValue({
+      data: [
+        {
+          id: 'e-1',
+          studentId: 's-1',
+          classroomId: 'c-1',
+          schoolId: 'school-1',
+          startDate: '2026-02-01T00:00:00.000Z',
+          endDate: null,
+          status: 'active',
+          createdAt: '2026-01-01T00:00:00.000Z',
+        },
+      ],
+      meta: { page: 1, pageSize: 100, total: 1 },
+    })
+    vi.mocked(guardianLinksService.listGuardianLinks).mockResolvedValue({
+      data: [],
+      meta: { page: 1, pageSize: 100, total: 0 },
+    })
+    vi.mocked(enrollmentsService.toggleEnrollmentStatus).mockResolvedValue({
+      id: 'e-1',
+      studentId: 's-1',
+      classroomId: 'c-1',
+      schoolId: 'school-1',
+      startDate: '2026-02-01T00:00:00.000Z',
+      endDate: '2026-06-01T00:00:00.000Z',
+      status: 'inactive',
+      createdAt: '2026-01-01T00:00:00.000Z',
+    })
+
+    renderAt()
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Encerrar' }))
+    const dialog = await screen.findByRole('dialog')
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Encerrar' }))
+
+    expect(enrollmentsService.toggleEnrollmentStatus).toHaveBeenCalledWith('e-1', 'inactive')
   })
 
   it('shows a not-found state for a missing student instead of crashing', async () => {
