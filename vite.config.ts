@@ -53,5 +53,8 @@ export default defineConfig({
     // intermitentes mesmo passando isoladamente.
     testTimeout: 15000,
     hookTimeout: 15000,
+    // Fuso fixo do público real (Brasil, UTC-3): em UTC, `new Date('AAAA-MM-DD')`
+    // não desloca o dia e bugs de "um dia antes" passavam despercebidos.
+    env: { TZ: 'America/Sao_Paulo' },
   },
 })
