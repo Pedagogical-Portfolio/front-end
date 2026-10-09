@@ -75,11 +75,7 @@ export function CoordinatorsPage() {
   const notifyError = (error: unknown, fallback: string) =>
     showToast({ message: error instanceof ApiError ? error.message : fallback, variant: 'error' })
 
-  // Sem showToast aqui de propósito (nem sucesso nem erro): o próprio
-  // CreateAccountModal já mostra o resultado — o painel com a senha
-  // temporária no sucesso, o erro inline (e-mail duplicado sob o campo,
-  // ou genérico no rodapé do form) na falha. Duplicar via modal de
-  // feedback empilharia um modal sobre o outro.
+  // Sem toast: o CreateAccountModal já mostra o resultado.
   const handleCreate = async (values: CreateAccountValues): Promise<CreateAccountResult> => {
     const created = await createCoordinator({
       name: values.name,

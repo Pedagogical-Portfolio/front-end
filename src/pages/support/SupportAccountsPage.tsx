@@ -25,12 +25,6 @@ import {
 
 const DEFAULT_PAGE_SIZE = 20
 
-// Suporte é o nível de gestão do sistema como um todo (acima de
-// Coordenador/Diretor) — a primeira conta nasce só por seed; dali em
-// diante, um Suporte já existente cria outro aqui, mesmo mecanismo de
-// senha temporária + troca obrigatória das demais contas de equipe. Sem
-// desativar/excluir: fora de escopo por ora (ninguém pediu remover acesso
-// de Suporte nesta fatia).
 export function SupportAccountsPage() {
   const queryClient = useQueryClient()
   const [page, setPage] = useUrlNumberState('page', 1)
@@ -57,10 +51,7 @@ export function SupportAccountsPage() {
       }),
   })
 
-  // Sem showToast aqui de propósito: o próprio CreateAccountModal já mostra
-  // o resultado (painel com a senha temporária no sucesso, erro inline na
-  // falha) — duplicar via modal de feedback empilharia um modal sobre o
-  // outro.
+  // Sem toast: o CreateAccountModal já mostra o resultado.
   const handleCreate = async (values: CreateAccountValues): Promise<CreateAccountResult> => {
     const created = await createSupportAccount({
       name: values.name,

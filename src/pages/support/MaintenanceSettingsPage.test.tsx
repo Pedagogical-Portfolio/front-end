@@ -49,7 +49,7 @@ describe('MaintenanceSettingsPage', () => {
       'Voltamos às 15h.',
     )
     await userEvent.click(screen.getByRole('button', { name: 'Ativar modo de manutenção' }))
-    // Passa pelo ConfirmDialog — o botão de confirmação é o segundo "Ativar".
+    // Passa pelo ConfirmDialog: o de confirmação é o segundo "Ativar".
     await userEvent.click(await screen.findByRole('button', { name: 'Ativar' }))
 
     expect(systemSettingsService.toggleMaintenance).toHaveBeenCalledWith(

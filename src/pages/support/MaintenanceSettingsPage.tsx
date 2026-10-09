@@ -17,10 +17,6 @@ import { useToast } from '@/hooks/useToast'
 import { ApiError } from '@/services/apiClient'
 import { getMaintenanceStatus, toggleMaintenance } from '@/services/systemSettingsService'
 
-// Toggle rápido do modo de manutenção (seção 1.1 do pedido) — a flag mora
-// no banco (SystemSettings), controlável só pelo Suporte, sem precisar de
-// deploy/reinício. MaintenanceGuard, no backend, é quem de fato bloqueia
-// todo o resto do sistema enquanto isso está ativo.
 export function MaintenanceSettingsPage() {
   const { showToast } = useToast()
   const queryClient = useQueryClient()
@@ -40,10 +36,6 @@ export function MaintenanceSettingsPage() {
     showToast({ message: error instanceof ApiError ? error.message : fallback, variant: 'error' })
 
   const toggleMutation = useMutation({
-    // Mensagem só é enviada ao ativar — ao desativar, o backend já ignora/
-    // limpa sozinho (SystemSettingsService.toggleMaintenance), mas não faz
-    // sentido nem tentar mandar o texto (possivelmente desatualizado, só
-    // populado pelo efeito acima a partir do último estado ativo).
     mutationFn: (active: boolean) =>
       toggleMaintenance(active, active ? message.trim() || undefined : undefined),
     onSuccess: (_data, active) => {

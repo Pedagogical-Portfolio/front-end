@@ -24,9 +24,6 @@ export interface CreateSchoolModalProps {
   onSubmit: (values: CreateSchoolInput) => Promise<School>
 }
 
-// Modal separado de CreateAccountModal de propósito — Escola não é conta de
-// pessoa, não gera senha nem tem o painel de resultado que os outros 3
-// fluxos compartilham; forçar na mesma abstração seria abstração errada.
 export function CreateSchoolModal({ isOpen, onClose, onSubmit }: CreateSchoolModalProps) {
   const {
     register,
