@@ -10,9 +10,7 @@ export interface InfoTooltipProps {
   className?: string
 }
 
-// Ícone de informação com dica ao passar o mouse (desktop), focar (teclado)
-// ou tocar (celular, sem hover — por isso o clique também alterna, e não só
-// mostra). Fecha ao tocar fora ou Esc, mesmo padrão do Select customizado.
+// No celular não há hover: o clique também alterna.
 export function InfoTooltip({ text, label = 'Mais informações', className }: InfoTooltipProps) {
   const [isOpen, setIsOpen] = useState(false)
   const containerRef = useDismissOnOutsideOrEscape<HTMLSpanElement>(isOpen, () => setIsOpen(false))

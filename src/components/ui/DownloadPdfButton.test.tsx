@@ -20,8 +20,6 @@ describe('DownloadPdfButton', () => {
     expect(screen.getByRole('button', { name: 'Ficha da turma' })).toBeInTheDocument()
   })
 
-  // Nunca "secondary"/"ghost" — o botão padrão é sempre o mesmo estilo
-  // (primary), independente da tela.
   it('always renders with the primary style, never secondary/ghost', () => {
     render(<DownloadPdfButton />)
 

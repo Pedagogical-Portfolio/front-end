@@ -8,16 +8,12 @@ export interface ConfirmDialogProps {
   description: ReactNode
   confirmLabel?: string
   cancelLabel?: string
-  // 'danger' para ações destrutivas; 'primary' para confirmações neutras.
   tone?: Extract<ButtonVariant, 'primary' | 'danger'>
   isLoading?: boolean
   onConfirm: () => void
   onClose: () => void
 }
 
-// Confirmação reutilizável para qualquer ação de impacto (sair, inativar,
-// encerrar, revogar). Centraliza o padrão para nenhuma tela improvisar o
-// seu próprio diálogo.
 export function ConfirmDialog({
   isOpen,
   title,

@@ -13,10 +13,6 @@ export interface InviteTokenModalProps {
   expiresAt: string
 }
 
-// Painel de resultado de convite (token + copiar), reaproveitado sempre que
-// um convite é (re)gerado fora do fluxo original do modal de criação —
-// hoje só o reenvio de convite pendente (Equipe/Responsáveis) usa isto; o
-// fluxo de criação original de cada um mantém seu próprio painel inline.
 export function InviteTokenModal({
   isOpen,
   onClose,

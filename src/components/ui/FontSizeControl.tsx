@@ -3,15 +3,10 @@ import { useFontScale } from '@/hooks/useFontScale'
 import { cn } from '@/utils/cn'
 
 export interface FontSizeControlProps {
-  // 'dark' para fundo chalkboard (sidebar, cabeçalho mobile); 'light' para
-  // fundo claro (tela de login, dentro de um Card).
   variant?: 'light' | 'dark'
   className?: string
 }
 
-// "A-"/"A+" pro tamanho de texto de toda a interface, independente do zoom
-// do navegador — mais fácil de encontrar do que ensinar Ctrl+/Ctrl- pro
-// público de mais idade do sistema (seção 8 do plano de acessibilidade).
 export function FontSizeControl({ variant = 'light', className }: FontSizeControlProps) {
   const { scaleIndex, scaleSteps, increase, decrease } = useFontScale()
   const isDark = variant === 'dark'

@@ -52,12 +52,7 @@ function parseIso(value: string): { year: number; monthIndex: number; day: numbe
   return { year: Number(match[1]), monthIndex: Number(match[2]) - 1, day: Number(match[3]) }
 }
 
-// Mesma estratégia do `Select`: o <input type="date"> nativo continua sendo
-// o campo real (recebe o `register` do react-hook-form, participa do form,
-// é o que leitores de tela/testes enxergam), mas fica com `pointer-events:
-// none` — quem o usuário vê e toca é o calendário próprio por cima. Sem
-// isso, clicar no campo abriria o seletor de data nativo do navegador (sem
-// estilo, o problema original).
+// O <input type="date"> nativo continua sendo o campo real, sem pointer-events; o calendário próprio fica por cima.
 function commitNativeValue(element: HTMLInputElement, value: string) {
   const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')?.set
   setter?.call(element, value)

@@ -4,17 +4,11 @@ import { InfoTooltip } from './InfoTooltip'
 
 export interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
   label?: string
-  // Texto curto explicando o campo, mostrado num ícone (ⓘ) ao lado do
-  // label — para regra/termo não óbvio; para uma dica sempre visível, usar
-  // helperText em vez disso.
   tooltip?: string
   error?: string
   helperText?: string
   leftIcon?: ReactNode
-  // Elemento interativo à direita dentro do campo (ex.: mostrar/ocultar senha).
   rightSlot?: ReactNode
-  // Sem label e sem a linha reservada de mensagem — para barras de
-  // ferramentas, onde o campo precisa alinhar com botões.
   bare?: boolean
 }
 
@@ -51,13 +45,8 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
             aria-invalid={Boolean(error)}
             aria-describedby={error ? errorId : undefined}
             className={cn(
-              // Fundo branco, borda bege/dourada clara — mesma cor de
-              // borda usada em todo o resto do sistema (Card, DataTable
-              // etc.), nunca cinza/preto escuro fora da paleta.
               'h-11 w-full rounded-lg border-soft border-chalk-dust bg-white px-3.5 text-sm text-slate-dark',
               'placeholder:text-slate-muted',
-              // Foco com halo além da troca de borda: o campo ativo precisa
-              // ser óbvio mesmo para quem enxerga pouco contraste.
               'transition-colors hover:border-chalkboard-light',
               'focus:border-chalkboard-light focus:ring-2 focus:ring-chalkboard-bg focus:outline-none',
               'disabled:cursor-not-allowed disabled:opacity-60',

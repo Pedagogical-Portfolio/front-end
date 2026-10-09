@@ -11,10 +11,6 @@ const TONE_CLASSES: Record<EmptyStateTone, string> = {
 
 export interface EmptyStateProps {
   icon?: ReactNode
-  // Cor do círculo por trás do ícone — dá um toque "escolar" ao estado
-  // vazio em vez de um ícone cinza flutuando sozinho (nunca SVG custom,
-  // CLAUDE.md permite isso só pro logo: a variação vem da cor do chip, não
-  // de um desenho novo).
   tone?: EmptyStateTone
   title: string
   description?: string

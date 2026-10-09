@@ -11,14 +11,9 @@ export type CardPadding = 'default' | 'none'
 
 export interface CardProps extends NativeDivProps {
   children: ReactNode
-  // 'none' para quem já gerencia o próprio espaçamento interno (ex.:
-  // DataTable, cujas células têm padding próprio) — sem isso, cada tela
-  // que precisava disso reimplementava o card na mão só pra tirar o p-4.
   padding?: CardPadding
 }
 
-// Card é flat: fundo branco sobre a página de giz, delimitado por borda suave
-// (nunca sombra, seção 8 do documento). A única animação é a entrada sutil.
 export function Card({ className, children, padding = 'default', ...props }: CardProps) {
   return (
     <motion.div

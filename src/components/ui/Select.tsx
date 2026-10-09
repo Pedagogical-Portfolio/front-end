@@ -17,10 +17,6 @@ import { InfoTooltip } from './InfoTooltip'
 export interface SelectOption {
   value: string
   label: string
-  // Opcionais: quando presentes, a opção ganha um ícone e/ou uma amostra de
-  // cor (bolinha) — tanto na lista suspensa quanto no campo já preenchido.
-  // Usado hoje pela categoria do evento de Calendário; qualquer outro
-  // select pode adotar sem precisar de nenhuma mudança neste componente.
   icon?: ReactNode
   swatchClassName?: string
 }
@@ -32,29 +28,20 @@ const SIZE_CLASSES: Record<SelectSize, string> = {
   md: 'h-11 pl-3.5 pr-10 text-sm',
 }
 
-// `size` nativo do <select> (número de linhas visíveis) é omitido: aqui a
-// prop controla a altura do campo, não o tamanho da lista.
+// `size` nativo omitido: aqui a prop controla a altura do campo.
 export interface SelectProps
   extends Omit<SelectHTMLAttributes<HTMLSelectElement>, 'size'> {
   label?: string
-  // Texto curto explicando o campo, mostrado num ícone (ⓘ) ao lado do
-  // label — para regra/termo não óbvio; para uma dica sempre visível, usar
-  // helperText em vez disso.
   tooltip?: string
   error?: string
   helperText?: string
   options: SelectOption[]
   placeholder?: string
   size?: SelectSize
-  // Sem label e sem a linha reservada de mensagem — para uso em barras de
-  // ferramentas e rodapés, onde o campo precisa alinhar com botões.
   bare?: boolean
 }
 
-// Atualiza o <select> nativo pelo setter do protótipo e dispara um evento
-// real de change: assim o React (e o react-hook-form) enxergam a mudança
-// como se o usuário tivesse usado o campo nativo, e nenhum consumidor
-// precisa saber que existe uma camada visual por cima.
+// Setter do protótipo + evento change real: React e react-hook-form enxergam a mudança.
 function commitNativeValue(element: HTMLSelectElement, value: string) {
   const setter = Object.getOwnPropertyDescriptor(
     HTMLSelectElement.prototype,
@@ -91,9 +78,7 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(
     const [isOpen, setIsOpen] = useState(false)
     const containerRef = useDismissOnOutsideOrEscape<HTMLDivElement>(isOpen, () => setIsOpen(false))
     const [highlighted, setHighlighted] = useState(0)
-    // Espelha o valor do <select> nativo — cobre tanto uso controlado
-    // (prop value) quanto o reset() do react-hook-form, que escreve
-    // direto no DOM sem emitir evento.
+    // Espelha o <select> nativo: cobre o uso controlado e o reset() do react-hook-form (que não emite evento).
     const [currentValue, setCurrentValue] = useState('')
 
     // Sem lista de dependências de propósito: o valor precisa ser relido do
@@ -137,8 +122,6 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(
       setIsOpen(true)
     }
 
-    // Teclado opera sobre a lista customizada quando ela está aberta; com a
-    // lista fechada, as setas abrem (mesmo comportamento de um select).
     const handleKeyDown = (event: React.KeyboardEvent) => {
       if (disabled) return
       if (!isOpen) {
@@ -173,21 +156,14 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(
 
     const field = (
       <div ref={containerRef} className="relative">
-        {/*
-          O <select> nativo continua sendo o campo real: recebe o ref (e o
-          register do react-hook-form), participa do form e é o elemento que
-          leitores de tela e testes enxergam. Fica visualmente oculto, com a
-          camada custom desenhada por cima.
-        */}
+        {/* O <select> nativo é o campo real (ref, react-hook-form, leitores de tela), oculto sob a camada visual. */}
         <select
           ref={setRefs}
           id={selectId}
           disabled={disabled}
           aria-invalid={Boolean(error)}
           aria-describedby={error ? errorId : undefined}
-          // Só define defaultValue em uso não controlado — combinar com
-          // `value` (uso controlado, ex.: filtro de página do DataTable)
-          // dispara o aviso do React de "controlled or uncontrolled" à toa.
+          // defaultValue só sem `value`, senão o React avisa de controlled/uncontrolled.
           defaultValue={
             props.value === undefined
               ? (props.defaultValue ?? (placeholder ? '' : undefined))
@@ -195,8 +171,7 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(
           }
           onKeyDown={handleKeyDown}
           onMouseDown={(event) => {
-            // Impede o dropdown do sistema operacional de abrir: quem
-            // aparece é a lista customizada.
+            // Impede o dropdown do sistema: quem aparece é a lista customizada.
             event.preventDefault()
             if (isOpen) setIsOpen(false)
             else openList()
@@ -220,13 +195,8 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(
           aria-hidden="true"
           className={cn(
             'flex w-full items-center justify-between rounded-lg border-soft bg-white text-slate-dark transition-colors',
-            // Bege/dourado claro, mesma cor de borda do resto do sistema —
-            // nunca cinza/preto escuro.
             'border-chalk-dust hover:border-chalkboard-light',
-            // O <select> real fica com opacity-0 (a lista customizada é
-            // quem aparece) — sem isso, o anel de foco nativo do navegador
-            // some junto com ele, e navegar até aqui via Tab não mostra
-            // NENHUM indício visual de onde o foco está.
+            // O <select> real está com opacity-0: sem isto, o foco via Tab não aparece.
             'peer-focus-visible:border-chalkboard-light peer-focus-visible:ring-2 peer-focus-visible:ring-chalkboard-bg',
             isOpen && 'border-chalkboard-light ring-2 ring-chalkboard-bg',
             disabled && 'cursor-not-allowed opacity-60',

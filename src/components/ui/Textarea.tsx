@@ -4,9 +4,6 @@ import { InfoTooltip } from './InfoTooltip'
 
 export interface TextareaProps extends TextareaHTMLAttributes<HTMLTextAreaElement> {
   label?: string
-  // Texto curto explicando o campo, mostrado num ícone (ⓘ) ao lado do
-  // label — para regra/termo não óbvio; para uma dica sempre visível, usar
-  // helperText em vez disso.
   tooltip?: string
   error?: string
   helperText?: string

@@ -44,8 +44,6 @@ describe('CreateAccountModal', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Criar conta' }))
 
     expect(await screen.findByText('Já existe um usuário com este e-mail')).toBeInTheDocument()
-    // O input de e-mail ganha o estilo de erro (borda vermelha) — mesmo
-    // padrão de erro de validação já usado nos outros campos do form.
     expect(screen.getByLabelText('E-mail')).toHaveAttribute('aria-invalid', 'true')
   })
 

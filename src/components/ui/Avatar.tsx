@@ -9,18 +9,7 @@ const SIZE_CLASSES: Record<AvatarSize, string> = {
   lg: 'h-14 w-14 text-lg',
 }
 
-// Fundo variável por tom, com texto da mesma família. A cor é escolhida
-// deterministicamente pelo nome, para a mesma pessoa manter sempre o mesmo
-// tom na timeline. Aqui a cor não carrega nenhum significado (é só
-// diferenciar pessoas visualmente) — por isso os tons são variações de
-// tonalidade de uma única família (madeira), nunca as combinações usadas
-// pelos badges de status (`chalkboard-bg`+`chalkboard` = Ativo,
-// `pencil-soft`+`pencil-deep` = Pendente): usar essas mesmas cores no
-// avatar fazia parecer, de relance, que a cor do círculo dizia algo sobre o
-// status da pessoa. Só 2 tons, não 3: `wood-warm` (o terceiro tom antigo)
-// fecha ~4,32:1 com texto wood, abaixo do mínimo de 4,5:1 — não há um
-// terceiro tom dessa família pálido o bastante pra diferenciar visualmente
-// e ainda fechar contraste.
+// Tons da família madeira (sem significado de status); só 2, porque wood-warm não fecha 4,5:1.
 const TONE_CLASSES = ['bg-wood-bg text-wood', 'bg-wood/12 text-wood']
 
 export interface AvatarProps {

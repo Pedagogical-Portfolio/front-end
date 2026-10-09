@@ -10,19 +10,15 @@ export interface MultiSelectProps {
   options: SelectOption[]
   value: string[]
   onChange: (value: string[]) => void
-  // Texto quando nada está selecionado (equivale a "todos").
+  // Nada selecionado equivale a "todos".
   placeholder?: string
   label?: string
-  // Texto curto explicando o campo, mostrado num ícone (ⓘ) ao lado do label.
   tooltip?: string
   'aria-label'?: string
   disabled?: boolean
   className?: string
 }
 
-// Seleção múltipla com a mesma aparência do Select: um checklist dentro do
-// dropdown. Lista vazia significa "todos" — é o estado neutro, e evita
-// obrigar o usuário a marcar tudo para ver tudo.
 export function MultiSelect({
   options,
   value,

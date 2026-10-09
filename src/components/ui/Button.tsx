@@ -3,10 +3,6 @@ import { motion } from 'motion/react'
 import { cn } from '@/utils/cn'
 import { Spinner } from './Spinner'
 
-// Variantes conforme a seção 5 do documento de design: primário (quadro-negro),
-// secundário (contorno), destaque (lápis), quente (madeira, comunicados),
-// fantasma e perigo. Botões são flat — sem gradiente e sem sombra, só troca de
-// tom no hover.
 export type ButtonVariant =
   | 'primary'
   | 'secondary'
@@ -20,15 +16,8 @@ export type ButtonSize = 'sm' | 'md' | 'lg'
 const VARIANT_CLASSES: Record<ButtonVariant, string> = {
   primary:
     'bg-chalkboard text-white hover:bg-chalkboard-dark focus-visible:outline-chalkboard',
-  // Fundo já preenchido (não só contorno) — ao lado do primário sólido,
-  // um botão só de borda em fundo transparente lê fraco demais para ser
-  // reconhecido como ação (auditoria de padronização de botões).
   secondary:
     'border-soft border-chalkboard-light bg-chalkboard-bg text-chalkboard hover:bg-chalkboard-soft focus-visible:outline-chalkboard',
-  // Ação destrutiva em contexto de lista (inativar, encerrar, revogar):
-  // vermelha o suficiente para não ser confundida com "Editar", sem o peso
-  // do botão sólido, que é reservado para exclusão definitiva. Mesmo
-  // tratamento de fundo preenchido do secondary, na família vermelha.
   'danger-outline':
     'border-soft border-crayon-red bg-crayon-red-bg text-crayon-red hover:bg-crayon-red/15 focus-visible:outline-crayon-red',
   highlight:

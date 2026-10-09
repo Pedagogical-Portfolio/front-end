@@ -4,15 +4,10 @@ import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 import { Select, type SelectOption } from './Select'
 
-// O <select> nativo fica sobreposto (opacity-0, `position:absolute`) por
-// cima da camada visual — no navegador real o empilhamento CSS garante que
-// ele receba o clique, mas o jsdom não calcula esse empilhamento, então o
-// teste abre a lista disparando o mousedown direto no elemento nativo
-// (mesmo evento que o componente escuta), em vez de clicar no texto visível.
+// O jsdom não calcula o empilhamento CSS: abre a lista pelo mousedown no <select> nativo.
 function openList(label: string) {
   fireEvent.mouseDown(screen.getByLabelText(label))
-  // O <option> nativo (dentro do <select>, sempre no DOM) também tem role
-  // "option" — escopar à lista customizada evita casar os dois.
+  // O <option> nativo também tem role option: escopa à lista customizada.
   return within(screen.getByRole('listbox'))
 }
 
@@ -81,10 +76,7 @@ describe('Select', () => {
     const list = openList('Categoria')
     await userEvent.click(list.getByRole('option', { name: /Festa\/evento escolar/ }))
 
-    // Escopado ao campo fechado (o primeiro `div[aria-hidden]`, antes da
-    // lista suspensa no DOM) — o jsdom não conclui a animação de saída do
-    // Framer Motion, então a opção que acabou de ser escolhida ainda existe
-    // brevemente na lista também, e uma busca sem escopo pegaria as duas.
+    // O jsdom não conclui a animação de saída do Framer Motion: escopa ao campo fechado.
     const closedField = container.querySelector<HTMLElement>('div[aria-hidden="true"]')
     expect(closedField).not.toBeNull()
     expect(within(closedField!).getByTestId('icon-party')).toBeInTheDocument()

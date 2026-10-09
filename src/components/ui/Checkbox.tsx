@@ -5,8 +5,6 @@ import { InfoTooltip } from './InfoTooltip'
 export interface CheckboxProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'type'> {
   label: string
   description?: string
-  // Texto curto explicando a regra por trás da opção, num ícone (ⓘ) ao
-  // lado do label — para quando a descrição sempre visível não é suficiente.
   tooltip?: string
 }
 

@@ -35,22 +35,12 @@ export interface CreateAccountModalProps {
   isOpen: boolean
   onClose: () => void
   title: string
-  // Coordenador (Suporte escolhe a escola) precisa do seletor; Professor
-  // (Coordenador cria pra própria escola, implícita) e Suporte (schoolId
-  // sempre nulo) não.
   showSchoolSelect?: boolean
-  // Tela "Usuários" (Professor/Pedagogo unificados): perfil de acesso vem
-  // antes de tudo, escolhido pelo Coordenador — os outros chamadores
-  // (Equipe de Coordenador/Suporte, Pedagogos) não usam, o papel já é fixo
-  // pelo endpoint que cada um chama.
   showRoleSelect?: boolean
   roleOptions?: CreateAccountRoleOption[]
   onSubmit: (values: CreateAccountValues) => Promise<CreateAccountResult>
 }
 
-// Único formulário de criação de conta de equipe (Coordenador/Professor/
-// Suporte) — os 3 fluxos compartilham nome/e-mail/telefone + senha
-// temporária gerada mostrada uma única vez; só o seletor de escola muda.
 export function CreateAccountModal({
   isOpen,
   onClose,
@@ -126,10 +116,7 @@ export function CreateAccountModal({
       })
       setCreated(result)
     } catch (error) {
-      // Conflito de e-mail (o único caso de 409 nos 3 fluxos que usam este
-      // modal) aparece perto do campo que causou o problema, não só como
-      // notificação de canto — a página que chama onSubmit já mostra um
-      // toast; aqui é o reforço visível de verdade, junto do campo.
+      // 409 (e-mail em uso) aparece junto do campo, além do toast da página.
       if (error instanceof ApiError && error.status === 409) {
         setError('email', { type: 'server', message: error.message })
       } else {

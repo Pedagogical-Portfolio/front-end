@@ -3,15 +3,12 @@ import { useSpeechSynthesis } from '@/hooks/useSpeechSynthesis'
 import { Button } from './Button'
 
 export interface SpeakButtonProps {
-  // Texto lido em voz alta — a própria tela decide o que faz sentido ler
-  // (ex.: título + corpo de um comunicado), não este componente.
   text: string
   label?: string
   className?: string
 }
 
-// Não renderiza nada em navegadores sem suporte à Web Speech API — melhor
-// omitir o botão do que oferecer uma ação que não faz nada ao clicar.
+// Sem Web Speech API, não renderiza nada.
 export function SpeakButton({ text, label = 'Ouvir', className }: SpeakButtonProps) {
   const { isSpeaking, speak, stop, isSupported } = useSpeechSynthesis()
 

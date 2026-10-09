@@ -13,8 +13,7 @@ export interface FormErrorProps {
   className?: string
 }
 
-// Altura reservada mesmo sem erro — evita deslocar o layout quando a
-// mensagem aparece/some (convenção do CLAUDE.md para telas de formulário).
+// Altura reservada mesmo sem erro, para não deslocar o layout.
 export function FormError({ message, size = 'md', className }: FormErrorProps) {
   return (
     <p

@@ -7,9 +7,6 @@ export interface PencilLoaderProps {
   className?: string
 }
 
-// Timings compartilhados: o lápis percorre a linha enquanto ela é "escrita"
-// (scaleX 0 -> 1), segura um instante e some, em loop. As duas animações usam
-// a mesma curva/tempo para o traço acompanhar a ponta do lápis.
 const DURATION = 1.9
 const TIMES = [0, 0.55, 0.75, 1]
 
