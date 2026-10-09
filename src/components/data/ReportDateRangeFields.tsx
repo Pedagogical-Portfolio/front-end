@@ -7,8 +7,6 @@ export interface ReportDateRangeFieldsProps {
   onToChange: (value: string) => void
 }
 
-// Filtro "De"/"Até" dos relatórios imprimíveis (portfólio individual e da
-// turma toda) — mesmo par de campos nas duas telas.
 export function ReportDateRangeFields({
   from,
   to,

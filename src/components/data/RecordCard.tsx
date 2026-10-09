@@ -10,8 +10,6 @@ import {
   type ObservedCompetency,
 } from '@/services/pedagogicalRecordsService'
 
-// Para quem o cartão está sendo renderizado. O Professor lê o código da BNCC
-// como referência de trabalho; o Responsável precisa de linguagem corrente.
 export type RecordAudience = 'teacher' | 'guardian'
 
 export interface RecordCardProps {
@@ -20,16 +18,11 @@ export interface RecordCardProps {
   recordType: 'evaluative' | 'informative'
   isDevelopmentMilestone: boolean
   recordedAt?: string
-  // Competências da BNCC observadas neste registro, com o nível.
   competencies?: ObservedCompetency[]
-  // Nome de quem registrou — mostrado ao Responsável, omitido para o
-  // próprio Professor (ele já sabe que o registro é dele).
   authorLabel?: string
   isPending?: boolean
   audience?: RecordAudience
-  // Só o Professor edita, e só um registro já sincronizado (com id de
-  // verdade) — por isso a própria página decide quando passar isto, em vez
-  // do card assumir uma regra de RBAC que não é dele.
+  // Só registro já sincronizado (id real) é editável; a página decide quando passar.
   editHref?: string
 }
 
@@ -39,9 +32,6 @@ function formatTime(iso: string): string {
   return date.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })
 }
 
-// Cartão de registro pedagógico, compartilhado entre "Meus registros"
-// (Professor) e a timeline do Responsável — um só formato para a mesma
-// informação, em vez de duas leituras diferentes do mesmo dado.
 export function RecordCard({
   studentName,
   description,
@@ -62,8 +52,6 @@ export function RecordCard({
       className={cn(
         'flex flex-col gap-3 p-0',
         isPending && 'border-dashed',
-        // Marco de desenvolvimento ganha uma faixa lateral: destaca a
-        // conquista sem precisar ler os selos.
         isDevelopmentMilestone && 'border-l-4 border-l-pencil',
       )}
     >
@@ -108,9 +96,7 @@ export function RecordCard({
               className="flex flex-col gap-1 rounded-lg bg-chalk px-2.5 py-2"
             >
               <div className="flex items-start justify-between gap-2">
-                {/* O Campo de Experiência vem primeiro: é o nome legível da
-                    área. O código da BNCC é jargão técnico e só aparece para o
-                    Professor — para o Responsável ele não comunica nada. */}
+                {/* O código BNCC é jargão: só aparece para o Professor. */}
                 <span className="min-w-0 flex-1 text-xs font-medium text-chalkboard">
                   {competency.experienceField}
                 </span>

@@ -15,10 +15,7 @@ export interface MetricCardProps {
   children: ReactNode
 }
 
-// Card de métrica do dashboard: cada um carrega e falha de forma
-// independente (skeleton próprio, não uma tela inteira de "carregando") —
-// regra explícita do Bloco 3, porque um filtro pesado não deve travar os
-// outros 4 cards enquanto um só ainda responde.
+// Cada card carrega e falha sozinho: um filtro pesado não trava os outros.
 export function MetricCard({
   title,
   subtitle,

@@ -18,10 +18,6 @@ export interface RecordHistoryProps {
   entries: RecordHistoryEntry[]
 }
 
-// Histórico de edições de um registro, reaproveitando a auditoria que o
-// sistema já grava em toda escrita — sem isso, "o que mudou e quando" só
-// existia no log interno do Suporte, invisível para quem de fato edita o
-// registro.
 export function RecordHistory({ entries }: RecordHistoryProps) {
   if (entries.length === 0) {
     return <p className="text-sm text-slate-muted">Nenhuma edição registrada ainda.</p>

@@ -9,10 +9,6 @@ export interface ListPaginationProps {
   className?: string
 }
 
-// Rodapé "Página X de Y" + Anterior/Próxima, para listas em card (não em
-// tabela — o `DataTable` já tem seu próprio rodapé, com seletor de linhas
-// por página). Quem chama decide quando mostrar (normalmente só quando há
-// mais de uma página).
 export function ListPagination({ page, totalPages, onPageChange, className }: ListPaginationProps) {
   return (
     <div className={cn('mt-6 flex items-center justify-between', className)}>

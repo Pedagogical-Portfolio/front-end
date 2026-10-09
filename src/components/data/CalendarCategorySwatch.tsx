@@ -5,9 +5,6 @@ import {
 } from '@/services/calendarEventsService'
 import { cn } from '@/utils/cn'
 
-// Cor + ícone do tipo de evento num quadradinho — o mesmo na legenda e nos
-// registros (lista do Calendário, legenda da Frequência), sempre lido dos
-// mapas únicos de calendarEventsService.ts.
 export function CalendarCategorySwatch({
   category,
   size = 'md',

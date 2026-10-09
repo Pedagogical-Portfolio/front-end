@@ -9,14 +9,9 @@ export interface ChartTooltipProps {
   active?: boolean
   label?: string
   payload?: ChartTooltipEntry[]
-  // Formata cada linha (uma por série presente no ponto/barra sob o
-  // cursor) — sem isso, cai no padrão "nome: valor".
   formatEntry?: (entry: ChartTooltipEntry) => string
 }
 
-// Substitui a caixinha padrão do Recharts (cinza, sem raio, sem relação
-// nenhuma com o resto do app) por algo do próprio design system — mesma
-// borda/raio/sombra suave usada em popover e menu, nunca a caixa genérica.
 export function ChartTooltip({ active, label, payload, formatEntry }: ChartTooltipProps) {
   if (!active || !payload?.length) return null
 

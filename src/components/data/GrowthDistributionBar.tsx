@@ -10,12 +10,6 @@ export interface GrowthDistributionBarProps {
   field: AggregatedGrowthMapField
 }
 
-// Uma barra por Campo de Experiência, com um segmento proporcional por
-// nível — a mesma pergunta que o mapa de crescimento responde por aluno
-// ("onde a criança está?"), aqui em escala de turma ("quantos alunos estão
-// onde?"). Mesma paleta do mapa por aluno (`LEVEL_FILL_CLASSES`), pra ler
-// como a mesma escala em dois níveis de agregação, não duas coisas
-// diferentes.
 export function GrowthDistributionBar({ field }: GrowthDistributionBarProps) {
   const Icon: IconType = FIELD_ICONS[field.experienceField] ?? HiOutlineSparkles
   const total =

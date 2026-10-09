@@ -1,15 +1,6 @@
 import { HiOutlineArrowsUpDown, HiOutlineChevronDown, HiOutlineChevronUp } from 'react-icons/hi2'
 import { cn } from '@/utils/cn'
 
-// Cabeçalho de coluna ordenável — solto igual a qualquer outro cabeçalho da
-// tabela quando inativo (mesmo texto/uppercase do `<th>`, sem contorno nem
-// fundo, só o cursor indica clique), mas com um ícone de seta dupla apagado
-// ao lado do rótulo pra diferenciar de uma coluna que não é ordenável —
-// sem ele, as duas ficam visualmente idênticas e não dá pra saber onde
-// clicar sem tentar em cada uma. Vira verde (`chalkboard`, a cor primária)
-// com uma seta de direção só quando é a ordenação ativa — pra cima em
-// ordem crescente, pra baixo em decrescente. Compartilhado por toda tabela
-// do sistema (via DataTable) e por ClassroomStudentsPage.
 export function SortableHeader({
   label,
   active,

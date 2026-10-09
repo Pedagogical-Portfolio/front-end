@@ -8,7 +8,6 @@ export interface LegendTableItem {
   label: string
 }
 
-// Quadradinho de identificação de um item da legenda (cor, símbolo ou ícone).
 export function LegendSwatch({ className, children }: { className?: string; children?: ReactNode }) {
   return (
     <span
@@ -23,12 +22,7 @@ export function LegendSwatch({ className, children }: { className?: string; chil
   )
 }
 
-// Legenda como uma tabela compacta: título centralizado em cima e os itens
-// lado a lado, cada um numa "célula" com linha separadora. As células crescem
-// pra preencher a linha e quebram pra próxima quando falta largura (mobile) —
-// o -mr-px/-mb-px esconde, sob o overflow-hidden do card, a borda direita da
-// última célula de cada linha e a borda de baixo da última linha, então a
-// grade fica fechada sem linha sobrando na borda.
+// -mr-px/-mb-px escondem, sob o overflow-hidden do card, as bordas da última célula de cada linha.
 export function LegendTable({
   title = 'Legenda',
   ariaLabel,

@@ -8,9 +8,6 @@ import {
 
 const LEVELS: DevelopmentLevel[] = ['exploring', 'developing', 'consolidated']
 
-// Explica a escala de acompanhamento sem exigir vocabulário pedagógico: o
-// Responsável vê os mesmos selos que aparecem nos registros, com o que cada
-// um significa na prática.
 export function DevelopmentLevelLegend() {
   return (
     <Card className="mb-5">

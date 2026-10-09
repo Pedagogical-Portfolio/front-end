@@ -8,11 +8,7 @@ export interface StatListProps {
   valueSuffix?: string
 }
 
-// Alternativa ao gráfico de barra quando há poucas categorias (1-3): uma
-// única barra esticada pra preencher o espaço todo fica com aparência
-// quebrada, não proporcional aos dados. Aqui cada item é só nome + número
-// em destaque, sem forçar um layout de gráfico numa situação que não é
-// bem uma distribuição.
+// Para 1–3 categorias: uma barra esticada pareceria quebrada.
 export function StatList({ items, valueSuffix }: StatListProps) {
   return (
     <div className="flex flex-col divide-y divide-chalk-dust">

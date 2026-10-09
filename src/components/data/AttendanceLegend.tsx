@@ -7,8 +7,6 @@ import { cn } from '@/utils/cn'
 import { CalendarCategorySwatch } from './CalendarCategorySwatch'
 import { LegendSwatch, LegendTable, type LegendTableItem } from './LegendTable'
 
-// Tipos do calendário que mudam o dia na Frequência — mesma cor do chip no
-// Calendário, pra a pessoa reconhecer de uma tela pra outra.
 const DAY_CATEGORIES: CalendarEventCategory[] = [
   'national_holiday',
   'municipal_holiday',
@@ -22,8 +20,7 @@ export function AttendanceStatusMark({
   onColor = false,
 }: {
   status: DayAttendanceStatus
-  // Sobre um dia pintado (feriado vermelho, férias verde...) o ponto
-  // verde/dourado sumiria — usa branco/amarelo lápis.
+  // Sobre um dia pintado o ponto verde/dourado sumiria: usa branco/amarelo.
   onColor?: boolean
 }) {
   if (!status) return <span className="h-1.5 w-1.5" aria-hidden />
@@ -42,10 +39,6 @@ export function AttendanceStatusMark({
 
 const SYMBOL_SWATCH = 'border-chalk-dust bg-white'
 
-// Legenda em tabela compacta (título centralizado, itens lado a lado com
-// separador), mesma estrutura da legenda do Calendário (LegendTable). Os
-// tipos de dia usam o mesmo quadradinho de cor + ícone do Calendário
-// (CalendarCategorySwatch), lido dos mapas únicos de calendarEventsService.
 export function AttendanceLegend({ showCellSymbols = false }: { showCellSymbols?: boolean }) {
   const items: LegendTableItem[] = [
     ...(showCellSymbols

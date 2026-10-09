@@ -46,9 +46,7 @@ function renderFilters(onChange: (value: DashboardFilterState) => void) {
 
 beforeEach(() => {
   vi.clearAllMocks()
-  // Só a Date é congelada — setTimeout/microtasks seguem reais, senão o
-  // React Query (e o userEvent, que espera timers reais) trava esperando
-  // uma promise que nunca resolve.
+  // Só a Date é congelada: timers falsos travariam o React Query e o userEvent.
   vi.useFakeTimers({ toFake: ['Date'] })
   vi.setSystemTime(new Date('2026-07-20T12:00:00.000Z'))
 })
@@ -57,8 +55,6 @@ afterEach(() => {
   vi.useRealTimers()
 })
 
-// Os atalhos (Este mês, bimestre...) ficam dentro do popover do
-// DateRangePicker — é preciso abrir o gatilho antes de clicar neles.
 async function openDateRangePicker(user: ReturnType<typeof userEvent.setup>) {
   await user.click(screen.getByRole('button', { name: 'Todo o período' }))
 }
@@ -85,7 +81,6 @@ describe('DashboardFilters', () => {
     await openDateRangePicker(user)
     await user.click(screen.getByRole('button', { name: 'Este bimestre' }))
 
-    // Julho (mês 6, zero-indexed) cai no bimestre jul-ago → começa em julho.
     expect(onChange).toHaveBeenCalledWith(
       expect.objectContaining({ from: '2026-07-01', to: '2026-07-20' }),
     )
@@ -100,7 +95,6 @@ describe('DashboardFilters', () => {
     await openDateRangePicker(user)
     await user.click(screen.getByRole('button', { name: 'Este ano letivo' }))
 
-    // Começa em fevereiro (ciclo letivo real), não em 1º de janeiro.
     expect(onChange).toHaveBeenCalledWith(
       expect.objectContaining({ from: '2026-02-02', to: '2026-07-20' }),
     )

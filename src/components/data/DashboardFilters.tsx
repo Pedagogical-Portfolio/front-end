@@ -40,12 +40,6 @@ function semesterRange(): DateRangeValue {
   return { from: toIsoDate(new Date(now.getFullYear(), startMonth, 1)), to: toIsoDate(now) }
 }
 
-// Filtros compartilhados por todo dashboard (Bloco 3) — Coordenador e
-// Diretor usam o mesmo componente; período/turma/professor não mudam de
-// significado entre os dois papéis, só as métricas que os consomem.
-// Uma linha só no desktop: o período (data + atalhos) virou um campo
-// único (DateRangePicker) em vez de 2 inputs + 4 botões soltos, que era o
-// que empurrava o filtro pra 3 linhas e os gráficos pra baixo da dobra.
 export function DashboardFilters({ value, onChange }: DashboardFiltersProps) {
   const classroomsQuery = useQuery({
     queryKey: ['classrooms', 'lookup'],
@@ -70,8 +64,7 @@ export function DashboardFilters({ value, onChange }: DashboardFiltersProps) {
   }))
 
   const applyYearShortcut = () => {
-    // Ano letivo real da escola, não o ano-calendário — o ciclo letivo
-    // brasileiro típico começa em fevereiro, não em janeiro (ver seed).
+    // Ano letivo real da escola, que começa em fevereiro, não em janeiro.
     const activeYear = academicYearsQuery.data?.data[0]
     if (!activeYear) return
     onChange({ ...value, from: activeYear.startDate.slice(0, 10), to: toIsoDate(new Date()) })

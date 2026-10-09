@@ -6,21 +6,16 @@ export interface ListToolbarProps {
   title: string
   subtitle?: string
 
-  // Busca (opcional). Quando ausente, a barra não mostra o campo.
   searchValue?: string
   onSearchChange?: (value: string) => void
   searchPlaceholder?: string
 
-  // Filtro de status (opcional).
   statusValue?: string
   onStatusChange?: (value: string) => void
   statusOptions?: SelectOption[]
 
-  // Filtro extra opcional (ex.: perfil de acesso em Usuários) — renderizado
-  // entre o filtro de status e a ação; a página monta o próprio <Select>.
   extraFilter?: ReactNode
 
-  // Ação principal (ex.: botão "Novo…").
   action?: ReactNode
 }
 
@@ -30,10 +25,6 @@ const DEFAULT_STATUS_OPTIONS: SelectOption[] = [
   { value: 'inactive', label: 'Inativos' },
 ]
 
-// Cabeçalho reutilizável das telas de listagem: título/subtítulo à esquerda;
-// busca + filtro de status + ação à direita (empilha no mobile). Controles
-// enxutos com feedback de hover, para affordance clara (público inclui
-// pessoas mais velhas).
 export function ListToolbar({
   title,
   subtitle,
@@ -48,8 +39,7 @@ export function ListToolbar({
 }: ListToolbarProps) {
   return (
     <header className="mb-6 flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
-      {/* No mobile o nome da seção já vem no MobileHeader — repetir aqui só
-          gastaria altura de tela. */}
+      {/* No mobile o título já está no MobileHeader. */}
       <div className="hidden lg:block">
         <h1 className="text-title font-medium text-slate-dark">{title}</h1>
         {subtitle && <p className="text-sm text-slate-mid">{subtitle}</p>}

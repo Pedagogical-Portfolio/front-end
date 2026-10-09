@@ -17,10 +17,7 @@ export interface AttendanceDayPickerProps {
   onSelect: (date: Date) => void
 }
 
-// Seletor de dia da Frequência: o mês inteiro de uma vez, cada dia pintado
-// com o que o backend já classificou (fim de semana, feriado/recesso do
-// calendário da escola, sábado letivo) e com o estado da chamada daquele
-// dia — nenhuma regra de "dia letivo" calculada aqui.
+// Dias pintados com a classificação do backend; nenhuma regra de dia letivo calculada aqui.
 export function AttendanceDayPicker({
   isOpen,
   onClose,

@@ -6,9 +6,6 @@ export interface TodayHighlightItem {
   text: ReactNode
 }
 
-// Resumo do dia acima dos cards de atalho da Início — só aparece quando há
-// algo de fato relevante (aniversariante hoje/na semana, comunicado
-// aguardando confirmação); nada pra mostrar, nenhum card vazio.
 export function TodayHighlights({ items }: { items: TodayHighlightItem[] }) {
   if (items.length === 0) return null
   return (

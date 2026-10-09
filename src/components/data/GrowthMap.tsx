@@ -19,10 +19,6 @@ export interface GrowthMapProps {
   emptyMessage?: string
 }
 
-// Visão de progresso por Campo de Experiência, em vez da lista crua de
-// registros — cada campo mostra uma trilha de 3 estágios (o nível mais alto
-// já demonstrado) e uma fileira de pontinhos com o histórico real de
-// observações, para quem quiser ver a variação ao longo do tempo.
 export function GrowthMap({ data, emptyMessage }: GrowthMapProps) {
   if (data.fields.length === 0) {
     return (
@@ -49,10 +45,7 @@ function GrowthMapFieldCard({ field }: { field: GrowthMapField }) {
     <motion.div
       whileHover={{ y: -2 }}
       transition={{ duration: 0.15 }}
-      // bg-chalk, não branco: este card aparece tanto direto sobre a
-      // página (chalk) quanto dentro do relatório imprimível (que já é uma
-      // folha branca) — chalk se diferencia dos dois sem depender só da
-      // borda.
+      // bg-chalk: aparece sobre a página (chalk) e dentro do relatório (folha branca).
       className="rounded-xl border-soft border-chalk-dust bg-chalk p-4 transition-colors hover:border-chalkboard-light"
     >
       <div className="flex items-start gap-3">

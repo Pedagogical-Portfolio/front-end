@@ -9,9 +9,6 @@ export interface ReturnReasonModalProps {
   isLoading: boolean
 }
 
-// Extraído de ReportCycleDetailPage — reaproveitado também pela visão por
-// turma (ClassroomReportsPage), único lugar que define o texto/comportamento
-// do motivo de devolução, pra não divergir entre as duas telas.
 export function ReturnReasonModal({ isOpen, onClose, onConfirm, isLoading }: ReturnReasonModalProps) {
   const [reason, setReason] = useState('')
 

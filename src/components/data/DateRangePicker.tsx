@@ -19,8 +19,6 @@ export interface DateRangePickerShortcut {
 export interface DateRangePickerProps {
   value: DateRangeValue
   onChange: (value: DateRangeValue) => void
-  // Atalhos (Este mês, bimestre...) — cabem dentro do popover em vez de
-  // botões soltos na barra, que era o que empurrava o filtro pra 3 linhas.
   shortcuts?: DateRangePickerShortcut[]
   className?: string
 }
@@ -32,9 +30,6 @@ function summarize(value: DateRangeValue): string {
   return `Até ${formatDate(value.to)}`
 }
 
-// Um único campo compacto (gatilho + popover) no lugar de "De"/"Até" soltos
-// mais 4 botões de atalho — é o que fazia a barra de filtro do dashboard
-// precisar de 3 linhas em vez de caber numa só.
 export function DateRangePicker({ value, onChange, shortcuts = [], className }: DateRangePickerProps) {
   const [isOpen, setIsOpen] = useState(false)
   const containerRef = useDismissOnOutsideOrEscape<HTMLDivElement>(isOpen, () => setIsOpen(false))

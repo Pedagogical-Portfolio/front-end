@@ -8,19 +8,13 @@ export interface TablePaginationProps {
   pageSizeOptions?: number[]
   onPageChange: (page: number) => void
   onPageSizeChange: (pageSize: number) => void
-  // Rótulo do total no rodapé ("registro(s)", "turma(s)", etc.).
   itemNoun?: string
   isFiltered?: boolean
 }
 
 const DEFAULT_PAGE_SIZE_OPTIONS = [10, 20, 50]
 
-// Rodapé de paginação padrão — extraído de DataTable pra ser reaproveitado
-// também pelas tabelas com layout próprio (Frequência, Conteúdo diário,
-// Avaliação BNCC), que não usam DataTable por terem colunas dinâmicas
-// (dias do mês, etapas) que não cabem no formato genérico de coluna dele.
-// Mesmo componente, mesma posição — nunca uma paginação reimplementada por
-// tela (seção 5 do pedido).
+// Tabelas com colunas dinâmicas (dias, etapas) usam isto em vez do DataTable.
 export function TablePagination({
   page,
   pageSize,

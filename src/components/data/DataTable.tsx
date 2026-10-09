@@ -9,11 +9,8 @@ export interface DataTableColumn<T> {
   key: string
   header: string
   render: (item: T) => ReactNode
-  // Classe aplicada à célula e ao cabeçalho (largura, alinhamento).
   className?: string
-  // Chave de ordenação aceita pelo backend para esta coluna — só presente
-  // em colunas que mapeiam direto pra um campo real da entidade (nunca um
-  // valor resolvido por lookup/join no frontend).
+  // Só em colunas que mapeiam para um campo real da entidade (nunca valor resolvido no frontend).
   sortKey?: string
 }
 
@@ -30,7 +27,6 @@ export interface DataTableProps<T> {
   pageSizeOptions?: number[]
   onPageChange: (page: number) => void
   onPageSizeChange: (pageSize: number) => void
-  // Rótulo do total no rodapé ("registro(s)", "turma(s)", etc.).
   itemNoun?: string
   isFiltered?: boolean
 
@@ -67,10 +63,6 @@ export function DataTable<T>({
                 <th
                   key={column.key}
                   className={cn(
-                    // Maior e mais contrastado que o corpo continua sendo
-                    // (slate-mid, não slate-dark) — cabeçalho precisa se
-                    // destacar do conteúdo, não competir com ele (seção 6
-                    // do pedido: tabelas maiores pediam cabeçalho à altura).
                     'px-5 py-4 text-sm font-medium tracking-wide text-slate-mid uppercase',
                     column.className,
                   )}

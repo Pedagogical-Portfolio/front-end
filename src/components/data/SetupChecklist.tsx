@@ -14,10 +14,6 @@ export interface SetupChecklistProps {
   onDismiss: () => void
 }
 
-// Guia os primeiros passos de uma escola recém-criada — sem isso, uma
-// Início "vazia" (sem ciclo, sem turma, sem aluno) só mostra os mesmos
-// cards de sempre, sem indicar por onde começar. Só faz sentido enquanto
-// falta pelo menos um passo — o próprio HomePage decide quando renderizar.
 export function SetupChecklist({ steps, onDismiss }: SetupChecklistProps) {
   return (
     <Card className="mb-4 flex flex-col gap-3">
