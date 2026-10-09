@@ -9,8 +9,9 @@ export default defineConfig({
     react(),
     tailwindcss(),
     VitePWA({
-      registerType: 'autoUpdate',
-      injectRegister: 'auto',
+      // 'prompt': a versão nova espera a página mandar trocar (ver UpdateBanner), sem recarregar no meio de um formulário.
+      registerType: 'prompt',
+      injectRegister: false,
       workbox: {
         // Precache do app shell — o app abre offline. A navegação cai de
         // volta no index.html (SPA) quando a rota não está em cache de rede.
