@@ -10,6 +10,7 @@ import { useAuth } from '@/hooks/useAuth'
 import { useMaintenanceMode } from '@/hooks/useMaintenanceMode'
 import { RequireAuth } from '@/components/routing/RequireAuth'
 import { AppLayout, OfflineBanner } from '@/components/layout'
+import { UpdateBanner } from '@/components/layout/UpdateBanner'
 import { LoginPage } from '@/pages/LoginPage'
 import { AboutPage } from '@/pages/AboutPage'
 import { ChangePasswordPage } from '@/pages/ChangePasswordPage'
@@ -123,6 +124,7 @@ function App() {
           <CacheResetOnLogout />
           <ToastProvider>
             <OfflineBanner />
+            <UpdateBanner />
             <Routes>
               <Route path="/login" element={<LoginPage />} />
               <Route path="/sobre" element={<AboutPage />} />
