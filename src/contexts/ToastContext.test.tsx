@@ -42,7 +42,6 @@ describe('ToastProvider', () => {
 
     await userEvent.click(screen.getByRole('button', { name: 'Disparar info' }))
     expect(screen.getByText('Aviso info')).toBeInTheDocument()
-    // Toast de canto usa role="status" — não é o modal de feedback.
     expect(screen.getByRole('status')).toBeInTheDocument()
 
     await waitFor(() => {
@@ -66,8 +65,6 @@ describe('ToastProvider', () => {
       expect(await screen.findByRole('dialog', { name: title })).toBeInTheDocument()
       expect(screen.getByText(`Aviso ${variant}`)).toBeInTheDocument()
 
-      // Não some sozinho mesmo com uma duration curta — só toast (info/
-      // warning) respeita duration; sucesso/erro sempre exige clique.
       await new Promise((resolve) => setTimeout(resolve, 150))
       expect(screen.getByText(`Aviso ${variant}`)).toBeInTheDocument()
 

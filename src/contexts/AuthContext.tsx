@@ -12,8 +12,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<AuthenticatedUser | null>(null)
   const [status, setStatus] = useState<AuthStatus>('loading')
 
-  // Hidratação: se há token salvo, valida contra /auth/me (que já dispara
-  // refresh automático via apiClient se o access token estiver vencido).
   useEffect(() => {
     let active = true
 

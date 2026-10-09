@@ -13,11 +13,7 @@ function readInitialIndex(): number {
     : DEFAULT_INDEX
 }
 
-// Controle de tamanho de texto independente do zoom do navegador — mais
-// fácil de encontrar do que ensinar Ctrl+/Ctrl- pro público de mais idade
-// do sistema. Muda só o font-size da raiz; como toda a interface usa
-// unidades rem (padrão do Tailwind), a escala se propaga sozinha sem tocar
-// em nenhum componente.
+// Muda só o font-size da raiz; como tudo usa rem, a escala se propaga.
 export function FontScaleProvider({ children }: { children: ReactNode }) {
   const [scaleIndex, setScaleIndex] = useState(readInitialIndex)
 
