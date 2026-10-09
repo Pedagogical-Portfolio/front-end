@@ -61,9 +61,6 @@ beforeEach(() => {
   vi.clearAllMocks()
 })
 
-// Ciclo de relatório nasce sozinho de cada Etapa (ReportCyclesService
-// .syncFromTerms) — não existe mais criação manual nem botão "Novo ciclo"
-// aqui, pra nenhum papel.
 describe('ReportCyclesPage', () => {
   it('lists the cycles already generated from the school terms, with no creation control', async () => {
     renderPage()

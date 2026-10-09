@@ -115,8 +115,6 @@ describe('ReportCycleDetailPage status actions', () => {
 })
 
 describe('ReportCycleDetailPage late indicator', () => {
-  // "Atrasado" nunca foi status persistido (mesma regra do gráfico agregado
-  // do Diretor): só quem nunca enviou nada ('pending') depois do prazo.
   it('flags a still-pending submission as "Atrasado" once the cycle is past its due date', async () => {
     vi.mocked(reportCyclesService.fetchReportCycle).mockResolvedValue(
       makeCycle({ dueDate: '2020-01-01T00:00:00.000Z' }),
@@ -189,9 +187,6 @@ describe('ReportCycleDetailPage late indicator', () => {
 })
 
 describe('ReportCycleDetailPage submissions filter', () => {
-  // Antes desta correção, a tela sempre buscava até 100 entregas de uma vez
-  // e ignorava paginação/filtro (`page={1}` e `onPageChange={() => {}}`
-  // fixos) — funcionava só pela escala pequena da escola-piloto.
   it('re-queries with the chosen status and resets back to page 1', async () => {
     renderAs('coordinator')
 

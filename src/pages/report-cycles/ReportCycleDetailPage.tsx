@@ -55,9 +55,6 @@ const SUBMISSION_STATUS_OPTIONS = [
 
 const REVIEWABLE_STATUSES = new Set(['submitted', 'in_review'])
 
-// Detalhe de um CicloRelatorio: quem já entregou, quem está pendente, e as
-// ações de revisão (Diretor ou Coordenador, se delegado — RBAC do backend
-// não distingue os dois papéis aqui).
 export function ReportCycleDetailPage() {
   const { cycleId = '' } = useParams()
   const navigate = useNavigate()
@@ -139,10 +136,7 @@ export function ReportCycleDetailPage() {
 
   const submissions = submissionsQuery.data?.data ?? []
   const cycle = cycleQuery.data
-  // "Atrasado" nunca é status persistido (mesma decisão do gráfico agregado
-  // do Diretor, ver MetricsService.getReportDelivery): só conta quem nunca
-  // chegou a enviar nada ('pending') depois do prazo — quem enviou e foi
-  // devolvido já "entregou" ao menos uma vez, não é tratado como atraso.
+  // "Atrasado" = ainda 'pending' depois do prazo; devolvido já entregou uma vez.
   const isCycleLate = Boolean(cycle && new Date(cycle.dueDate).getTime() < Date.now())
 
   const columns: DataTableColumn<ReportSubmission>[] = [
@@ -284,8 +278,6 @@ export function ReportCycleDetailPage() {
             )}
           </div>
 
-          {/* Só o Diretor muda o status do ciclo (mesmo @Roles do backend) —
-              o Coordenador só acompanha as entregas. */}
           {user?.role === 'principal' && (
             <div className="flex flex-wrap gap-2">
               {cycle.status === 'open' ? (

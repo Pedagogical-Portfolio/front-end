@@ -36,15 +36,8 @@ interface ClassroomGroup {
   submissions: ReportSubmission[]
 }
 
-// Turma primeiro, etapa dentro dela — não o contrário. Antes disso só
-// existia a visão por ciclo (ReportCycleDetailPage, uma etapa de cada vez,
-// achatada por professor/turma); esta tela mostra, batendo o olho, quais
-// turmas/professores já têm relatório pronto/pendente em CADA etapa. Sem
-// endpoint novo: agrupa no cliente as mesmas entregas que já existem.
+// Turma primeiro, etapa dentro; agrupa no cliente as entregas existentes (sem endpoint novo).
 export function ClassroomReportsPage() {
-  // Recolhida por padrão (item 2 do pedido de ajustes) — com muitas turmas,
-  // mostrar todos os bimestres de cada uma de cara vira uma lista gigante,
-  // impossível de escanear.
   const [expandedClassroomIds, setExpandedClassroomIds] = useState<Set<string>>(new Set())
   const toggleExpanded = (classroomId: string) => {
     setExpandedClassroomIds((current) => {
@@ -67,9 +60,7 @@ export function ClassroomReportsPage() {
     queryKey: ['report-cycles', 'lookup'],
     queryFn: () => listReportCycles({ pageSize: LOOKUP_SIZE }),
   })
-  // A escola inteira, não uma etapa só — pode passar de 100 entregas
-  // (várias etapas × várias turmas), daí fetchAllPages em vez do padrão de
-  // lookup de página única já usado alhures.
+  // A escola inteira pode passar de 100 entregas: fetchAllPages.
   const submissionsQuery = useQuery({
     queryKey: ['report-submissions', 'all'],
     queryFn: () => fetchAllPages((page, pageSize) => listReportSubmissions({ page, pageSize })),
@@ -105,9 +96,6 @@ export function ClassroomReportsPage() {
         classroomId,
         classroomName: classroomNameById.get(classroomId) ?? 'Turma',
         teacherName: teacherNameById.get(items[0]?.teacherId ?? '') ?? 'Professor',
-        // Mais recente primeiro (mesma ordem de "o que precisa de atenção
-        // agora" — a etapa mais nova é a que mais provavelmente ainda está
-        // em aberto).
         submissions: [...items].sort((a, b) => b.createdAt.localeCompare(a.createdAt)),
       }))
       .sort((a, b) => a.classroomName.localeCompare(b.classroomName, 'pt-BR'))
@@ -164,10 +152,6 @@ export function ClassroomReportsPage() {
                     aria-expanded={isExpanded}
                     className="flex w-full cursor-pointer items-center justify-between gap-3 p-4 text-left"
                   >
-                    {/* Turma + professor no mesmo bloco, não "professor
-                        solto à direita" — junto dá pra bater o olho e já
-                        saber qual turma é qual mesmo com nomes parecidos
-                        (ex.: "Jardim I"/"Jardim II"). */}
                     <span className="flex min-w-0 items-center gap-2.5">
                       <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-chalkboard-bg text-lg text-chalkboard">
                         <HiOutlineRectangleStack />
@@ -203,10 +187,6 @@ export function ClassroomReportsPage() {
                           >
                             <div className="flex flex-wrap items-center justify-between gap-2">
                               <div>
-                                {/* 3 blocos por ciclo agora (item 1 do
-                                    pedido de ajustes) — o tipo precisa
-                                    aparecer, senão as 3 linhas ficam
-                                    idênticas na aparência. */}
                                 <p className="flex items-center gap-2 font-medium text-slate-dark">
                                   {cycle?.title ?? 'Ciclo de relatório'}
                                   <Badge variant="tag">

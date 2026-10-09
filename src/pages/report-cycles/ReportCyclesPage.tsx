@@ -30,10 +30,6 @@ const STATUS_OPTIONS = [
   { value: 'canceled', label: 'Cancelados' },
 ]
 
-// Lista de CicloRelatorio — visível ao Diretor, Coordenador e Pedagogo,
-// todos só acompanhando: o ciclo nasce sozinho de cada Etapa
-// (ReportCyclesService.syncFromTerms, seção 3 do pedido de Calendário),
-// nunca criado manualmente aqui.
 export function ReportCyclesPage() {
   const navigate = useNavigate()
   const [page, setPage] = useUrlNumberState('page', 1)

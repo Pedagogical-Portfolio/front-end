@@ -111,10 +111,7 @@ describe('ClassroomReportsPage', () => {
 
     const toggle = await screen.findByRole('button', { name: /Turma do Sol/ })
     expect(toggle).toHaveAttribute('aria-expanded', 'false')
-    // O professor já aparece no cabeçalho fechado — não precisa expandir
-    // pra saber de qual turma se trata.
     expect(screen.getByText('Prof. Ana')).toBeInTheDocument()
-    // Os bimestres só aparecem depois de abrir o accordion.
     expect(screen.queryByText('1º Bimestre')).not.toBeInTheDocument()
     expect(screen.queryByText('Aprovado')).not.toBeInTheDocument()
 
@@ -168,8 +165,7 @@ describe('ClassroomReportsPage', () => {
 
     await userEvent.click(screen.getByRole('button', { name: 'Devolver' }))
     await userEvent.type(screen.getByLabelText('Motivo da devolução'), 'Faltou o campo X.')
-    // Duas depois do modal abrir: o botão da linha (ainda no DOM atrás do
-    // modal) e o de confirmar dentro do modal — o de confirmar é o último.
+    // Dois botões com o modal aberto: o da linha e o de confirmar (o último).
     const confirmButtons = await screen.findAllByRole('button', { name: 'Devolver' })
     await userEvent.click(confirmButtons[confirmButtons.length - 1])
 

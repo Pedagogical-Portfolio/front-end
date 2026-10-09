@@ -52,9 +52,6 @@ beforeEach(() => {
   vi.clearAllMocks()
 })
 
-// O ciclo nasce sozinho de uma Etapa (ReportCyclesService.syncFromTerms) —
-// esta tela só edita título/descrição de um ciclo já existente, nunca cria
-// um novo nem mexe em ciclo letivo/tipo/datas.
 describe('ReportCycleFormPage', () => {
   it('pre-fills the form with the existing cycle title and description', async () => {
     vi.mocked(reportCyclesService.fetchReportCycle).mockResolvedValue(makeCycle())

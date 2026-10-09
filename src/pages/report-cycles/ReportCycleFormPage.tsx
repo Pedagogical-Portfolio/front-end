@@ -18,12 +18,7 @@ const schema = z.object({
 
 type FormValues = z.infer<typeof schema>
 
-// Tela inteira, não modal (seção 1.2 do plano de acessibilidade). Só edição
-// agora — o ciclo nasce sozinho de uma Etapa (ReportCyclesService
-// .syncFromTerms, seção 3 do pedido de Calendário), nunca mais criado à
-// mão aqui. Datas também saem do formulário: só mudam editando a Etapa de
-// origem (tela de Ciclo Letivo), nunca duas cópias editáveis que poderiam
-// divergir.
+// Só edição: o ciclo nasce da Etapa, e as datas só mudam na Etapa.
 export function ReportCycleFormPage() {
   const { cycleId = '' } = useParams()
   const navigate = useNavigate()
