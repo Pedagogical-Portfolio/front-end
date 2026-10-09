@@ -61,7 +61,6 @@ export const NAV_BY_ROLE: Record<UserRole, NavEntry[]> = {
       icon: <HiOutlineUserGroup />,
       matchPaths: ['/alunos'],
     },
-    { key: 'enrollments', label: 'Matrículas', path: '/enrollments', icon: <HiOutlineClipboardDocumentList /> },
     { key: 'guardian-links', label: 'Responsáveis', path: '/guardian-links', icon: <HiOutlineUsers /> },
     {
       key: 'announcements',
@@ -70,8 +69,7 @@ export const NAV_BY_ROLE: Record<UserRole, NavEntry[]> = {
       icon: <HiOutlineBell />,
       matchPaths: ['/comunicados'],
     },
-    { key: 'team', label: 'Equipe', path: '/team', icon: <HiOutlineUserPlus /> },
-    { key: 'pedagogues', label: 'Pedagogos', path: '/pedagogos', icon: <HiOutlineUserPlus /> },
+    { key: 'team', label: 'Usuários', path: '/team', icon: <HiOutlineUserPlus /> },
     { key: 'teacher-assignments', label: 'Atribuições', path: '/teacher-assignments', icon: <HiOutlineLink /> },
     {
       key: 'report-cycles',
