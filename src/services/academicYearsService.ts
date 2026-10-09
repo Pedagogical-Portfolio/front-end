@@ -1,4 +1,5 @@
 import { apiRequest, apiRequestPaginated, type PaginationMeta } from './apiClient'
+import type { AcademicTerm } from './assessmentsService'
 
 export type AcademicYearStatus = 'active' | 'inactive'
 
@@ -47,6 +48,10 @@ export async function listAcademicYears(
   return apiRequestPaginated<AcademicYear[]>(`/academic-years${buildQuery(params)}`)
 }
 
+export async function fetchAcademicYear(id: string): Promise<AcademicYear> {
+  return apiRequest<AcademicYear>(`/academic-years/${id}`)
+}
+
 export async function createAcademicYear(input: CreateAcademicYearInput): Promise<AcademicYear> {
   return apiRequest<AcademicYear>('/academic-years', { method: 'POST', body: input })
 }
@@ -65,5 +70,23 @@ export async function toggleAcademicYearStatus(
   return apiRequest<AcademicYear>(`/academic-years/${id}/status`, {
     method: 'PATCH',
     body: { status },
+  })
+}
+
+export interface UpdateAcademicYearTermInput {
+  id: string
+  startDate: string
+  endDate: string
+}
+
+// Sempre as 3 etapas de uma vez (nunca uma por vez) — são interdependentes,
+// ver comentário do endpoint no backend (academic-years.service.ts).
+export async function updateAcademicYearTerms(
+  academicYearId: string,
+  terms: UpdateAcademicYearTermInput[],
+): Promise<AcademicTerm[]> {
+  return apiRequest<AcademicTerm[]>(`/academic-years/${academicYearId}/terms`, {
+    method: 'PATCH',
+    body: { terms },
   })
 }

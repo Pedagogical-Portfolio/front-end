@@ -16,18 +16,40 @@ export const REPORT_SUBMISSION_STATUS_LABELS: Record<ReportSubmissionStatus, str
   approved: 'Aprovado',
 }
 
+// Os 3 blocos que compõem a entrega de uma etapa — cada um é uma
+// ReportSubmission própria, com status/arquivo/revisão independentes
+// (item 1 do pedido de ajustes: antes era um arquivo genérico só).
+export type ReportSubmissionType = 'frequencia' | 'avaliacao' | 'conteudo'
+
+export const REPORT_SUBMISSION_TYPES: ReportSubmissionType[] = [
+  'frequencia',
+  'avaliacao',
+  'conteudo',
+]
+
+export const REPORT_SUBMISSION_TYPE_LABELS: Record<ReportSubmissionType, string> = {
+  frequencia: 'Frequência',
+  avaliacao: 'Avaliação',
+  conteudo: 'Conteúdo',
+}
+
 // Compartilhado entre a tela do Professor (envia) e a do Coordenador/Diretor
 // (revisa) — o mesmo status precisa ter sempre a mesma cor nas duas telas.
-// pending/submitted/in_review são os 3 estados "ainda em aberto, alguém
-// precisa agir" (o próprio professor ou o revisor) — mesma cor de pendência
-// usada em qualquer outro lugar do sistema, não o bege de "encerrado".
+// 'pending' (ninguém entregou ainda) e 'submitted'/'in_review' (já entregue,
+// só falta a revisão) usavam a MESMA cor de destaque — bug relatado pelo
+// usuário: no painel de blocos da etapa (Frequência/Avaliação/Conteúdo)
+// ficava impossível diferenciar "ainda preciso enviar" de "já enviei,
+// aguardando revisão" batendo o olho. Agora só 'pending' fica no amarelo de
+// pendência; 'submitted'/'in_review' passam para azul informativo — "em
+// andamento, mas a ação não é mais sua" tem cor própria, tanto pro professor
+// quanto pro revisor (que também se beneficia de saber quem já entregou).
 export const REPORT_SUBMISSION_STATUS_BADGE_VARIANT: Record<
   ReportSubmissionStatus,
-  'highlight' | 'danger' | 'success'
+  'highlight' | 'info' | 'danger' | 'success'
 > = {
   pending: 'highlight',
-  submitted: 'highlight',
-  in_review: 'highlight',
+  submitted: 'info',
+  in_review: 'info',
   returned: 'danger',
   approved: 'success',
 }
@@ -38,6 +60,7 @@ export interface ReportSubmission {
   reportCycleId: string
   teacherId: string
   classroomId: string
+  type: ReportSubmissionType
   status: ReportSubmissionStatus
   fileName: string | null
   fileSize: number | null
@@ -67,6 +90,7 @@ export interface ListParams {
   teacherId?: string
   classroomId?: string
   status?: ReportSubmissionStatus
+  type?: ReportSubmissionType
   sortBy?: string
   sortOrder?: 'asc' | 'desc'
 }
@@ -79,6 +103,7 @@ function buildQuery(params: ListParams): string {
   if (params.teacherId) search.set('teacherId', params.teacherId)
   if (params.classroomId) search.set('classroomId', params.classroomId)
   if (params.status) search.set('status', params.status)
+  if (params.type) search.set('type', params.type)
   if (params.sortBy) search.set('sortBy', params.sortBy)
   if (params.sortOrder) search.set('sortOrder', params.sortOrder)
   const query = search.toString()

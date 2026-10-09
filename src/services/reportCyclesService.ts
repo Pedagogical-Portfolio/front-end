@@ -1,9 +1,13 @@
 import { apiRequest, apiRequestPaginated, type PaginationMeta } from './apiClient'
 
-export type ReportCycleType = 'bimonthly' | 'semesterly' | 'yearly' | 'custom'
+// 'term' é o único tipo gerado a partir de agora (ciclo nasce de uma Etapa —
+// ReportCyclesService.syncFromTerms, seção 3 do pedido de Calendário); os
+// demais só existem em ciclos antigos, de antes dessa mudança.
+export type ReportCycleType = 'term' | 'bimonthly' | 'semesterly' | 'yearly' | 'custom'
 export type ReportCycleStatus = 'open' | 'closed' | 'canceled'
 
 export const REPORT_CYCLE_TYPE_LABELS: Record<ReportCycleType, string> = {
+  term: 'Etapa',
   bimonthly: 'Bimestral',
   semesterly: 'Semestral',
   yearly: 'Anual',
@@ -41,15 +45,6 @@ export interface ReportCycle {
   createdAt: string
 }
 
-export interface CreateReportCycleInput {
-  academicYearId: string
-  title: string
-  description?: string
-  type: ReportCycleType
-  startDate: string
-  dueDate: string
-}
-
 export interface ListParams {
   page?: number
   pageSize?: number
@@ -79,36 +74,13 @@ export async function fetchReportCycle(id: string): Promise<ReportCycle> {
   return apiRequest<ReportCycle>(`/report-cycles/${id}`)
 }
 
-export async function createReportCycle(input: CreateReportCycleInput): Promise<ReportCycle> {
-  return apiRequest<ReportCycle>('/report-cycles', { method: 'POST', body: input })
-}
-
-// Só título/descrição/datas — nunca academicYearId nem type (o backend
-// rejeita: mudar isso depois de criado deixaria o ciclo com
-// professores/turmas que não batem mais com as entregas já geradas).
+// Só título/descrição — nunca mais datas: o ciclo nasce de uma Etapa
+// (ReportCyclesService.syncFromTerms) e a data só muda editando a Etapa de
+// origem (tela de Ciclo Letivo), nunca duas cópias editáveis que poderiam
+// divergir.
 export interface UpdateReportCycleInput {
   title?: string
   description?: string
-  startDate?: string
-  dueDate?: string
-}
-
-export interface ReportCycleFanOutPreview {
-  classroomCount: number
-  teacherCount: number
-  submissionCount: number
-  items: { teacherName: string; classroomName: string }[]
-}
-
-// Prévia de quantas/quais entregas a criação vai gerar — sem escolher o ano
-// letivo certo, o Diretor só descobria o resultado (às vezes zero entregas)
-// depois de já ter criado o ciclo.
-export async function previewReportCycleFanOut(
-  academicYearId: string,
-): Promise<ReportCycleFanOutPreview> {
-  return apiRequest<ReportCycleFanOutPreview>(
-    `/report-cycles/preview?academicYearId=${academicYearId}`,
-  )
 }
 
 export async function updateReportCycle(

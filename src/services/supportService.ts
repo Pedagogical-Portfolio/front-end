@@ -62,7 +62,7 @@ export interface AuditLog {
   userId: string
   action: string
   affectedEntity: string
-  entityId: string
+  entityId: string | null
   changeSummary: string | null
   requestId: string
   createdAt: string
