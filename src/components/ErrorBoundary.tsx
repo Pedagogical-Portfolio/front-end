@@ -10,12 +10,7 @@ interface ErrorBoundaryState {
   error: Error | null
 }
 
-// Rede de segurança do app inteiro. Sem isso, QUALQUER erro não tratado
-// durante o render (uma referência nula, um dado inesperado) derruba a
-// árvore inteira do React e deixa uma tela em branco, sem nenhuma pista do
-// que aconteceu — exatamente o sintoma "travou, não apareceu nada" que é
-// impossível de diagnosticar a distância. Com isso, pelo menos aparece uma
-// mensagem e um jeito de tentar de novo, e o erro fica no console.
+// Sem isso, um erro de render deixa a tela em branco sem pista do que aconteceu.
 export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundaryState> {
   state: ErrorBoundaryState = { error: null }
 
