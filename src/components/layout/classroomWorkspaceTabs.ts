@@ -1,8 +1,4 @@
-// Config de "abas visíveis" do espaço de trabalho da Turma (seção 6 da
-// especificação) — mesmo padrão já usado em NAV_BY_ROLE (navigation.tsx):
-// trazer uma tela de volta é mudar `visible` aqui, nunca reconstruir a
-// tela. As rotas continuam existindo e funcionando normalmente mesmo com
-// `visible: false`; só saem da lista secundária deste hub.
+// Trazer uma aba de volta é mudar `visible`; as rotas continuam existindo.
 export interface ClassroomWorkspaceLegacyTab {
   key: string
   label: string

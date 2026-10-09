@@ -2,9 +2,6 @@ import { AnimatePresence, motion } from 'motion/react'
 import { HiOutlineWifi } from 'react-icons/hi2'
 import { useOnlineStatus } from '@/hooks/useOnlineStatus'
 
-// Faixa discreta no topo quando o dispositivo está sem conexão. O trabalho
-// offline (ver dados em cache, criar registros na fila) continua — a faixa
-// só informa o estado.
 export function OfflineBanner() {
   const isOnline = useOnlineStatus()
 

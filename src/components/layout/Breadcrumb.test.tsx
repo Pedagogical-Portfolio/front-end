@@ -19,13 +19,8 @@ describe('Breadcrumb', () => {
     expect(current).toHaveAttribute('aria-current', 'page')
     expect(current.className).toMatch(/font-medium/)
     expect(current.className).toMatch(/text-slate-dark/)
-    // Página atual ganha sublinhado permanente (destaque extra, item 3 do
-    // pedido) — diferente do link, que só sublinha no hover.
     expect(current.className).toMatch(/underline/)
 
-    // O link usa um tom mais claro/neutro em repouso e escurece pra um
-    // verde de destaque da paleta (não cinza) no hover — comunica "isso é
-    // clicável", sem nunca ficar idêntico à página em que já se está.
     expect(link.className).toMatch(/text-slate-soft/)
     expect(link.className).toMatch(/hover:text-chalkboard-dark/)
     expect(link.className).toMatch(/hover:underline/)
@@ -55,9 +50,6 @@ describe('Breadcrumb', () => {
     expect(screen.getByText('Frequência')).toHaveAttribute('aria-current', 'page')
   })
 
-  // Bug relatado: a setinha vivia dentro do link do primeiro item, então
-  // numa trilha de 3+ níveis ela pulava pro topo em vez de voltar pro
-  // nível anterior de verdade.
   it('sends the back arrow to the immediately previous level, not to the top of the trail', () => {
     render(
       <MemoryRouter>
@@ -76,9 +68,6 @@ describe('Breadcrumb', () => {
     expect(backLink).not.toHaveAttribute('href', '/my-classrooms')
   })
 
-  // Com só 2 níveis, o nível anterior já É o primeiro item — a seta e o
-  // link de texto apontam pro mesmo lugar, mas continuam sendo dois
-  // controles distintos (não mais o mesmo <a> fazendo as duas coisas).
   it('points the back arrow to the first item when there are only 2 levels', () => {
     render(
       <MemoryRouter>

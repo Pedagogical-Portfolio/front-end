@@ -6,21 +6,12 @@ import { NotificationBell } from './NotificationBell'
 import { useDismissOnOutsideOrEscape } from '@/hooks/useDismissOnOutsideOrEscape'
 
 export interface MobileHeaderProps {
-  // Nome da área atual (o mesmo rótulo do item de navegação).
   sectionLabel: string
   userName?: string
   onChangePasswordClick?: () => void
   onLogoutClick?: () => void
 }
 
-// Cabeçalho fixo das telas no mobile: marca à esquerda, seção atual e o
-// avatar. O avatar abre um menu de 2 ações (Alterar senha / Sair) — antes
-// disparava o logout direto; agora que há uma segunda ação, vira um
-// popover pequeno ancorado no próprio botão (mesmo mecanismo de
-// dismiss-on-outside-click do resto do sistema), sem a complexidade de
-// reposicionamento do sino de notificações — o avatar sempre fica no
-// mesmo canto do header, não precisa lidar com aparecer em dois lugares
-// diferentes da tela.
 export function MobileHeader({
   sectionLabel,
   userName,

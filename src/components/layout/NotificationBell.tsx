@@ -15,9 +15,7 @@ import {
 
 const UNREAD_COUNT_KEY = ['notifications', 'unread-count']
 const LIST_KEY = ['notifications', 'list']
-// Sem push real (ver NotificationsService no backend) — o sino só descobre
-// notificação nova reconsultando; 60s equilibra "razoavelmente fresco" com
-// não bater na API a cada poucos segundos.
+// Sem push real: o sino reconsulta a cada 60s.
 const REFETCH_INTERVAL_MS = 60_000
 
 const PANEL_WIDTH = 320
@@ -30,12 +28,7 @@ interface PanelPosition {
   width: number
 }
 
-// Calcula a posição a partir do retângulo real do próprio sino — não um
-// lado fixo da tela — e depois prende (clamp) dentro da janela. Sem isso,
-// um painel de largura fixa ancorado só pelo lado direito do botão
-// ultrapassava a borda esquerda da tela quando o sino ficava perto dela
-// (Sidebar, 224px de largura), e um painel preso à borda da janela em vez
-// do sino aparecia longe dele, do outro lado da tela.
+// Posição a partir do retângulo do sino, presa dentro da janela (perto da Sidebar o painel estourava a borda).
 function computePanelPosition(buttonRect: DOMRect): PanelPosition {
   const width = Math.min(PANEL_WIDTH, window.innerWidth - VIEWPORT_MARGIN * 2)
   const idealLeft = buttonRect.right - width
@@ -50,10 +43,7 @@ function formatTime(iso: string): string {
   return date.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })
 }
 
-// Professor não tem acesso a /report-cycles (só principal/coordinator), e a
-// notificação de entrega ('ReportSubmission') não carrega o id do ciclo —
-// só o id da própria entrega — então não dá pra abrir o ciclo exato a
-// partir dela; "Meus relatórios"/lista de ciclos são o destino razoável.
+// A notificação de entrega não traz o id do ciclo, e o Professor não acessa /report-cycles.
 function destinationFor(notification: Notification, role: string | undefined): string {
   if (role === 'teacher') return '/meus-relatorios'
   if (notification.entityType === 'ReportCycle' && notification.entityId) {
@@ -67,9 +57,7 @@ export interface NotificationBellProps {
   className?: string
 }
 
-// Só quem o backend deixa chamar /notifications (NotificationsController)
-// — Responsável e Suporte não têm nenhum evento deste sino hoje e levariam
-// 403 se a query rodasse.
+// Só os papéis que o backend deixa chamar /notifications; os outros levariam 403.
 const ELIGIBLE_ROLES = new Set(['teacher', 'principal', 'coordinator'])
 
 export function NotificationBell({ variant = 'light', className }: NotificationBellProps) {
@@ -103,9 +91,6 @@ export function NotificationBell({ variant = 'light', className }: NotificationB
     },
   })
 
-  // Reposiciona se a janela mudar de tamanho (ex.: girar o celular) enquanto
-  // o painel está aberto — sem isso, a posição calculada na abertura podia
-  // ficar obsoleta e voltar a estourar a tela.
   useEffect(() => {
     if (!isOpen) return
     function reposition() {
@@ -179,9 +164,7 @@ export function NotificationBell({ variant = 'light', className }: NotificationB
                     type="button"
                     onClick={() => handleSelect(notification)}
                     className={cn(
-                      // hover:bg-chalkboard-soft (não -bg): item não lido já
-                      // usa chalkboard-bg em repouso — usar o mesmo tom no
-                      // hover deixaria esse item sem nenhum feedback visual.
+                      // hover:bg-chalkboard-soft: o item não lido já usa chalkboard-bg em repouso.
                       'flex w-full cursor-pointer flex-col gap-0.5 px-4 py-3 text-left transition-colors hover:bg-chalkboard-soft',
                       'focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-chalkboard',
                       !notification.readAt && 'bg-chalkboard-bg',

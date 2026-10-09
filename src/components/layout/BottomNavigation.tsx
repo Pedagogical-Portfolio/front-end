@@ -40,9 +40,6 @@ export function BottomNavigation({
             className={cn(
               'relative flex flex-1 cursor-pointer flex-col items-center gap-1 py-2.5 text-xs font-medium transition-colors',
               'focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-chalkboard',
-              // Itens inativos não tinham NENHUM hover antes (só a animação
-              // de toque) — mobile-first não significa "nunca visto num
-              // mouse/trackpad" (ex.: emulador, tablet com trackpad).
               isActive ? 'text-chalkboard' : 'text-slate-muted hover:bg-chalkboard-bg hover:text-chalkboard',
             )}
           >

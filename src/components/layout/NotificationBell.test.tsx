@@ -101,9 +101,6 @@ describe('NotificationBell', () => {
     renderBell('coordinator')
 
     const toggle = await screen.findByLabelText('Notificações')
-    // Sino perto da borda esquerda da janela (caso da Sidebar, 224px de
-    // largura) — o painel de 320px não pode "crescer pra esquerda" a partir
-    // daqui sem sair da tela.
     vi.spyOn(toggle, 'getBoundingClientRect').mockReturnValue({
       top: 20,
       bottom: 56,
@@ -123,8 +120,6 @@ describe('NotificationBell', () => {
     ) as HTMLElement
     expect(panel).not.toBeNull()
     expect(panel.style.top).toBe('64px')
-    // Nunca menos que a margem mínima da borda esquerda da janela, mesmo
-    // com o sino a só 190px dela.
     expect(Number.parseFloat(panel.style.left)).toBeGreaterThanOrEqual(16)
   })
 
@@ -143,7 +138,6 @@ describe('NotificationBell', () => {
     const item = await screen.findByText('Novo ciclo de relatório')
     await userEvent.click(item)
 
-    // Já lida: não deve tentar marcar de novo.
     expect(notificationsService.markNotificationRead).not.toHaveBeenCalled()
     expect(navigateMock).toHaveBeenCalledWith('/meus-relatorios')
   })

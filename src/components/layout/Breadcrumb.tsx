@@ -4,7 +4,7 @@ import { cn } from '@/utils/cn'
 
 export interface BreadcrumbItem {
   label: string
-  // Ausente no último item: a página atual não é um link para si mesma.
+  // Ausente no último item: a página atual não é link.
   to?: string
 }
 
@@ -13,15 +13,7 @@ export interface BreadcrumbProps {
   className?: string
 }
 
-// Trilha "onde eu estou", acima do título. A setinha é um controle PRÓPRIO,
-// separado dos itens — não faz parte do primeiro item, e nunca leva pro
-// topo da trilha. Ela leva pro nível imediatamente anterior (o penúltimo
-// item), igual um "← Voltar" de verdade. Bug corrigido aqui: antes a seta
-// vivia DENTRO do link do primeiro item, então numa trilha de 3+ níveis
-// (ex.: "Minhas turmas > Jardim I > Frequência") clicar nela pulava direto
-// pro topo ("Minhas turmas"), nunca pro nível anterior de fato ("Jardim
-// I") — só por acaso os dois coincidiam em trilhas de 2 níveis, o que
-// escondia o problema até alguém testar uma tela mais funda.
+// A seta leva ao nível imediatamente anterior (penúltimo item), nunca ao topo da trilha.
 export function Breadcrumb({ items, className }: BreadcrumbProps) {
   const previousLevel = items.length > 1 ? items[items.length - 2] : undefined
 
@@ -45,10 +37,6 @@ export function Breadcrumb({ items, className }: BreadcrumbProps) {
           <span key={`${item.label}-${index}`} className="flex items-center gap-2.5">
             {index > 0 && <HiOutlineChevronRight className="h-3.5 w-3.5 text-slate-muted" />}
             {item.to && !isLast ? (
-              // Cada item leva exatamente para o `to` daquele nível — nunca
-              // sempre para o primeiro item. Padding próprio (não só gap
-              // entre itens) alarga a área clicável, pra reduzir o risco de
-              // clicar no item vizinho sem querer.
               <Link
                 to={item.to}
                 className="-mx-1 rounded px-1 py-0.5 text-slate-soft transition-colors hover:text-chalkboard-dark hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-chalkboard"

@@ -16,15 +16,12 @@ export function AppLayout() {
   const location = useLocation()
   const navigate = useNavigate()
   const [confirmingLogout, setConfirmingLogout] = useState(false)
-  // Sincroniza registros pedagógicos e lançamentos do Diário criados
-  // offline assim que a rede volta.
   const { pendingCount: pendingRecordCount } = useOfflineRecordSync()
   const { pendingCount: pendingDailyLogCount } = useOfflineDailyLogSync()
   const pendingCount = pendingRecordCount + pendingDailyLogCount
 
   const entries = useMemo(() => (user ? NAV_BY_ROLE[user.role] : [HOME_ENTRY]), [user])
-  // A bottom navigation (mobile) comporta no máximo 4 itens (seção 5.2 do
-  // design). A sidebar (desktop, uso primário da Coordenação) mostra todos.
+  // A bottom navigation comporta no máximo 4 itens.
   const mobileEntries = useMemo(() => entries.slice(0, 4), [entries])
   const activeKey = activeKeyFor(location.pathname, entries)
   const activeEntry = entries.find((entry) => entry.key === activeKey)

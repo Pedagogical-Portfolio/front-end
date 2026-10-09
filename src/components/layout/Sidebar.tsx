@@ -17,8 +17,6 @@ export interface SidebarProps {
   className?: string
 }
 
-// Sidebar da coordenação (desktop): fundo quadro-negro, itens em branco
-// translúcido, item ativo com leve véu branco (seção 5.1 do documento).
 export function Sidebar({
   items,
   activeKey,
