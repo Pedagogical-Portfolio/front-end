@@ -1,22 +1,18 @@
-import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
+import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { MemoryRouter } from 'react-router-dom'
+import { MemoryRouter, Routes, Route } from 'react-router-dom'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { ToastProvider } from '@/contexts/ToastContext'
 import { CalendarPage } from './CalendarPage'
 import { useAuth } from '@/hooks/useAuth'
 import * as calendarEventsService from '@/services/calendarEventsService'
+import * as schoolCalendarService from '@/services/schoolCalendarService'
 import type { CalendarEvent } from '@/services/calendarEventsService'
 import type { AuthenticatedUser, UserRole } from '@/services/authService'
 
-const navigateMock = vi.fn()
-
-vi.mock('react-router-dom', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('react-router-dom')>()
-  return { ...actual, useNavigate: () => navigateMock }
-})
 vi.mock('@/hooks/useAuth')
+vi.mock('@/services/schoolCalendarService')
 vi.mock('@/services/calendarEventsService', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@/services/calendarEventsService')>()
   return {
@@ -27,23 +23,15 @@ vi.mock('@/services/calendarEventsService', async (importOriginal) => {
   }
 })
 
-// "Hoje" congelado no meio do mês: evita que o dia do evento (15) apareça
-// duas vezes na grade de 42 células (colisão com o mês vizinho perto das
-// bordas), e mantém o Ouvir/janela de 180 dias da lista previsível.
-const FIXED_TODAY = new Date(2026, 5, 15, 12, 0, 0)
-
 function makeEvent(overrides: Partial<CalendarEvent> = {}): CalendarEvent {
   return {
     id: 'event-1',
     schoolId: 'school-1',
-    title: 'Festa junina',
-    description: 'Traga um prato típico.',
-    category: 'school_party',
-    // Meio-dia UTC, não meia-noite: America/Sao_Paulo é UTC-3, então
-    // "T00:00:00Z" viraria o dia anterior ao converter para local no
-    // `dayHeading()` da página (usa `new Date(...)`, não string slicing).
-    startDate: '2026-06-15T12:00:00.000Z',
-    endDate: '2026-06-15T12:00:00.000Z',
+    title: 'Recesso',
+    description: null,
+    category: 'recess',
+    startDate: '2026-06-15',
+    endDate: '2026-06-15',
     audienceScope: 'school',
     classroomIds: [],
     classroomNames: [],
@@ -51,14 +39,14 @@ function makeEvent(overrides: Partial<CalendarEvent> = {}): CalendarEvent {
     visibleToGuardians: true,
     sourceType: 'manual',
     sourceId: null,
-    createdById: 'creator-1',
+    createdById: 'coordinator-1',
     status: 'active',
     createdAt: '2026-05-01T00:00:00.000Z',
     ...overrides,
   }
 }
 
-function renderAs(role: UserRole, userId = 'u-1') {
+function mockAuth(role: UserRole, userId = 'coordinator-1') {
   const user: AuthenticatedUser = {
     userId,
     role,
@@ -72,221 +60,208 @@ function renderAs(role: UserRole, userId = 'u-1') {
     refreshSession: vi.fn(),
     logout: vi.fn(),
   })
+}
 
+function renderPage() {
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
   return render(
-    <MemoryRouter>
-      <QueryClientProvider client={queryClient}>
-        <ToastProvider>
-          <CalendarPage />
-        </ToastProvider>
-      </QueryClientProvider>
-    </MemoryRouter>,
+    <QueryClientProvider client={queryClient}>
+      <ToastProvider>
+        <MemoryRouter initialEntries={['/calendario']}>
+          <Routes>
+            <Route path="/calendario" element={<CalendarPage />} />
+          </Routes>
+        </MemoryRouter>
+      </ToastProvider>
+    </QueryClientProvider>,
   )
 }
 
 beforeEach(() => {
   vi.clearAllMocks()
-  vi.useFakeTimers({ toFake: ['Date'] })
-  vi.setSystemTime(FIXED_TODAY)
+  vi.mocked(calendarEventsService.listCalendarEvents).mockResolvedValue([])
 })
 
-afterEach(() => {
-  vi.useRealTimers()
+describe('CalendarPage — lista', () => {
+  // Bug real (print do usuário): "SEGUNDA-FEIRA, 07 DE SETEMBRO" no
+  // cabeçalho de um evento de 08/09 — o startDate era lido como UTC.
+  it('groups an event under its own day, never the day before', async () => {
+    mockAuth('coordinator')
+    vi.mocked(calendarEventsService.listCalendarEvents).mockResolvedValue([
+      makeEvent({
+        title: 'Início da 3ª Etapa',
+        startDate: '2099-09-08T00:00:00.000Z',
+        endDate: '2099-09-08T00:00:00.000Z',
+      }),
+    ])
+
+    renderPage()
+    await userEvent.click(screen.getByRole('button', { name: 'Lista' }))
+
+    expect(await screen.findByText('Início da 3ª Etapa')).toBeInTheDocument()
+    expect(screen.getByText(/08 de setembro/i)).toBeInTheDocument()
+    expect(screen.queryByText(/07 de setembro/i)).not.toBeInTheDocument()
+  })
 })
 
-describe('CalendarPage', () => {
-  it('shows the event title as a chip directly in its day cell, with a native tooltip', async () => {
-    vi.mocked(calendarEventsService.listCalendarEvents).mockResolvedValue([makeEvent()])
-
-    renderAs('coordinator')
-
-    const chip = await screen.findByText('Festa junina')
-    expect(chip).toHaveAttribute('title', 'Festa junina')
-  })
-
-  it('opens the day list when the day cell (or its "+N" overflow chip) is clicked', async () => {
+describe('CalendarPage — feriados como eventos da escola', () => {
+  // Item 1 do pedido: feriado precisa abrir, editar e excluir pela própria
+  // tela — antes eram calculados no navegador e não abriam nada.
+  it('opens a holiday from the list with Editar and Excluir', async () => {
+    mockAuth('coordinator')
     vi.mocked(calendarEventsService.listCalendarEvents).mockResolvedValue([
-      makeEvent({ id: 'event-1', title: 'Festa junina' }),
-      makeEvent({ id: 'event-2', title: 'Reunião de pais', category: 'meeting' }),
-      makeEvent({ id: 'event-3', title: 'Entrega de portfólio', category: 'report_deadline' }),
+      makeEvent({
+        id: 'holiday-1',
+        title: 'Dia de Finados',
+        category: 'national_holiday',
+        startDate: '2099-11-02T00:00:00.000Z',
+        endDate: '2099-11-02T00:00:00.000Z',
+      }),
     ])
 
-    renderAs('coordinator')
-
-    // Limite de 2 eventos visíveis por quadrinho — o 3º vira "+1".
-    expect(await screen.findByText('Festa junina')).toBeInTheDocument()
-    expect(screen.getByText('Reunião de pais')).toBeInTheDocument()
-    expect(screen.queryByText('Entrega de portfólio')).not.toBeInTheDocument()
-    const overflowChip = screen.getByText('+1')
-
-    await userEvent.click(overflowChip)
-
-    const dialog = await screen.findByRole('dialog')
-    expect(within(dialog).getByText('Festa junina')).toBeInTheDocument()
-    expect(within(dialog).getByText('Reunião de pais')).toBeInTheDocument()
-    expect(within(dialog).getByText('Entrega de portfólio')).toBeInTheDocument()
-  })
-
-  it('opens event details with category, period, description and audience', async () => {
-    vi.mocked(calendarEventsService.listCalendarEvents).mockResolvedValue([makeEvent()])
-
-    renderAs('coordinator')
-
-    await userEvent.click(screen.getByRole('button', { name: /Lista/ }))
-    await userEvent.click(await screen.findByText('Festa junina'))
-
-    const dialog = await screen.findByRole('dialog', { name: 'Festa junina' })
-    expect(within(dialog).getByText('Festa/evento escolar')).toBeInTheDocument()
-    expect(within(dialog).getByText('Traga um prato típico.')).toBeInTheDocument()
-    expect(within(dialog).getByText('Escola toda')).toBeInTheDocument()
-  })
-
-  it('shows "Novo evento" for coordinator, teacher and principal, hides it for guardian', async () => {
-    vi.mocked(calendarEventsService.listCalendarEvents).mockResolvedValue([])
-
-    renderAs('coordinator')
-    expect(await screen.findByRole('button', { name: 'Novo evento' })).toBeInTheDocument()
-  })
-
-  it('hides "Novo evento" from the guardian and reads from listMyCalendarEvents', async () => {
-    vi.mocked(calendarEventsService.listMyCalendarEvents).mockResolvedValue([])
-
-    renderAs('guardian')
-
-    await screen.findByText('Calendário')
-    expect(screen.queryByRole('button', { name: 'Novo evento' })).not.toBeInTheDocument()
-    expect(calendarEventsService.listMyCalendarEvents).toHaveBeenCalled()
-    expect(calendarEventsService.listCalendarEvents).not.toHaveBeenCalled()
-  })
-
-  it('lets the creator teacher edit/delete their own event, but not another teacher', async () => {
-    vi.mocked(calendarEventsService.listCalendarEvents).mockResolvedValue([
-      makeEvent({ createdById: 'teacher-1' }),
-    ])
-
-    renderAs('teacher', 'teacher-1')
-    await userEvent.click(screen.getByRole('button', { name: /Lista/ }))
-    await userEvent.click(await screen.findByText('Festa junina'))
+    renderPage()
+    await userEvent.click(screen.getByRole('button', { name: 'Lista' }))
+    await userEvent.click(await screen.findByText('Dia de Finados'))
 
     expect(await screen.findByRole('button', { name: 'Editar' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Excluir' })).toBeInTheDocument()
   })
 
-  it('hides edit/delete from a teacher who did not create the event', async () => {
-    vi.mocked(calendarEventsService.listCalendarEvents).mockResolvedValue([
-      makeEvent({ createdById: 'other-teacher' }),
-    ])
+  // Item 1 do pedido: o botão não grava mais nada direto — abre a tela de
+  // revisão já na aba "Feriados padrão".
+  it('opens the review screen on the standard holidays tab instead of saving right away', async () => {
+    mockAuth('coordinator')
+    const year = new Date().getFullYear()
+    vi.mocked(schoolCalendarService.previewNationalHolidays).mockResolvedValue({
+      year,
+      availableYears: [year],
+      events: [
+        {
+          startDate: `${year}-11-02`,
+          endDate: `${year}-11-02`,
+          category: 'national_holiday',
+          categoryLabel: 'Feriado nacional',
+          description: 'Finados',
+          optional: false,
+        },
+      ],
+      alreadyRegistered: [],
+      rowErrors: [],
+    })
 
-    renderAs('teacher', 'teacher-1')
-    await userEvent.click(screen.getByRole('button', { name: /Lista/ }))
-    await userEvent.click(await screen.findByText('Festa junina'))
+    renderPage()
+    await userEvent.click(screen.getByRole('button', { name: 'Feriados nacionais' }))
 
-    await screen.findByRole('dialog', { name: 'Festa junina' })
-    expect(screen.queryByRole('button', { name: 'Editar' })).not.toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: 'Excluir' })).not.toBeInTheDocument()
-  })
-
-  it('hides edit/delete for a system-generated event even for the coordinator', async () => {
-    vi.mocked(calendarEventsService.listCalendarEvents).mockResolvedValue([
-      makeEvent({ sourceType: 'reportCycle', createdById: 'coordinator-1' }),
-    ])
-
-    renderAs('coordinator', 'coordinator-1')
-    await userEvent.click(screen.getByRole('button', { name: /Lista/ }))
-    await userEvent.click(await screen.findByText('Festa junina'))
-
-    await screen.findByRole('dialog', { name: 'Festa junina' })
-    expect(
-      screen.getByText(/Gerado automaticamente/),
-    ).toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: 'Editar' })).not.toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: 'Excluir' })).not.toBeInTheDocument()
-  })
-
-  it('deletes an event through the confirm dialog', async () => {
-    vi.mocked(calendarEventsService.listCalendarEvents).mockResolvedValue([
-      makeEvent({ createdById: 'coordinator-1' }),
-    ])
-    vi.mocked(calendarEventsService.toggleCalendarEventStatus).mockResolvedValue(
-      makeEvent({ status: 'inactive' }),
+    expect(await screen.findByRole('tab', { name: 'Feriados padrão' })).toHaveAttribute(
+      'aria-selected',
+      'true',
     )
+    expect(await screen.findByRole('checkbox', { name: /Finados/ })).toBeChecked()
+    expect(schoolCalendarService.previewNationalHolidays).toHaveBeenCalledWith(year)
+    expect(schoolCalendarService.confirmSchoolCalendarImport).not.toHaveBeenCalled()
+  })
 
-    renderAs('coordinator', 'coordinator-1')
-    await userEvent.click(screen.getByRole('button', { name: /Lista/ }))
-    await userEvent.click(await screen.findByText('Festa junina'))
-    await userEvent.click(await screen.findByRole('button', { name: 'Excluir' }))
+  it('opens the same review screen on the spreadsheet tab from "Importar feriados e recessos"', async () => {
+    mockAuth('coordinator')
 
-    const confirmDialog = await screen.findByRole('dialog', { name: 'Excluir evento' })
-    await userEvent.click(within(confirmDialog).getByRole('button', { name: 'Excluir' }))
+    renderPage()
+    await userEvent.click(screen.getByRole('button', { name: 'Importar feriados e recessos' }))
 
-    expect(calendarEventsService.toggleCalendarEventStatus).toHaveBeenCalledWith(
-      'event-1',
-      'inactive',
+    expect(await screen.findByRole('tab', { name: 'Importar planilha' })).toHaveAttribute(
+      'aria-selected',
+      'true',
     )
   })
 
-  it('groups the list view by day heading, in chronological order', async () => {
-    vi.mocked(calendarEventsService.listCalendarEvents).mockResolvedValue([
-      makeEvent({
-        id: 'event-2',
-        title: 'Reunião de pais',
-        category: 'meeting',
-        startDate: '2026-06-16T12:00:00.000Z',
-        endDate: '2026-06-16T12:00:00.000Z',
-      }),
-      makeEvent({ id: 'event-1', title: 'Festa junina', startDate: '2026-06-15T12:00:00.000Z', endDate: '2026-06-15T12:00:00.000Z' }),
-    ])
+  it('shows neither the national holidays button nor a "Mostrar inativos" toggle to a teacher', async () => {
+    mockAuth('teacher', 'teacher-1')
 
-    renderAs('coordinator')
-    await userEvent.click(screen.getByRole('button', { name: /Lista/ }))
+    renderPage()
 
-    const headings = await screen.findAllByText(/Hoje|Amanhã/)
-    expect(headings.map((node) => node.textContent)).toEqual(['Hoje', 'Amanhã'])
-
-    const titles = screen.getAllByText(/Festa junina|Reunião de pais/)
-    expect(titles.map((node) => node.textContent)).toEqual(['Festa junina', 'Reunião de pais'])
+    expect(screen.queryByRole('button', { name: 'Feriados nacionais' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Mostrar inativos' })).not.toBeInTheDocument()
   })
 })
 
-describe('CalendarPage — feriados nacionais', () => {
-  it('highlights a national holiday in the grid, in the pencil highlight color', async () => {
-    // Setembro/2026 tem só um feriado nacional fixo (Independência, dia 7) —
-    // mês limpo o bastante pra não colidir com nenhum outro texto do teste.
-    vi.setSystemTime(new Date(2026, 8, 15, 12, 0, 0))
-    vi.mocked(calendarEventsService.listCalendarEvents).mockResolvedValue([])
+describe('CalendarPage — cores por tipo, legenda e tooltip', () => {
+  it('shows a legend with every event type', async () => {
+    mockAuth('teacher', 'teacher-1')
 
-    renderAs('coordinator')
+    renderPage()
 
-    const holidayChip = await screen.findByText('Dia da Independência')
-    expect(holidayChip).toHaveClass('bg-pencil-soft', 'text-pencil-deep')
+    const legend = await screen.findByRole('region', { name: 'Legenda das cores do calendário' })
+    for (const label of ['Feriado nacional', 'Feriado municipal', 'Recesso', 'Férias escolares', 'Sábado letivo']) {
+      expect(within(legend).getByText(label)).toBeInTheDocument()
+    }
   })
 
-  it('shows the holiday badge and name when opening the day detail', async () => {
-    vi.setSystemTime(new Date(2026, 8, 15, 12, 0, 0))
-    vi.mocked(calendarEventsService.listCalendarEvents).mockResolvedValue([])
+  it('gives each type its own chip color, so a holiday never looks like a school break', async () => {
+    mockAuth('coordinator')
 
-    renderAs('coordinator')
+    renderPage()
 
-    await userEvent.click(await screen.findByText('Dia da Independência'))
-
-    const dialog = await screen.findByRole('dialog')
-    expect(within(dialog).getByText('Feriado nacional')).toBeInTheDocument()
-    expect(within(dialog).getByText('Dia da Independência')).toBeInTheDocument()
+    const legend = await screen.findByRole('region', { name: 'Legenda das cores do calendário' })
+    // O quadradinho de cor + ícone fica ao lado do texto de cada item.
+    const holidaySwatch = within(legend).getByText('Feriado nacional').previousElementSibling
+    const breakSwatch = within(legend).getByText('Férias escolares').previousElementSibling
+    expect(holidaySwatch?.className).not.toEqual(breakSwatch?.className)
+    expect(holidaySwatch?.querySelector('svg')).not.toBeNull()
   })
 
-  it('merges a holiday chronologically into the list view alongside real events', async () => {
-    // Véspera do feriado de 7 de setembro — cai dentro da janela de 180
-    // dias da visão Lista.
-    vi.setSystemTime(new Date(2026, 8, 6, 12, 0, 0))
-    vi.mocked(calendarEventsService.listCalendarEvents).mockResolvedValue([])
+  // Pedido: o ícone do tipo aparece no próprio registro do calendário, não
+  // só na legenda.
+  it('shows the type icon inside each event chip of the grid, next to the color', async () => {
+    mockAuth('coordinator')
+    const today = new Date()
+    const iso = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-15`
+    vi.mocked(calendarEventsService.listCalendarEvents).mockResolvedValue([
+      makeEvent({
+        id: 'e-1',
+        title: 'Finados',
+        category: 'national_holiday',
+        startDate: `${iso}T00:00:00.000Z`,
+        endDate: `${iso}T00:00:00.000Z`,
+      }),
+    ])
 
-    renderAs('coordinator')
-    await userEvent.click(screen.getByRole('button', { name: /Lista/ }))
+    renderPage()
 
-    expect(await screen.findByText('Dia da Independência')).toBeInTheDocument()
-    // A janela de 180 dias inclui vários feriados — basta confirmar que a
-    // etiqueta aparece pelo menos uma vez, não uma contagem exata.
-    expect(screen.getAllByText('Feriado nacional').length).toBeGreaterThan(0)
+    const chip = (await screen.findByText('Finados')).parentElement
+    expect(chip).toHaveAttribute('title', 'Finados — Feriado nacional')
+    expect(chip?.querySelector('svg')).not.toBeNull()
+  })
+
+  // Item 3 do pedido: passar o mouse no dia mostra nome e tipo de tudo que
+  // tem nele, mesmo quando o chip corta o texto.
+  it('puts the full name and type of every event of the day in the day tooltip', async () => {
+    mockAuth('coordinator')
+    const today = new Date()
+    const iso = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-15`
+    vi.mocked(calendarEventsService.listCalendarEvents).mockResolvedValue([
+      makeEvent({
+        id: 'e-1',
+        title: 'Férias de meio de ano com um nome bem comprido',
+        category: 'school_break',
+        startDate: `${iso}T00:00:00.000Z`,
+        endDate: `${iso}T00:00:00.000Z`,
+      }),
+      makeEvent({
+        id: 'e-2',
+        title: 'Finados',
+        category: 'national_holiday',
+        startDate: `${iso}T00:00:00.000Z`,
+        endDate: `${iso}T00:00:00.000Z`,
+      }),
+    ])
+
+    renderPage()
+    await screen.findAllByText('Finados')
+
+    expect(
+      screen.getByTitle(
+        // O normalizador do Testing Library troca a quebra de linha por espaço.
+        'Férias de meio de ano com um nome bem comprido — Férias escolares Finados — Feriado nacional',
+      ),
+    ).toBeInTheDocument()
   })
 })

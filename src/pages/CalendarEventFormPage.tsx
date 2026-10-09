@@ -26,6 +26,7 @@ import {
   CALENDAR_EVENT_CATEGORY_LABELS,
   CALENDAR_EVENT_CATEGORY_ICONS,
   CALENDAR_EVENT_CATEGORY_DOT_CLASSES,
+  SCHOOL_CALENDAR_EXCEPTION_CATEGORIES,
   type CalendarEventCategory,
 } from '@/services/calendarEventsService'
 import { listClassrooms } from '@/services/classroomsService'
@@ -33,18 +34,22 @@ import { listMyClassrooms } from '@/services/myClassroomsService'
 
 const LOOKUP_SIZE = 100
 const TEACHER_CATEGORY: CalendarEventCategory = 'important_date'
-const CALENDAR_EVENT_CATEGORIES: CalendarEventCategory[] = [
+const SOCIAL_CATEGORIES: CalendarEventCategory[] = [
   'report_deadline',
   'school_party',
   'meeting',
   'important_date',
 ]
+const SCHOOL_CALENDAR_CATEGORY_SET = new Set<string>(SCHOOL_CALENDAR_EXCEPTION_CATEGORIES)
 
 const schema = z
   .object({
     title: z.string().min(1, 'Informe um título'),
     description: z.string().optional(),
-    category: z.enum(['report_deadline', 'school_party', 'meeting', 'important_date']),
+    category: z.enum([...SOCIAL_CATEGORIES, ...SCHOOL_CALENDAR_EXCEPTION_CATEGORIES] as [
+      CalendarEventCategory,
+      ...CalendarEventCategory[],
+    ]),
     startDate: z.string().min(1, 'Informe a data de início'),
     endDate: z.string().min(1, 'Informe a data final'),
     audienceScope: z.enum(['school', 'classrooms']),
@@ -61,15 +66,17 @@ type FormValues = z.infer<typeof schema>
 // Ícone + amostra de cor já na lista suspensa (não só depois de escolhida)
 // — reforça a identificação rápida por cor que é o motivo de a categoria
 // existir, e ajuda a diferenciar visualmente uma opção da outra.
-const CATEGORY_OPTIONS: SelectOption[] = CALENDAR_EVENT_CATEGORIES.map((value) => {
-  const Icon = CALENDAR_EVENT_CATEGORY_ICONS[value]
-  return {
-    value,
-    label: CALENDAR_EVENT_CATEGORY_LABELS[value],
-    icon: <Icon className="h-4 w-4 text-slate-mid" />,
-    swatchClassName: CALENDAR_EVENT_CATEGORY_DOT_CLASSES[value],
-  }
-})
+function buildCategoryOptions(categories: CalendarEventCategory[]): SelectOption[] {
+  return categories.map((value) => {
+    const Icon = CALENDAR_EVENT_CATEGORY_ICONS[value]
+    return {
+      value,
+      label: CALENDAR_EVENT_CATEGORY_LABELS[value],
+      icon: <Icon className="h-4 w-4 text-slate-mid" />,
+      swatchClassName: CALENDAR_EVENT_CATEGORY_DOT_CLASSES[value],
+    }
+  })
+}
 const AUDIENCE_OPTIONS = [
   { value: 'school', label: 'Escola toda' },
   { value: 'classrooms', label: 'Turma(s) específica(s)' },
@@ -84,6 +91,7 @@ export function CalendarEventFormPage() {
   const isEditing = Boolean(eventId)
   const { user } = useAuth()
   const isTeacher = user?.role === 'teacher'
+  const isCoordinator = user?.role === 'coordinator'
   const navigate = useNavigate()
   const { showToast } = useToast()
   const queryClient = useQueryClient()
@@ -111,6 +119,7 @@ export function CalendarEventFormPage() {
     handleSubmit,
     reset,
     watch,
+    setValue,
     formState: { errors, isDirty },
   } = useForm<FormValues>({
     resolver: zodResolver(schema),
@@ -143,7 +152,22 @@ export function CalendarEventFormPage() {
   }, [eventQuery.data, reset])
 
   const audienceScope = watch('audienceScope')
+  const category = watch('category')
   const isSystemGenerated = eventQuery.data && eventQuery.data.sourceType !== 'manual'
+  // Calendário letivo (feriado/recesso/etc.) é sempre escola inteira — o
+  // backend rejeita qualquer outro público-alvo pra estas categorias
+  // (CalendarEventsService#assertSchoolCalendarCategoryRules), então nem
+  // mostra a escolha aqui, já trava em 'school' assim que a categoria muda.
+  const isSchoolCalendarCategory = SCHOOL_CALENDAR_CATEGORY_SET.has(category)
+  useEffect(() => {
+    if (isSchoolCalendarCategory && audienceScope !== 'school') {
+      setValue('audienceScope', 'school')
+    }
+  }, [isSchoolCalendarCategory, audienceScope, setValue])
+
+  const categoryOptions = isCoordinator
+    ? buildCategoryOptions([...SOCIAL_CATEGORIES, ...SCHOOL_CALENDAR_EXCEPTION_CATEGORIES])
+    : buildCategoryOptions(SOCIAL_CATEGORIES)
 
   const createMutation = useMutation({
     mutationFn: createCalendarEvent,
@@ -250,7 +274,7 @@ export function CalendarEventFormPage() {
               {!isTeacher && (
                 <Select
                   label="Categoria"
-                  options={CATEGORY_OPTIONS}
+                  options={categoryOptions}
                   error={errors.category?.message}
                   {...register('category')}
                 />
@@ -274,15 +298,20 @@ export function CalendarEventFormPage() {
 
             <div className="mt-3 flex flex-col gap-1 border-t border-chalk-dust pt-4">
               <p className="mb-1 text-label font-medium tracking-wide text-slate-soft uppercase">Quem vê</p>
-              {!isTeacher && (
+              {!isTeacher && !isSchoolCalendarCategory && (
                 <Select
                   label="Público-alvo"
                   options={AUDIENCE_OPTIONS}
                   {...register('audienceScope')}
                 />
               )}
+              {isSchoolCalendarCategory && (
+                <p className="text-xs text-slate-muted">
+                  Eventos do calendário letivo valem para a escola toda, sem exceção de turma.
+                </p>
+              )}
 
-              {audienceScope === 'classrooms' && (
+              {audienceScope === 'classrooms' && !isSchoolCalendarCategory && (
                 <MultiSelect
                   label={isTeacher ? 'Turma(s)' : 'Turma(s) específica(s)'}
                   placeholder="Selecione as turmas"

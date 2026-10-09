@@ -166,8 +166,46 @@ describe('CalendarEventFormPage — coordinator/principal', () => {
     // campo já preenchido, não só dentro das opções.
     const closedField = categorySelect!.parentElement?.querySelector('div[aria-hidden="true"]')
     expect(closedField).not.toBeNull()
-    expect(closedField?.querySelector('.bg-crayon-orange')).not.toBeNull()
+    // "Festa" é contorno azul (sem texto em cima do azul — contraste).
+    expect(closedField?.querySelector('.border-crayon-blue')).not.toBeNull()
     expect(closedField).toHaveTextContent('Festa/evento escolar')
+  })
+
+  it('lets the coordinator create a school-calendar event, locking audience to "Escola toda"', async () => {
+    mockAuth('coordinator', 'coordinator-1')
+    vi.mocked(calendarEventsService.createCalendarEvent).mockResolvedValue(
+      makeEvent({ category: 'national_holiday', audienceScope: 'school' }),
+    )
+
+    renderAt('/calendario/novo')
+
+    await userEvent.type(screen.getByLabelText('Título'), 'Independência do Brasil')
+    await userEvent.selectOptions(screen.getByLabelText('Categoria'), 'national_holiday')
+    await userEvent.type(screen.getByLabelText('Início'), '2026-09-07')
+    await userEvent.type(screen.getByLabelText('Fim'), '2026-09-07')
+
+    expect(screen.queryByLabelText('Público-alvo')).not.toBeInTheDocument()
+    expect(
+      screen.getByText('Eventos do calendário letivo valem para a escola toda, sem exceção de turma.'),
+    ).toBeInTheDocument()
+
+    await userEvent.click(screen.getByRole('button', { name: 'Criar evento' }))
+
+    expect(vi.mocked(calendarEventsService.createCalendarEvent).mock.calls[0][0]).toMatchObject({
+      category: 'national_holiday',
+      audienceScope: 'school',
+    })
+  })
+
+  it('does not offer school-calendar categories to the principal', async () => {
+    mockAuth('principal', 'principal-1')
+
+    renderAt('/calendario/novo')
+
+    const categorySelect = screen.getByLabelText('Categoria') as HTMLSelectElement
+    const optionValues = Array.from(categorySelect.options).map((option) => option.value)
+    expect(optionValues).not.toContain('national_holiday')
+    expect(optionValues).toContain('important_date')
   })
 
   it('pre-fills the form when editing a manual event', async () => {

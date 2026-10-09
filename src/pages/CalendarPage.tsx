@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
+  HiOutlineArrowUpTray,
   HiOutlineCalendarDays,
   HiOutlineChevronLeft,
   HiOutlineChevronRight,
@@ -16,58 +17,40 @@ import { PageContainer, PageTransition } from '@/components/layout'
 import { useAuth } from '@/hooks/useAuth'
 import { useToast } from '@/hooks/useToast'
 import { ApiError } from '@/services/apiClient'
+import { CalendarCategorySwatch } from '@/components/data/CalendarCategorySwatch'
+import { LegendTable } from '@/components/data/LegendTable'
+import { CalendarImportModal, type CalendarImportTab } from './CalendarImportModal'
 import {
   listCalendarEvents,
   listMyCalendarEvents,
   toggleCalendarEventStatus,
   CALENDAR_EVENT_CATEGORY_LABELS,
   CALENDAR_EVENT_CATEGORY_ICONS,
-  CALENDAR_EVENT_CATEGORY_DOT_CLASSES,
   CALENDAR_EVENT_CATEGORY_BADGE_CLASSES,
+  CALENDAR_EVENT_CATEGORIES_IN_LEGEND_ORDER,
   type CalendarEvent,
 } from '@/services/calendarEventsService'
 import {
   buildMonthGrid,
   eventTouchesDay,
+  parseDateOnly,
   toISODateOnly,
   MONTH_LABELS,
   WEEKDAY_LABELS,
 } from '@/utils/calendarGrid'
-import {
-  listNationalHolidaysInRange,
-  findHolidayOnDay,
-  type NationalHoliday,
-} from '@/utils/nationalHolidays'
 import { formatDate } from '@/utils/format'
 import { cn } from '@/utils/cn'
 
 const MAX_EVENTS_PER_DAY = 2
 const LIST_VIEW_WINDOW_DAYS = 180
-// Feriado nacional usa a cor de destaque do design system (pencil/dourado —
-// a mesma do marco de desenvolvimento), não a de nenhuma categoria de
-// evento: não é "Data importante" criada por alguém, é um dado do sistema.
-const HOLIDAY_DOT_CLASS = 'bg-pencil-deep'
-const HOLIDAY_BADGE_CLASS = 'bg-pencil-soft text-pencil-deep'
 const CALENDAR_EVENTS_KEY = 'calendar-events'
 
 type ViewMode = 'grid' | 'list'
-
-type TimelineEntry =
-  | { kind: 'event'; date: string; event: CalendarEvent }
-  | { kind: 'holiday'; date: string; holiday: NationalHoliday }
 
 function addDays(date: Date, days: number): Date {
   const next = new Date(date)
   next.setDate(next.getDate() + days)
   return next
-}
-
-// Constrói a partir dos componentes locais, não `new Date('YYYY-MM-DD')`
-// (que interpreta a string como UTC meia-noite e volta um dia em fusos
-// negativos como o do Brasil) — mesmo cuidado já aplicado em `formatDate`.
-function parseDateOnly(iso: string): Date {
-  const [year, month, day] = iso.split('-').map(Number)
-  return new Date(year, month - 1, day)
 }
 
 // Rótulo de dia legível: hoje/amanhã em vez da data crua, mesma ideia já
@@ -114,43 +97,30 @@ function EventCategoryBadge({ category }: { category: CalendarEvent['category'] 
   )
 }
 
-// Etiqueta "Feriado nacional" com o mesmo peso visual do badge de
-// categoria de evento (EventCategoryBadge), na cor de destaque do design
-// system (pencil/dourado) — não a cor de nenhuma categoria de evento
-// (feriado não é um evento criado por alguém, é dado do próprio sistema).
-function HolidayBadge() {
-  return (
-    <span
-      className={cn(
-        'inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-medium',
-        HOLIDAY_BADGE_CLASS,
-      )}
-    >
-      <HiOutlineFlag className="h-3.5 w-3.5" />
-      Feriado nacional
-    </span>
-  )
+function eventTooltip(event: CalendarEvent): string {
+  return `${event.title} — ${CALENDAR_EVENT_CATEGORY_LABELS[event.category]}`
 }
 
-// Feriado nacional não é um CalendarEvent (não vem do backend, não é
-// editável/excluível) — por isso uma linha própria, sem `onClick` nenhum,
-// em vez de reaproveitar `EventListRow` com um evento "de mentira". Mesma
-// estrutura visual de EventListRow (bolinha colorida + título), pra ficar
-// no mesmo nível de destaque dos eventos de verdade na lista.
-function HolidayListRow({ holiday }: { holiday: NationalHoliday }) {
+// Tooltip do dia inteiro: nome e tipo de tudo que tem nele — o chip corta o
+// texto e a cor sozinha não basta.
+function dayTooltip(dayEvents: CalendarEvent[]): string | undefined {
+  return dayEvents.length > 0 ? dayEvents.map(eventTooltip).join('\n') : undefined
+}
+
+// Mesma tabela compacta da legenda da Frequência (LegendTable), com o
+// quadradinho de cor + ícone que também aparece em cada registro do
+// calendário — legenda e registros leem o mesmo mapa de calendarEventsService.
+function CalendarLegend() {
   return (
-    <div className="flex w-full items-start gap-3 px-3 py-2.5">
-      <span
-        className={cn(
-          'mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full',
-          HOLIDAY_DOT_CLASS,
-        )}
-      />
-      <div className="min-w-0 flex-1">
-        <p className="font-medium text-slate-dark">{holiday.name}</p>
-        <p className="text-xs text-slate-muted">Feriado nacional</p>
-      </div>
-    </div>
+    <LegendTable
+      className="mt-4"
+      ariaLabel="Legenda das cores do calendário"
+      items={CALENDAR_EVENT_CATEGORIES_IN_LEGEND_ORDER.map((category) => ({
+        key: category,
+        label: CALENDAR_EVENT_CATEGORY_LABELS[category],
+        swatch: <CalendarCategorySwatch category={category} />,
+      }))}
+    />
   )
 }
 
@@ -161,15 +131,14 @@ function EventListRow({ event, onClick }: { event: CalendarEvent; onClick: () =>
       onClick={onClick}
       className="flex w-full cursor-pointer items-start gap-3 rounded-lg px-3 py-2.5 text-left transition-colors hover:bg-chalkboard-bg focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-chalkboard"
     >
-      <span
-        className={cn(
-          'mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full',
-          CALENDAR_EVENT_CATEGORY_DOT_CLASSES[event.category],
-        )}
-      />
+      <span className="mt-0.5">
+        <CalendarCategorySwatch category={event.category} />
+      </span>
       <div className="min-w-0 flex-1">
         <p className="font-medium text-slate-dark">{event.title}</p>
-        <p className="text-xs text-slate-muted">{formatEventPeriod(event)}</p>
+        <p className="text-xs text-slate-mid">
+          {CALENDAR_EVENT_CATEGORY_LABELS[event.category]} · {formatEventPeriod(event)}
+        </p>
       </div>
     </button>
   )
@@ -191,6 +160,7 @@ export function CalendarPage() {
   const [selectedDay, setSelectedDay] = useState<Date | null>(null)
   const [selectedEvent, setSelectedEvent] = useState<CalendarEvent | null>(null)
   const [deletingEvent, setDeletingEvent] = useState<CalendarEvent | null>(null)
+  const [importTab, setImportTab] = useState<CalendarImportTab | null>(null)
 
   const year = cursor.getFullYear()
   const month = cursor.getMonth()
@@ -210,16 +180,12 @@ export function CalendarPage() {
   })
   const events = useMemo(() => eventsQuery.data ?? [], [eventsQuery.data])
 
-  // Calculado localmente (nenhuma chamada à API) — funciona até offline, e
-  // vale pros 4 perfis igualmente, sem RBAC nenhum: é informação pública,
-  // não um dado da escola.
-  const nationalHolidays = useMemo(
-    () => listNationalHolidaysInRange(rangeStart, rangeEnd),
-    [rangeStart, rangeEnd],
-  )
-
   const canCreate =
     user?.role === 'teacher' || user?.role === 'coordinator' || user?.role === 'principal'
+  // Só Coordenador mexe no calendário letivo (feriados/recessos), por
+  // planilha ou pelo botão de feriados nacionais — nem o Diretor, que já
+  // pode criar eventos sociais.
+  const canManageSchoolCalendar = user?.role === 'coordinator'
 
   const canModify = (event: CalendarEvent): boolean =>
     event.sourceType === 'manual' &&
@@ -246,26 +212,10 @@ export function CalendarPage() {
     return events.filter((event) => eventTouchesDay(event.startDate, event.endDate, date))
   }
 
-  const selectedDayHoliday = selectedDay
-    ? findHolidayOnDay(nationalHolidays, toISODateOnly(selectedDay))
-    : undefined
-
-  // Visão Lista: eventos e feriados juntos, em ordem cronológica — a lista é
-  // "a mesma informação da grade, só num formato alternativo", então
-  // excluir feriados dela ficaria inconsistente com a grade mostrando eles.
-  const upcomingItems = useMemo<TimelineEntry[]>(() => {
-    const eventItems: TimelineEntry[] = events.map((event) => ({
-      kind: 'event',
-      date: event.startDate,
-      event,
-    }))
-    const holidayItems: TimelineEntry[] = nationalHolidays.map((holiday) => ({
-      kind: 'holiday',
-      date: holiday.date,
-      holiday,
-    }))
-    return [...eventItems, ...holidayItems].sort((a, b) => a.date.localeCompare(b.date))
-  }, [events, nationalHolidays])
+  const upcomingEvents = useMemo(
+    () => [...events].sort((a, b) => a.startDate.localeCompare(b.startDate)),
+    [events],
+  )
 
   const goToToday = () => {
     const date = new Date()
@@ -282,7 +232,9 @@ export function CalendarPage() {
         <header className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <h1 className="text-title font-medium text-slate-dark">Calendário</h1>
-            <p className="text-sm text-slate-mid">Prazos, festas, reuniões e datas importantes.</p>
+            <p className="text-sm text-slate-mid">
+              Feriados, recessos, etapas, prazos, festas e reuniões da escola.
+            </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <div className="flex overflow-hidden rounded-lg border-soft border-chalk-dust">
@@ -315,6 +267,26 @@ export function CalendarPage() {
                 Lista
               </button>
             </div>
+            {canManageSchoolCalendar && (
+              <Button
+                variant="secondary"
+                size="sm"
+                leftIcon={<HiOutlineFlag className="h-4 w-4" />}
+                onClick={() => setImportTab('holidays')}
+              >
+                Feriados nacionais
+              </Button>
+            )}
+            {canManageSchoolCalendar && (
+              <Button
+                variant="secondary"
+                size="sm"
+                leftIcon={<HiOutlineArrowUpTray className="h-4 w-4" />}
+                onClick={() => setImportTab('spreadsheet')}
+              >
+                Importar feriados e recessos
+              </Button>
+            )}
             {canCreate && (
               <Button size="sm" onClick={() => navigate('/calendario/novo')}>
                 Novo evento
@@ -384,13 +356,13 @@ export function CalendarPage() {
                 const dayEvents = eventsForDay(date)
                 const visibleEvents = dayEvents.slice(0, MAX_EVENTS_PER_DAY)
                 const overflowCount = dayEvents.length - visibleEvents.length
-                const holiday = findHolidayOnDay(nationalHolidays, toISODateOnly(date))
-                const hasDetail = dayEvents.length > 0 || Boolean(holiday)
+                const hasDetail = dayEvents.length > 0
                 return (
                   <button
                     key={date.toISOString()}
                     type="button"
                     onClick={() => hasDetail && setSelectedDay(date)}
+                    title={dayTooltip(dayEvents)}
                     className={cn(
                       'flex min-h-24 cursor-pointer flex-col items-start gap-1 border-b border-r border-chalk-dust p-2 text-left transition-colors last:border-r-0 sm:min-h-28',
                       'focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-chalkboard',
@@ -410,32 +382,26 @@ export function CalendarPage() {
                     >
                       {date.getDate()}
                     </span>
-                    {holiday && (
-                      <span
-                        title={holiday.name}
-                        className={cn(
-                          'flex w-full items-center gap-1 truncate rounded px-1 py-0.5 text-left text-2xs leading-tight font-medium',
-                          HOLIDAY_BADGE_CLASS,
-                        )}
-                      >
-                        <HiOutlineFlag className="h-3 w-3 shrink-0" />
-                        {holiday.name}
-                      </span>
-                    )}
                     {dayEvents.length > 0 && (
                       <div className="flex w-full flex-col gap-0.5">
-                        {visibleEvents.map((event) => (
-                          <span
-                            key={event.id}
-                            title={event.title}
-                            className={cn(
-                              'w-full truncate rounded px-1 py-0.5 text-left text-2xs leading-tight font-medium',
-                              CALENDAR_EVENT_CATEGORY_BADGE_CLASSES[event.category],
-                            )}
-                          >
-                            {event.title}
-                          </span>
-                        ))}
+                        {visibleEvents.map((event) => {
+                          // Cor E ícone do tipo no próprio registro — os mesmos
+                          // da legenda, não só a cor.
+                          const Icon = CALENDAR_EVENT_CATEGORY_ICONS[event.category]
+                          return (
+                            <span
+                              key={event.id}
+                              title={eventTooltip(event)}
+                              className={cn(
+                                'flex w-full items-center gap-1 rounded px-1 py-0.5 text-left text-2xs leading-tight font-medium',
+                                CALENDAR_EVENT_CATEGORY_BADGE_CLASSES[event.category],
+                              )}
+                            >
+                              <Icon className="h-3 w-3 shrink-0" aria-hidden />
+                              <span className="truncate">{event.title}</span>
+                            </span>
+                          )
+                        })}
                         {overflowCount > 0 && (
                           <span
                             title={`+${overflowCount} evento(s) neste dia — toque para ver todos`}
@@ -451,7 +417,7 @@ export function CalendarPage() {
               })}
             </div>
           </div>
-        ) : upcomingItems.length === 0 ? (
+        ) : upcomingEvents.length === 0 ? (
           <EmptyState
             icon={<HiOutlineCalendarDays />}
             title="Nenhum evento nos próximos meses"
@@ -460,23 +426,19 @@ export function CalendarPage() {
         ) : (
           <div className="rounded-xl border-soft border-chalk-dust bg-white p-2">
             <ul className="flex flex-col divide-y divide-chalk-dust">
-              {upcomingItems.map((item) => (
-                <li key={item.kind === 'event' ? item.event.id : `holiday-${item.date}`}>
+              {upcomingEvents.map((event) => (
+                <li key={event.id}>
                   <div className="px-3 pt-2 text-xs font-medium text-slate-soft uppercase">
-                    {dayHeading(
-                      item.kind === 'event' ? new Date(item.event.startDate) : parseDateOnly(item.date),
-                    )}
+                    {dayHeading(parseDateOnly(event.startDate))}
                   </div>
-                  {item.kind === 'event' ? (
-                    <EventListRow event={item.event} onClick={() => setSelectedEvent(item.event)} />
-                  ) : (
-                    <HolidayListRow holiday={item.holiday} />
-                  )}
+                  <EventListRow event={event} onClick={() => setSelectedEvent(event)} />
                 </li>
               ))}
             </ul>
           </div>
         )}
+
+        <CalendarLegend />
 
         <Modal
           isOpen={selectedDay !== null}
@@ -484,12 +446,6 @@ export function CalendarPage() {
           title={selectedDay ? selectedDay.toLocaleDateString('pt-BR', { day: '2-digit', month: 'long' }) : ''}
           icon={<HiOutlineCalendarDays />}
         >
-          {selectedDayHoliday && (
-            <div className="mb-2 flex flex-col gap-1.5 border-b border-chalk-dust pb-3">
-              <HolidayBadge />
-              <p className="text-sm font-medium text-slate-dark">{selectedDayHoliday.name}</p>
-            </div>
-          )}
           <ul className="flex flex-col divide-y divide-chalk-dust">
             {selectedDay &&
               eventsForDay(selectedDay).map((event) => (
@@ -542,7 +498,7 @@ export function CalendarPage() {
                 <p className="text-label font-medium text-slate-soft">Data</p>
                 <p className="text-sm text-slate-dark">{formatEventPeriod(selectedEvent)}</p>
               </div>
-              {selectedEvent.description && (
+              {selectedEvent.description && selectedEvent.description !== selectedEvent.title && (
                 <div>
                   <div className="flex items-center gap-2">
                     <p className="text-label font-medium text-slate-soft">Descrição</p>
@@ -559,8 +515,8 @@ export function CalendarPage() {
               </div>
               {selectedEvent.sourceType !== 'manual' && (
                 <p className="text-xs text-slate-muted">
-                  Gerado automaticamente — para alterar, edite o Ciclo de Relatório ou o Ciclo
-                  Letivo de origem.
+                  Gerado automaticamente a partir do Ciclo Letivo — para alterar a data, edite o
+                  Ciclo Letivo ou as Etapas dele.
                 </p>
               )}
             </div>
@@ -576,6 +532,14 @@ export function CalendarPage() {
           isLoading={deleteMutation.isPending}
           onConfirm={() => deletingEvent && deleteMutation.mutate(deletingEvent.id)}
           onClose={() => setDeletingEvent(null)}
+        />
+
+        <CalendarImportModal
+          isOpen={importTab !== null}
+          initialTab={importTab ?? 'holidays'}
+          holidaysYear={year}
+          onClose={() => setImportTab(null)}
+          onImported={() => queryClient.invalidateQueries({ queryKey: [CALENDAR_EVENTS_KEY] })}
         />
       </PageContainer>
     </PageTransition>
