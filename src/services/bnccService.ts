@@ -8,7 +8,6 @@ export interface BnccCompetency {
   createdAt: string
 }
 
-// Catálogo global (não tenant-scoped) — Campos de Experiência da BNCC.
 export async function listBnccCompetencies(): Promise<BnccCompetency[]> {
   const result = await apiRequestPaginated<BnccCompetency[]>('/bncc-competencies')
   return result.data

@@ -11,8 +11,7 @@ export interface Pedagogue {
 }
 
 export interface CreatedPedagogue extends Pedagogue {
-  // Mostrada uma única vez, na resposta da criação — mesmo padrão de
-  // teachersService.ts/coordinatorsService.ts.
+  // Mostrada uma única vez, nunca persistida.
   temporaryPassword: string
 }
 

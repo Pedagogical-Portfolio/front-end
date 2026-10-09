@@ -1,9 +1,4 @@
-// Sinal fora do React — apiClient.ts é um módulo comum (não componente/
-// hook) e é o único ponto por onde TODA chamada à API passa, inclusive as
-// que não usam React Query (ex.: AuthContext.fetchCurrentUser() no efeito
-// de hidratação). Um trigger reativo só via contexto/estado do React não
-// alcançaria essas chamadas diretas — daqui, qualquer componente escuta
-// via useSyncExternalStore (App.tsx é quem escuta e troca a tela inteira).
+// Fora do React: o apiClient é o único ponto de toda chamada, inclusive as diretas.
 export interface MaintenanceSnapshot {
   active: boolean
   message: string | null
@@ -11,10 +6,7 @@ export interface MaintenanceSnapshot {
 
 const INACTIVE_SNAPSHOT: MaintenanceSnapshot = { active: false, message: null }
 
-// useSyncExternalStore exige que getSnapshot() devolva a MESMA referência
-// enquanto nada mudou (senão o React acha que mudou a cada render e entra
-// em loop) — por isso troca a referência inteira aqui, nunca muta os
-// campos de um objeto compartilhado.
+// useSyncExternalStore exige a mesma referência enquanto nada muda: troca o objeto, nunca muta.
 let snapshot: MaintenanceSnapshot = INACTIVE_SNAPSHOT
 const listeners = new Set<() => void>()
 

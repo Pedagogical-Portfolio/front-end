@@ -2,8 +2,6 @@ import { apiRequest, apiDownload, type ApiErrorDetail } from './apiClient'
 import { triggerBrowserDownload } from '@/utils/download'
 import type { CalendarEventCategory } from './calendarEventsService'
 
-// Mesmo formato do contrato de erro do projeto (`details`) — mesma ideia já
-// usada em ImportRowError de studentsService.ts.
 export type ImportRowError = ApiErrorDetail
 
 export interface ImportEventPreviewRow {
@@ -16,16 +14,11 @@ export interface ImportEventPreviewRow {
 
 export interface SchoolCalendarImportPreview {
   events: ImportEventPreviewRow[]
-  // Mesmo tipo + mesmas datas de um evento já cadastrado — não entram de
-  // novo ao confirmar (reimportar o modelo nunca duplica).
+  // Mesmo tipo + mesmas datas de evento já cadastrado: não entram de novo.
   alreadyRegistered: ImportEventPreviewRow[]
   rowErrors: ImportRowError[]
 }
 
-// Lê e valida a planilha de feriados/recessos sem gravar nada — a pessoa
-// revisa o resultado antes de decidir se confirma a importação (mesmo
-// padrão de previewStudentImport). Etapas nunca entram aqui — são geridas
-// só pelo Ciclo Letivo (/academic-years/:id).
 export async function previewSchoolCalendarImport(
   file: File,
 ): Promise<SchoolCalendarImportPreview> {
@@ -51,9 +44,7 @@ export interface SchoolCalendarImportConfirmResult {
   eventsSkipped: number
 }
 
-// Único ponto que de fato grava — os eventos já revisados na
-// pré-visualização. Reimportar sempre MESCLA: adiciona o que é novo, nunca
-// apaga nem duplica o que já existia.
+// Reimportar mescla: nunca apaga nem duplica.
 export async function confirmSchoolCalendarImport(
   input: ConfirmSchoolCalendarImportInput,
 ): Promise<SchoolCalendarImportConfirmResult> {
@@ -63,7 +54,6 @@ export async function confirmSchoolCalendarImport(
   })
 }
 
-// O modelo já vem com os feriados nacionais do ano preenchidos.
 export async function downloadSchoolCalendarImportTemplate(year: number): Promise<void> {
   const blob = await apiDownload(`/school-calendar/import-template?year=${year}`)
   triggerBrowserDownload(blob, `modelo-feriados-recessos-${year}.xlsx`)
@@ -74,9 +64,6 @@ export interface NationalHolidayPreviewRow extends ImportEventPreviewRow {
   optional: boolean
 }
 
-// Aba "Feriados padrão": a lista fixa do ano, só para revisão — nada é
-// gravado aqui. A confirmação é a mesma da planilha
-// (confirmSchoolCalendarImport), só com os itens marcados.
 export interface NationalHolidaysPreview {
   year: number
   availableYears: number[]

@@ -1,6 +1,4 @@
-// Backend é stateless (seção 9): os tokens vivem no cliente. localStorage para
-// persistir a sessão entre reloads (requisito de PWA offline-first). Trade-off
-// de XSS documentado no DECISIONS.md — access token é de curta duração.
+// localStorage para a sessão sobreviver a reloads (PWA); trade-off de XSS no DECISIONS.md.
 
 const ACCESS_TOKEN_KEY = 'pp.accessToken'
 const REFRESH_TOKEN_KEY = 'pp.refreshToken'

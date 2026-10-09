@@ -12,8 +12,7 @@ export type StudentStatus = 'active' | 'inactive'
 export interface Student {
   id: string
   name: string
-  // Matrícula do aluno na rede — única por secretaria. Nula em cadastros
-  // anteriores à adaptação para Secretaria.
+  // Única na rede; nula em cadastros anteriores à adaptação para Secretaria.
   registrationNumber: string | null
   dateOfBirth: string
   schoolId: string
@@ -74,7 +73,6 @@ export async function toggleStudentStatus(id: string, status: StudentStatus): Pr
   })
 }
 
-// Mesmo formato do contrato de erro do projeto (`details`).
 export type ImportRowError = ApiErrorDetail
 
 export interface ImportPreviewRow {
@@ -88,13 +86,9 @@ export interface StudentImportPreview {
   rowErrors: ImportRowError[]
 }
 
-// Lê e valida a planilha (colunas: Nome, Matrícula) sem gravar nada — a
-// pessoa revisa o resultado antes de decidir se confirma a importação.
 export async function previewStudentImport(file: File): Promise<StudentImportPreview> {
   const formData = new FormData()
   formData.append('file', file)
-  // apiRequest já detecta FormData e deixa o navegador definir o
-  // Content-Type com o boundary correto.
   return apiRequest<StudentImportPreview>('/students/import/preview', {
     method: 'POST',
     body: formData as unknown as Record<string, unknown>,
@@ -117,8 +111,6 @@ export interface StudentImportConfirmResult {
   classroomId: string | null
 }
 
-// Único ponto que de fato grava: a turma (se nova) + os alunos já
-// revisados na pré-visualização, tudo de uma vez.
 export async function confirmStudentImport(
   input: ConfirmImportInput,
 ): Promise<StudentImportConfirmResult> {

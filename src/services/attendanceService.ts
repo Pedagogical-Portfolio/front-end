@@ -23,10 +23,7 @@ export interface AttendanceRecord {
   createdAt: string
 }
 
-// Classificação do dia vinda do backend (AttendanceService#classifyDay) —
-// fonte única de "este dia é letivo", a partir do calendário da escola
-// (feriado/recesso/férias/sábado letivo) + fim de semana. A tela nunca
-// recalcula isso sozinha.
+// Vem pronta do backend (classifyDay); a tela nunca recalcula.
 export type DayKind = 'school' | 'extra_school_day' | 'weekend' | 'non_instructional'
 
 export interface DayClassification {
@@ -35,8 +32,7 @@ export interface DayClassification {
   event: { title: string; category: CalendarEventCategory } | null
 }
 
-// 'partial' = chamada salva só para parte da turma ("incompleta");
-// 'pending' = dia letivo passado sem nenhum registro.
+// 'partial' = salva só para parte da turma; 'pending' = dia letivo passado sem registro.
 export type DayAttendanceStatus = 'complete' | 'partial' | 'pending' | null
 
 export interface MonthlyDayView extends DayClassification {
@@ -72,9 +68,6 @@ export interface MonthlyAttendanceView {
   days: MonthlyDayView[]
 }
 
-// "Chamada do dia" (seção 3.1) — o backend já resolve quem tem matrícula
-// ativa nesta data específica (activeStudentIds). Aluno sem registro salvo
-// começa sem marcação nenhuma — nunca "Presente" por padrão.
 export async function getDailyAttendance(
   classroomId: string,
   date: string,
@@ -84,9 +77,6 @@ export async function getDailyAttendance(
   )
 }
 
-// "Salvar chamada" — confirmação explícita, nunca autosave por clique.
-// Envia só os alunos marcados: chamada parcial é permitida e o dia fica
-// "incompleta" até todos terem registro.
 export async function saveDailyAttendance(
   input: SaveAttendanceInput,
 ): Promise<DailyAttendanceView> {
@@ -96,7 +86,6 @@ export async function saveDailyAttendance(
   })
 }
 
-// "Mês inteiro" (seção 3.2).
 export async function getMonthlyAttendance(
   classroomId: string,
   year: number,

@@ -6,7 +6,6 @@ export type QueuedRecordBatch = QueuedWrite<CreateRecordBatchInput>
 const queue = createOfflineQueue<CreateRecordBatchInput>('pp.record-queue')
 
 export const listQueuedRecordBatches = queue.list
-// Enfileira um lote para envio posterior. O offlineId de cada item já deve
-// vir preenchido (UUID do cliente) para o backend deduplicar no reenvio.
+// O offlineId de cada item já vem preenchido para o backend deduplicar.
 export const enqueueRecordBatch = queue.enqueue
 export const removeQueuedRecordBatch = queue.remove

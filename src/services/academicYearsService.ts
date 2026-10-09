@@ -79,8 +79,6 @@ export interface UpdateAcademicYearTermInput {
   endDate: string
 }
 
-// Sempre as 3 etapas de uma vez (nunca uma por vez) — são interdependentes,
-// ver comentário do endpoint no backend (academic-years.service.ts).
 export async function updateAcademicYearTerms(
   academicYearId: string,
   terms: UpdateAcademicYearTermInput[],

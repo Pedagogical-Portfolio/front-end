@@ -11,8 +11,7 @@ export interface Teacher {
 }
 
 export interface CreatedTeacher extends Teacher {
-  // Mostrada uma única vez, na resposta da criação — mesmo padrão de
-  // coordinatorsService.ts.
+  // Mostrada uma única vez, nunca persistida.
   temporaryPassword: string
 }
 

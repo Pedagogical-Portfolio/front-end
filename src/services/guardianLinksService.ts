@@ -10,8 +10,7 @@ export interface GuardianLink {
   permissionLevel: string
   status: GuardianLinkStatus
   createdAt: string
-  // Resolvidos pelo backend na listagem. Nulos quando a conta referenciada
-  // foi removida — a lista continua exibindo o vínculo em vez de sumir.
+  // Nulos quando a conta foi removida: o vínculo continua listado.
   guardianName: string | null
   guardianEmail: string | null
   studentName: string | null

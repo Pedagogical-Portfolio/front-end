@@ -14,8 +14,6 @@ function buildQuery(params: ListParams): string {
   return query ? `?${query}` : ''
 }
 
-// Comunicados visíveis ao Responsável (escopo derivado do GuardianLink,
-// pode abranger escolas diferentes — seção 9.1).
 export async function listMyAnnouncements(
   params: ListParams = {},
 ): Promise<{ data: Announcement[]; meta: PaginationMeta }> {
@@ -26,7 +24,6 @@ export async function confirmReadReceipt(announcementId: string): Promise<void> 
   await apiRequest(`/my-announcements/${announcementId}/read-receipt`, { method: 'POST' })
 }
 
-// Badge do card "Comunicados" na Home.
 export async function getPendingConfirmationCount(): Promise<number> {
   return apiRequest<number>('/my-announcements/pending-count')
 }

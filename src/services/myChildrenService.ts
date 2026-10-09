@@ -20,21 +20,16 @@ function buildQuery(params: ListParams): string {
   return query ? `?${query}` : ''
 }
 
-// Filhos vinculados ao responsável (não paginado — poucos por conta).
 export async function listMyChildren(): Promise<Student[]> {
   return apiRequest<Student[]>('/my-children')
 }
 
-// Timeline de registros pedagógicos dos filhos (opcionalmente de um só).
 export async function listChildRecords(
   params: ListParams = {},
 ): Promise<{ data: PedagogicalRecord[]; meta: PaginationMeta }> {
   return apiRequestPaginated<PedagogicalRecord[]>(`/my-children/records${buildQuery(params)}`)
 }
 
-// Mapa de crescimento por Campo de Experiência de um filho — histórico
-// completo, sem filtro de período (é "como ele está hoje", não um
-// documento fechado de uma janela de tempo).
 export async function fetchChildGrowthMap(studentId: string): Promise<GrowthMap> {
   return apiRequest<GrowthMap>(`/my-children/${studentId}/growth-map`)
 }

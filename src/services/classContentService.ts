@@ -36,8 +36,6 @@ export async function createClassContent(
   })
 }
 
-// Base tanto da visão "Por Dia" quanto "Por Campo" (seção 4) — as duas
-// reagrupam esta MESMA lista na tela, nunca duas chamadas diferentes.
 export async function listClassContents(
   classroomId: string,
   from: string,

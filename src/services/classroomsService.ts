@@ -7,9 +7,6 @@ export interface Classroom {
   name: string
   academicYearId: string
   schoolId: string
-  // Relatório Diário (sono/alimentação/higiene/humor) — nem toda turma
-  // precisa, é um toggle manual do Coordenador (mais relevante pra
-  // berçário/maternal).
   dailyLogEnabled: boolean
   status: ClassroomStatus
   createdAt: string

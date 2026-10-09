@@ -92,8 +92,6 @@ export async function createDailyLogBatch(
   })
 }
 
-// Tela "Diário" do Professor/Coordenador — sempre um recorte de um dia de
-// uma turma.
 export async function listDailyLogs(
   classroomId: string,
   date: string,
@@ -123,7 +121,6 @@ export async function toggleDailyLogStatus(
   })
 }
 
-// Visão do Responsável — só leitura, um filho por vez.
 export async function listMyChildDailyLogs(
   studentId: string,
   date: string,

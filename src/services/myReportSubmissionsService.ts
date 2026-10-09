@@ -2,9 +2,7 @@ import { apiRequestPaginated, apiRequest, apiDownload, type PaginationMeta } fro
 import type { ReportSubmission, ReportSubmissionStatus } from './reportSubmissionsService'
 import { triggerBrowserDownload } from '@/utils/download'
 
-// O Professor não tem acesso a GET /report-cycles (só principal/coordinator
-// podem listar ciclos), então o backend já devolve título/prazo do ciclo
-// resolvidos em cada entrega própria — ver ReportSubmissionsService.findMine.
+// Título e prazo do ciclo já resolvidos: o Professor não acessa GET /report-cycles.
 export interface MyReportSubmission extends ReportSubmission {
   reportCycleTitle: string
   reportCycleDueDate: string | null
@@ -29,7 +27,6 @@ function buildQuery(params: ListParams): string {
   return query ? `?${query}` : ''
 }
 
-// Visão do Professor — só as próprias entregas.
 export async function listMyReportSubmissions(
   params: ListParams = {},
 ): Promise<{ data: MyReportSubmission[]; meta: PaginationMeta }> {

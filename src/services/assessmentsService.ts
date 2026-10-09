@@ -1,7 +1,6 @@
 import { apiRequest, apiDownload } from './apiClient'
 
-// Legenda do documento oficial. Célula vazia (etapa ainda não avaliada) NÃO
-// é um código — é a ausência de lançamento.
+// Célula vazia (etapa não avaliada) é ausência de lançamento, não um código.
 export type AssessmentSituation = 'C' | 'PC' | 'NC'
 
 export const ASSESSMENT_SITUATIONS: AssessmentSituation[] = ['C', 'PC', 'NC']
@@ -62,9 +61,7 @@ export interface StudentOfficialReport {
   schoolName: string
 }
 
-// `academicYearId` é opcional: sem ele o backend usa o ciclo letivo
-// vigente. O Professor não consegue descobrir esse id sozinho (a rota de
-// ciclos é do Coordenador), então o padrão é deixar o servidor resolver.
+// Sem academicYearId o backend usa o ciclo vigente (o Professor não acessa a rota de ciclos).
 export async function listAcademicTerms(academicYearId?: string): Promise<AcademicTerm[]> {
   const query = academicYearId ? `?academicYearId=${academicYearId}` : ''
   return apiRequest<AcademicTerm[]>(`/assessments/terms${query}`)
@@ -84,9 +81,6 @@ export interface SaveAssessmentEntriesInput {
   entries: { studentId: string; actionId: string; situation: AssessmentSituation }[]
 }
 
-// O backend devolve as células gravadas (não um resumo) — é o que o
-// AuditInterceptor precisa para registrar o id real de cada uma. O cliente
-// só usa a contagem, então o tipo aqui pega só o campo que interessa.
 export async function saveAssessmentEntries(
   classroomId: string,
   input: SaveAssessmentEntriesInput,
@@ -107,17 +101,13 @@ export async function fetchStudentOfficialReport(
   )
 }
 
-// Logo institucional: a rota exige autenticação, então um `<img src>`
-// direto falharia (não manda o header Authorization). Buscar como blob e
-// usar object URL também evita CORS no html2canvas na hora de gerar o PDF.
+// A rota do logo exige autenticação: blob + object URL (também evita CORS no html2canvas).
 export async function fetchNetworkLogoObjectUrl(): Promise<string> {
   const blob = await apiDownload('/education-network/logo')
   return URL.createObjectURL(blob)
 }
 
-// O gerador de PDF (jsPDF) precisa do logo como data URL em base64 — ele
-// não busca uma URL sozinho, interpreta a string recebida como dado de
-// imagem já decodificado. Um object URL (blob:...) não serve pra isso.
+// O jsPDF precisa de data URL em base64; object URL não serve.
 export async function fetchNetworkLogoDataUrl(): Promise<string> {
   const blob = await apiDownload('/education-network/logo')
   return new Promise((resolve, reject) => {

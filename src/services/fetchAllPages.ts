@@ -1,24 +1,17 @@
 import type { PaginationMeta } from './apiClient'
 
-// Teto do backend (`@Max(100)` em pagination-query.dto.ts). Pedir mais que
-// isso faz a requisição ser rejeitada, não truncada.
+// Teto do backend (@Max(100)): pedir mais é rejeitado, não truncado.
 const MAX_PAGE_SIZE = 100
 
-// Teto de segurança do cliente: 20 páginas = 2.000 linhas. Documento maior
-// que isso não é para ser impresso, e sem o teto um total errado do servidor
-// viraria um laço infinito de requisições.
+// Teto do cliente (2.000 linhas): evita laço infinito com um total errado.
 const MAX_PAGES = 20
 
 export interface AllPagesResult<T> {
   items: T[]
-  // Verdadeiro quando o teto foi atingido e ainda havia mais no servidor.
   truncated: boolean
   total: number
 }
 
-// Percorre uma listagem paginada até o fim. Os documentos imprimíveis
-// precisam do conjunto filtrado inteiro — imprimir só a página visível da
-// tabela seria uma pegadinha silenciosa para quem leva o papel para a sala.
 export async function fetchAllPages<T>(
   fetchPage: (page: number, pageSize: number) => Promise<{ data: T[]; meta: PaginationMeta }>,
 ): Promise<AllPagesResult<T>> {

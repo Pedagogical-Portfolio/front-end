@@ -1,11 +1,6 @@
 import { apiRequest, apiRequestPaginated, type PaginationMeta } from './apiClient'
 
-// Só sobrevive pro convite de Responsável (que usa endpoints próprios,
-// guardianInvitesService.ts) — a criação de convite de Professor (POST
-// /invites) foi removida: Professor nasce direto pelo Coordenador (ver
-// teachersService.ts, createTeacher). `invites` continua uma tabela
-// compartilhada, então listar/revogar aqui ainda serve os convites de
-// Responsável criados por lá.
+// Só sobrevive para o convite de Responsável (tabela compartilhada).
 export type StaffRole = 'teacher' | 'coordinator'
 
 export interface Invite {

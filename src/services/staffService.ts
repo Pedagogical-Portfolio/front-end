@@ -4,8 +4,6 @@ import type { Pedagogue } from './pedagoguesService'
 
 export type StaffRole = 'teacher' | 'pedagogue'
 
-// União de Teacher/Pedagogue (mesmo shape hoje, só o schema do backend
-// difere via `role`) — usado pela tela "Usuários" e pela edição.
 export type StaffMember = (Teacher | Pedagogue) & { role: StaffRole }
 
 export interface UpdateStaffInput {

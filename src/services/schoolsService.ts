@@ -38,8 +38,6 @@ function buildQuery(params: ListParams): string {
   return query ? `?${query}` : ''
 }
 
-// Seletor de "criar Coordenador"/"criar Professor" — mesmo endpoint da
-// listagem completa, só pegando um pageSize maior o bastante pro piloto.
 export async function listSchools(): Promise<SchoolOption[]> {
   const result = await apiRequestPaginated<School[]>('/schools?pageSize=100')
   return result.data

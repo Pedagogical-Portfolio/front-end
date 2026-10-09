@@ -90,10 +90,7 @@ export async function fetchAnnouncementConfirmationRate(
   return apiRequest(`/metrics/announcement-confirmation-rate${buildQuery(filters)}`)
 }
 
-// Mesmo endpoint de fetchStudentsWithoutRecords, mas chamado pelo Diretor:
-// o backend força groupBy=classroom para esse papel (nunca identifica
-// aluno), então a forma da resposta aqui é outra — tipo próprio para o
-// call site não sugerir, por engano, que viriam nomes de aluno.
+// O backend força groupBy=classroom para o Diretor: tipo próprio, sem nomes de aluno.
 export async function fetchClassroomsWithoutRecords(
   filters: MetricsFilters & { days: StudentsWithoutRecordsDays },
 ): Promise<ClassroomWithoutRecordsCountItem[]> {

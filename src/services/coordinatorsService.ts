@@ -11,8 +11,7 @@ export interface Coordinator {
 }
 
 export interface CreatedCoordinator extends Coordinator {
-  // Mostrada uma única vez, na resposta da criação — nunca persistida em
-  // texto puro em lugar nenhum depois disso.
+  // Mostrada uma única vez, nunca persistida.
   temporaryPassword: string
 }
 

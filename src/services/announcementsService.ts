@@ -78,7 +78,6 @@ export interface AnnouncementAudiencePreview {
   guardianCount: number
 }
 
-// Ausente = escola toda, mesma semântica de CreateAnnouncementInput.classroomId.
 export async function previewAnnouncementAudience(
   classroomId?: string,
 ): Promise<AnnouncementAudiencePreview> {

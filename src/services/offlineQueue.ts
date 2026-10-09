@@ -6,12 +6,6 @@ export interface QueuedWrite<TPayload> {
   createdAt: string
 }
 
-// Fábrica genérica de fila offline (idb-keyval) — extraída do mecanismo que
-// já existia só para o registro pedagógico, para o Relatório Diário (sala
-// de berçário é exatamente o tipo de ambiente com conectividade instável)
-// reaproveitar sem duplicar a lógica de leitura/escrita. Cada chamador tem
-// sua própria chave de storage — não há necessidade de um discriminador de
-// "tipo" dentro de uma fila compartilhada.
 export function createOfflineQueue<TPayload>(storageKey: string) {
   async function list(): Promise<QueuedWrite<TPayload>[]> {
     return (await get<QueuedWrite<TPayload>[]>(storageKey)) ?? []

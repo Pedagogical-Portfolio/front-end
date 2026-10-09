@@ -16,9 +16,6 @@ export const REPORT_SUBMISSION_STATUS_LABELS: Record<ReportSubmissionStatus, str
   approved: 'Aprovado',
 }
 
-// Os 3 blocos que compõem a entrega de uma etapa — cada um é uma
-// ReportSubmission própria, com status/arquivo/revisão independentes
-// (item 1 do pedido de ajustes: antes era um arquivo genérico só).
 export type ReportSubmissionType = 'frequencia' | 'avaliacao' | 'conteudo'
 
 export const REPORT_SUBMISSION_TYPES: ReportSubmissionType[] = [
@@ -33,16 +30,7 @@ export const REPORT_SUBMISSION_TYPE_LABELS: Record<ReportSubmissionType, string>
   conteudo: 'Conteúdo',
 }
 
-// Compartilhado entre a tela do Professor (envia) e a do Coordenador/Diretor
-// (revisa) — o mesmo status precisa ter sempre a mesma cor nas duas telas.
-// 'pending' (ninguém entregou ainda) e 'submitted'/'in_review' (já entregue,
-// só falta a revisão) usavam a MESMA cor de destaque — bug relatado pelo
-// usuário: no painel de blocos da etapa (Frequência/Avaliação/Conteúdo)
-// ficava impossível diferenciar "ainda preciso enviar" de "já enviei,
-// aguardando revisão" batendo o olho. Agora só 'pending' fica no amarelo de
-// pendência; 'submitted'/'in_review' passam para azul informativo — "em
-// andamento, mas a ação não é mais sua" tem cor própria, tanto pro professor
-// quanto pro revisor (que também se beneficia de saber quem já entregou).
+// Só 'pending' em amarelo; 'submitted'/'in_review' em azul ("já enviei, aguardando revisão").
 export const REPORT_SUBMISSION_STATUS_BADGE_VARIANT: Record<
   ReportSubmissionStatus,
   'highlight' | 'info' | 'danger' | 'success'
@@ -67,9 +55,7 @@ export interface ReportSubmission {
   teacherNotes: string | null
   submittedAt: string | null
   reviewedById: string | null
-  // Resolvido pelo backend (ReportSubmissionsService.withReviewerNames) —
-  // reviewedById pode ser Coordenador ou Diretor, e nenhum dos dois papéis
-  // aparece na lista de professores já carregada nas telas que mostram isso.
+  // Resolvido no backend: o revisor pode ser Coordenador ou Diretor.
   reviewedByName: string | null
   reviewedAt: string | null
   returnReason: string | null
@@ -110,8 +96,6 @@ function buildQuery(params: ListParams): string {
   return query ? `?${query}` : ''
 }
 
-// Visão do Diretor/Coordenador (toda a escola) — a visão do Professor é
-// myReportSubmissionsService, mesma separação do backend.
 export async function listReportSubmissions(
   params: ListParams = {},
 ): Promise<{ data: ReportSubmission[]; meta: PaginationMeta }> {

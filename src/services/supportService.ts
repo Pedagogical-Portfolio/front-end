@@ -10,8 +10,7 @@ export interface SupportAccount {
 }
 
 export interface CreatedSupportAccount extends SupportAccount {
-  // Mostrada uma única vez, na resposta da criação — mesmo padrão de
-  // coordinatorsService.ts/teachersService.ts.
+  // Mostrada uma única vez, nunca persistida.
   temporaryPassword: string
 }
 
@@ -42,9 +41,6 @@ function buildAccountsQuery(params: ListSupportAccountsParams): string {
   return query ? `?${query}` : ''
 }
 
-// Suporte é o nível de gestão do sistema como um todo (acima de
-// Coordenador/Diretor) — só um Suporte já existente cria outro; a primeira
-// conta do sistema nasce por seed (fora desta tela).
 export async function listSupportAccounts(
   params: ListSupportAccountsParams = {},
 ): Promise<{ data: SupportAccount[]; meta: PaginationMeta }> {

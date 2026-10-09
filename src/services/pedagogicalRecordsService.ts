@@ -2,7 +2,6 @@ import { apiRequest, apiRequestPaginated, type PaginationMeta } from './apiClien
 
 export type RecordType = 'evaluative' | 'informative'
 
-// Como a competência foi observada neste registro.
 export type DevelopmentLevel = 'exploring' | 'developing' | 'consolidated'
 
 export const DEVELOPMENT_LEVEL_LABELS: Record<DevelopmentLevel, string> = {
@@ -11,20 +10,12 @@ export const DEVELOPMENT_LEVEL_LABELS: Record<DevelopmentLevel, string> = {
   consolidated: 'Consolidado',
 }
 
-// Tradução da escala para quem não é da área — o Responsável vê o rótulo
-// pedagógico acompanhado de uma frase do dia a dia.
 export const DEVELOPMENT_LEVEL_HINTS: Record<DevelopmentLevel, string> = {
   exploring: 'está começando a experimentar, com apoio do professor',
   developing: 'já consegue, e vai ganhando autonomia',
   consolidated: 'faz com autonomia no dia a dia',
 }
 
-// Selo por nível — mesma cor em todo lugar que mostra a escala (cartão de
-// registro, legenda, mapa de crescimento). "Explorando" usava 'info' (azul)
-// antes — fora da paleta da identidade visual e sem relação com nenhuma
-// outra cor semântica do sistema (auditoria de cores); 'tag' mantém a
-// escala em tons quentes, coerente com o preenchimento sólido equivalente
-// em `growthMapVisuals.ts`.
 export const DEVELOPMENT_LEVEL_BADGE_VARIANT: Record<
   DevelopmentLevel,
   'tag' | 'highlight' | 'success'
@@ -34,7 +25,6 @@ export const DEVELOPMENT_LEVEL_BADGE_VARIANT: Record<
   consolidated: 'success',
 }
 
-// Competência observada, já com os dados do catálogo BNCC.
 export interface ObservedCompetency {
   pedagogicalRecordId: string
   competencyId: string
@@ -65,7 +55,6 @@ export interface PedagogicalRecord {
   createdAt: string
   // Vem preenchido nas listagens; ausente em respostas de criação.
   competencies?: ObservedCompetency[]
-  // Nome de quem registrou — enviado na timeline do Responsável.
   teacherName?: string | null
 }
 
@@ -73,7 +62,6 @@ export interface CreateRecordBatchInput {
   items: { studentId: string; offlineId?: string }[]
   description: string
   recordType: RecordType
-  // Formato atual: competência + nível observado.
   bnccObservations?: BnccObservationInput[]
   // Legado — mantido só para lotes já enfileirados offline antes da mudança.
   bnccCompetencyIds?: string[]
@@ -109,8 +97,6 @@ export interface CompetencySummary {
   latestLevel: DevelopmentLevel | null
 }
 
-// Um ponto no histórico de um Campo de Experiência — a base da trilha do
-// mapa de crescimento.
 export interface GrowthMapEntry {
   recordedAt: string
   level: DevelopmentLevel
@@ -119,8 +105,7 @@ export interface GrowthMapEntry {
 
 export interface GrowthMapField {
   experienceField: string
-  // Nível mais alto já demonstrado no campo — não regride numa observação
-  // pontual mais baixa (ver `timeline` para o histórico real e completo).
+  // Maior nível já demonstrado; não regride numa observação pontual mais baixa.
   currentLevel: DevelopmentLevel | null
   timeline: GrowthMapEntry[]
 }
@@ -140,7 +125,6 @@ export interface StudentReport {
   milestoneCount: number
 }
 
-// Portfólio do aluno num período — alimenta o relatório imprimível.
 export async function fetchStudentReport(
   studentId: string,
   period: { from?: string; to?: string } = {},
@@ -162,8 +146,7 @@ export async function fetchPedagogicalRecord(id: string): Promise<RecordWithBncc
   return apiRequest<RecordWithBnccIds>(`/pedagogical-records/${id}`)
 }
 
-// Só descrição e marco são editáveis — tipo e vínculos BNCC ficam fixos
-// desde a criação (o backend nem aceita esses campos no PATCH).
+// Tipo e vínculos BNCC ficam fixos desde a criação (o backend não aceita no PATCH).
 export interface UpdateRecordInput {
   description?: string
   isDevelopmentMilestone?: boolean
@@ -184,8 +167,7 @@ export interface AggregatedGrowthMapField {
   exploring: number
   developing: number
   consolidated: number
-  // Aluno sem nenhuma observação avaliativa neste Campo de Experiência
-  // ainda — diferente de "exploring", que já é um nível observado.
+  // Sem observação avaliativa no campo — diferente de "exploring".
   notObserved: number
 }
 
@@ -194,8 +176,6 @@ export interface AggregatedGrowthMap {
   fields: AggregatedGrowthMapField[]
 }
 
-// Mapa de crescimento da turma inteira — quantos alunos estão em cada
-// nível por Campo de Experiência, em vez de abrir aluno por aluno.
 export async function fetchClassroomGrowthMap(classroomId: string): Promise<AggregatedGrowthMap> {
   return apiRequest<AggregatedGrowthMap>(`/pedagogical-records/classroom/${classroomId}/growth-map`)
 }
@@ -215,11 +195,7 @@ export async function fetchRecordHistory(recordId: string): Promise<RecordHistor
 export async function createRecordBatch(
   input: CreateRecordBatchInput,
 ): Promise<PedagogicalRecord[]> {
-  // Envia os dois formatos. Um backend que ainda não conhece
-  // `bnccObservations` o descarta (ValidationPipe com whitelist) e usa
-  // `bnccCompetencyIds`; o atual prioriza o formato com nível. Sem isso, um
-  // frontend novo contra um backend antigo falha como "registro avaliativo
-  // sem competência", porque o campo some silenciosamente no caminho.
+  // Envia os dois formatos: um backend antigo descarta bnccObservations (whitelist) e usa bnccCompetencyIds.
   const body: CreateRecordBatchInput = { ...input }
   if (input.bnccObservations?.length && !input.bnccCompetencyIds?.length) {
     body.bnccCompetencyIds = input.bnccObservations.map(

@@ -78,11 +78,7 @@ describe('apiClient', () => {
     expect(tokenStorage.clearTokens).toHaveBeenCalled()
   })
 
-  // Por último de propósito: o sinal de manutenção é global e não tem
-  // "reset" (mesmo comportamento do app real — uma vez detectado, a app
-  // inteira troca pra MaintenancePage, sem volta sem recarregar a
-  // página), então deixa esse estado "ligado" pros testes seguintes deste
-  // arquivo, se houvesse algum depois.
+  // Por último: o sinal de manutenção é global e não tem reset.
   it('triggers the maintenance signal on a MAINTENANCE_MODE error, regardless of which screen called it', async () => {
     const errorBody = {
       error: { code: 'MAINTENANCE_MODE', message: 'Voltamos às 15h.' },

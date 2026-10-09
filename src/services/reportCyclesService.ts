@@ -1,8 +1,6 @@
 import { apiRequest, apiRequestPaginated, type PaginationMeta } from './apiClient'
 
-// 'term' é o único tipo gerado a partir de agora (ciclo nasce de uma Etapa —
-// ReportCyclesService.syncFromTerms, seção 3 do pedido de Calendário); os
-// demais só existem em ciclos antigos, de antes dessa mudança.
+// Só 'term' é gerado hoje; os demais existem em ciclos antigos.
 export type ReportCycleType = 'term' | 'bimonthly' | 'semesterly' | 'yearly' | 'custom'
 export type ReportCycleStatus = 'open' | 'closed' | 'canceled'
 
@@ -20,8 +18,6 @@ export const REPORT_CYCLE_STATUS_LABELS: Record<ReportCycleStatus, string> = {
   canceled: 'Cancelado',
 }
 
-// Compartilhado entre a lista de ciclos e o detalhe — mesma cor de status em
-// todo lugar que mostra o ciclo.
 export const REPORT_CYCLE_STATUS_BADGE_VARIANT: Record<
   ReportCycleStatus,
   'success' | 'neutral' | 'danger'
@@ -74,10 +70,7 @@ export async function fetchReportCycle(id: string): Promise<ReportCycle> {
   return apiRequest<ReportCycle>(`/report-cycles/${id}`)
 }
 
-// Só título/descrição — nunca mais datas: o ciclo nasce de uma Etapa
-// (ReportCyclesService.syncFromTerms) e a data só muda editando a Etapa de
-// origem (tela de Ciclo Letivo), nunca duas cópias editáveis que poderiam
-// divergir.
+// Sem datas: o ciclo segue a Etapa de origem.
 export interface UpdateReportCycleInput {
   title?: string
   description?: string

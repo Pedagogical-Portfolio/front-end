@@ -9,14 +9,10 @@ export type UserRole =
   | 'principal'
   | 'pedagogue'
 
-// Espelha AuthenticatedUser do backend (GET /auth/me).
 export interface AuthenticatedUser {
   userId: string
   role: UserRole
   schoolId: string | null
-  // true força RequireAuth a redirecionar pra /trocar-senha antes de
-  // qualquer outra tela — conta nascida com senha temporária (Suporte
-  // criando um Coordenador) ainda não trocada.
   mustChangePassword: boolean
 }
 
@@ -39,9 +35,7 @@ export function logout(): void {
 }
 
 export interface ChangePasswordInput {
-  // Ausente no primeiro acesso forçado (a senha temporária que acabou de
-  // ser usada pra entrar já é a prova) — obrigatório em qualquer outra
-  // troca, decidido pelo backend a partir de mustChangePassword.
+  // Ausente no primeiro acesso forçado; o backend decide pela mustChangePassword.
   currentPassword?: string
   newPassword: string
 }
