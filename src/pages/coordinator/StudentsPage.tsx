@@ -86,6 +86,13 @@ export function StudentsPage() {
     queryKey: ['classrooms', 'lookup'],
     queryFn: () => listClassrooms({ pageSize: LOOKUP_SIZE }),
   })
+  const activeClassroomOptions = useMemo(
+    () =>
+      (classroomsQuery.data?.data ?? [])
+        .filter((classroom) => classroom.status === 'active')
+        .map((classroom) => ({ value: classroom.id, label: classroom.name })),
+    [classroomsQuery.data],
+  )
   const classroomNameById = useMemo(
     () => new Map((classroomsQuery.data?.data ?? []).map((item) => [item.id, item.name])),
     [classroomsQuery.data],
@@ -114,6 +121,7 @@ export function StudentsPage() {
         variant: 'success',
       })
       invalidate()
+      void queryClient.invalidateQueries({ queryKey: ['enrollments'] })
     },
   })
 
@@ -318,6 +326,7 @@ export function StudentsPage() {
           onClose={() => setModalOpen(false)}
           onSubmit={handleSubmit}
           student={editing}
+          classroomOptions={activeClassroomOptions}
         />
 
         <StudentImportModal

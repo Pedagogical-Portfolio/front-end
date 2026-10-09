@@ -3,13 +3,14 @@ import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { HiOutlineUserGroup } from 'react-icons/hi2'
-import { Button, DatePicker, Input, Checkbox, Modal } from '@/components/ui'
+import { Button, DatePicker, Input, Checkbox, Modal, Select, type SelectOption } from '@/components/ui'
 import type { Student, CreateStudentInput } from '@/services/studentsService'
 
 const studentSchema = z.object({
   name: z.string().min(1, 'Informe o nome do aluno'),
   dateOfBirth: z.string().min(1, 'Informe a data de nascimento'),
   imageConsentGiven: z.boolean(),
+  classroomId: z.string(),
 })
 
 type StudentFormValues = z.infer<typeof studentSchema>
@@ -19,9 +20,16 @@ export interface StudentFormModalProps {
   onClose: () => void
   onSubmit: (values: CreateStudentInput) => Promise<void>
   student?: Student | null
+  classroomOptions?: SelectOption[]
 }
 
-export function StudentFormModal({ isOpen, onClose, onSubmit, student }: StudentFormModalProps) {
+export function StudentFormModal({
+  isOpen,
+  onClose,
+  onSubmit,
+  student,
+  classroomOptions = [],
+}: StudentFormModalProps) {
   const isEditing = Boolean(student)
   const formId = useId()
 
@@ -32,7 +40,7 @@ export function StudentFormModal({ isOpen, onClose, onSubmit, student }: Student
     formState: { errors, isSubmitting },
   } = useForm<StudentFormValues>({
     resolver: zodResolver(studentSchema),
-    defaultValues: { name: '', dateOfBirth: '', imageConsentGiven: false },
+    defaultValues: { name: '', dateOfBirth: '', imageConsentGiven: false, classroomId: '' },
   })
 
   useEffect(() => {
@@ -41,11 +49,12 @@ export function StudentFormModal({ isOpen, onClose, onSubmit, student }: Student
       name: student?.name ?? '',
       dateOfBirth: student?.dateOfBirth?.split('T')[0] ?? '',
       imageConsentGiven: student?.imageConsentGiven ?? false,
+      classroomId: '',
     })
   }, [isOpen, student, reset])
 
-  const submit = handleSubmit(async (values) => {
-    await onSubmit(values)
+  const submit = handleSubmit(async ({ classroomId, ...values }) => {
+    await onSubmit(isEditing ? values : { ...values, classroomId: classroomId || undefined })
     onClose()
   })
 
@@ -79,6 +88,14 @@ export function StudentFormModal({ isOpen, onClose, onSubmit, student }: Student
           error={errors.dateOfBirth?.message}
           {...register('dateOfBirth')}
         />
+        {!isEditing && (
+          <Select
+            label="Turma"
+            helperText="Opcional: já matricula o aluno na turma escolhida."
+            options={[{ value: '', label: 'Sem turma por enquanto' }, ...classroomOptions]}
+            {...register('classroomId')}
+          />
+        )}
         <div className="py-2">
           <Checkbox
             label="Consentimento de imagem concedido"

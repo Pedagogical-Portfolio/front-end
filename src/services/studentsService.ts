@@ -27,9 +27,10 @@ export interface CreateStudentInput {
   registrationNumber?: string
   dateOfBirth: string
   imageConsentGiven?: boolean
+  classroomId?: string
 }
 
-export type UpdateStudentInput = Partial<CreateStudentInput>
+export type UpdateStudentInput = Partial<Omit<CreateStudentInput, 'classroomId'>>
 
 export interface ListStudentsParams {
   page?: number
