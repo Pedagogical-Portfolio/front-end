@@ -1,111 +1,63 @@
 @import 'tailwindcss';
 
-/*
-  Design System — Portfólio Pedagógico.
-  Tokens semânticos com nomes de sala de aula (quadro-negro, madeira, lápis,
-  giz, giz de cera, lousa), conforme o documento de identidade visual. Nunca
-  usar hex hardcoded nos componentes — sempre estes tokens.
-*/
+/* Tokens semânticos de sala de aula; nunca hex hardcoded nos componentes. */
 @theme {
   --font-sans: 'Inter Variable', 'Inter', system-ui, sans-serif;
 
-  --text-title: 1.375rem; /* 22px — título de página */
-  --text-label: 0.875rem; /* 14px — label de formulário (era 13px) */
-  --text-2xs: 0.75rem; /* 12px — metadado discreto, ex. código da BNCC (era 11px) */
-  /* text-xs/text-sm/text-base sobrescrevem a escala padrão do Tailwind
-     (12/14/16px) — achado de teste de IHC: usuária relatou dificuldade de
-     leitura. text-sm é a mais usada no app inteiro (corpo de card, tabela,
-     lista), por isso o ganho concentra aí; ajustado no token em vez de
-     nos ~170 usos de `text-sm` espalhados pelo app. */
-  --text-xs: 0.8125rem; /* 13px, era 12px */
-  --text-sm: 0.9375rem; /* 15px, era 14px */
-  --text-base: 1.0625rem; /* 17px, era 16px */
+  --text-title: 1.375rem; /* 22px */
+  --text-label: 0.875rem; /* 14px */
+  --text-2xs: 0.75rem; /* 12px */
+  /* Acima da escala padrão do Tailwind: dificuldade de leitura relatada em teste de IHC. */
+  --text-xs: 0.8125rem; /* 13px */
+  --text-sm: 0.9375rem; /* 15px */
+  --text-base: 1.0625rem; /* 17px */
 
-  /* Quadro-negro — cor primária (sidebar, header, botão primário) */
   --color-chalkboard: #2d5f3e;
   --color-chalkboard-light: #3a7a50;
-  /* Tom de hover do botão primário — achado de teste de IHC: hover mais
-     claro (chalkboard-light) lia fraco/lavado; tom mais escuro dá feedback
-     de "pressionado" mais claro e mantém contraste alto com o texto branco. */
+  /* Hover do botão primário: o tom mais claro lia lavado em teste de IHC. */
   --color-chalkboard-dark: #234a30;
   --color-chalkboard-bg: #e8f0eb;
   --color-chalkboard-soft: #d1e3d6;
 
-  /* Madeira — acentos quentes (comunicados, ícones secundários) */
   --color-wood: #8b5e3c;
   --color-wood-light: #c4956a;
   --color-wood-bg: #fdf6ef;
   --color-wood-warm: #f0e0ce;
 
-  /* Lápis — destaque / ação (FAB, marco de desenvolvimento, CTA especial).
-     pencil-deep é o texto padrão sobre pencil-soft (badge/aviso de
-     pendência) — precisa fechar 4.5:1 nesse par; o tom antigo (#b8921f)
-     media ~2.65:1, ilegível para o público de mais idade do sistema. */
+  /* pencil-deep sobre pencil-soft precisa fechar 4,5:1. */
   --color-pencil: #e8b931;
   --color-pencil-soft: #fff3d0;
   --color-pencil-deep: #8a6512;
 
-  /* Giz — fundos (substitui branco puro no fundo da aplicação). Era quase
-     idêntico ao branco (#faf8f3, ~1,07:1 de contraste contra #fff) — a
-     hierarquia de superfícies (nível 0 página / nível 2 item-dentro-do-card
-     também usam chalk) dependia só da borda fina pra se distinguir do card
-     branco em cima. Escurecido para dar um passo visual real entre o que
-     está "atrás" (chalk) e o que está "na frente", sempre mais claro
-     (branco). chalk-dust é a borda padrão de card/tabela/divisor — precisa
-     de contraste real contra o fundo chalk E contra branco (card sobre
-     página, campo sobre card branco são os dois casos reais), não uma
-     diferença técnica de hex quase imperceptível a olho nu. */
+  /* chalk (fundo) e chalk-dust (borda) com contraste real contra branco: separam os níveis de superfície. */
   --color-chalk: #f2ecdf;
   --color-chalk-dust: #d4c39a;
 
-  /* Giz de cera — semânticas. crayon-red é o texto/borda de toda ação
-     destrutiva (Inativar/Revogar/Encerrar/Excluir) sobre fundo branco —
-     precisa fechar 4.5:1 aí; o tom antigo (#c94f4f) media ~4.46:1, na
-     borda de falhar, e ficava próximo demais da família neutra quente do
-     sistema para comunicar "isso é irreversível" com força. */
+  /* crayon-red fecha 4,5:1 sobre branco (texto/borda de ação destrutiva). */
   --color-crayon-red: #a63333;
   --color-crayon-red-bg: #fceaea;
   --color-crayon-blue: #4a7fb5;
   --color-crayon-blue-bg: #e8f0f8;
 
-  /* Categorias de evento do calendário — família giz de cera. Fora dos
-     chips de evento, continuam fora do vocabulário de status (verde=ativo,
-     dourado=pendente, bege=encerrado, vermelho=ação destrutiva).
-     EXCEÇÃO consciente (pedido do usuário: uma cor forte e própria por tipo
-     de evento — com um bege compartilhado, feriado/recesso/férias pareciam
-     todos "férias"): nos chips do Calendário/Frequência cada tipo usa um
-     preenchimento forte, inclusive crayon-red (feriado nacional) e
-     chalkboard (férias). Sempre acompanhado de ícone + legenda — a cor nunca
-     é o único sinal. Mapa e contrastes em calendarEventsService.ts. Contraste
-     dos -bg: crayon-orange ~5.30:1, crayon-olive ~5.06:1. */
+  /* Exceção consciente: cor forte por tipo só nos chips de evento, sempre com ícone + legenda (mapa em calendarEventsService.ts). */
   --color-crayon-orange: #954a1c;
   --color-crayon-orange-bg: #fbe6d3;
   --color-crayon-olive: #5c6b1f;
   --color-crayon-olive-bg: #eef0dc;
 
-  /*
-    Cores EXCLUSIVAS do documento oficial da secretaria (relatório BNCC por
-    Campo de Experiência). Exceção consciente e delimitada às proibições da
-    identidade visual (nada de azul genérico / cinza frio): estas cores não
-    são escolha de design, são o padrão de um documento de governo que o
-    sistema precisa reproduzir fielmente. Válidas SÓ dentro do relatório
-    oficial — nunca na interface do app, que segue a paleta de sala de aula.
-    Amostradas do documento impresso de referência.
-  */
+  /* Exclusivas do relatório oficial (reproduzem o documento de governo); nunca na interface. */
   --color-official-action-header: #ffe600;
   --color-official-term1-header: #92cddc;
   --color-official-term2-header: #a9d18e;
   --color-official-term3-header: #ffe699;
   --color-official-border: #000000;
 
-  /* Lousa — textos */
   --color-slate-dark: #2c2a25;
   --color-slate-mid: #5c5850;
   --color-slate-soft: #8a8578;
   --color-slate-muted: #b0a99d;
 
-  /* Sombra única e sutil (blur <= 8px) — só para elementos flutuantes
-     (modal, FAB). Cards usam borda, nunca sombra. */
+  /* Só para elementos flutuantes (modal, FAB); cards usam borda. */
   --shadow-soft: 0 2px 8px rgba(44, 42, 37, 0.12);
 }
 
@@ -120,11 +72,7 @@
     line-height: 1.6;
   }
 
-  /* O navegador pinta campo autofilled (mais comum em e-mail/login) com um
-     fundo próprio (geralmente azul/amarelo claro) que nenhuma cor deste
-     arquivo define — não é bug do app. Neutraliza pra sempre mostrar o
-     fundo/texto do próprio campo, truque padrão via box-shadow porque
-     background-color de autofill não é sobrescrevível direto. */
+  /* Neutraliza o fundo de autofill do navegador (via box-shadow: background-color não é sobrescrevível). */
   input:-webkit-autofill,
   input:-webkit-autofill:hover,
   input:-webkit-autofill:focus {
@@ -134,20 +82,12 @@
   }
 }
 
-/* A estética troca sombra por borda — por isso a borda precisa carregar
-   sozinha o peso de separar card/campo do fundo. 1.5px não estava dando
-   conta contra fundos quase brancos; 2px é o mínimo pra não depender só da
-   cor pra ler o limite de um elemento. */
+/* 2px: a borda substitui a sombra e precisa separar sozinha o elemento do fundo. */
 @utility border-soft {
   border-width: 2px;
 }
 
-/*
-  Impressão / "salvar como PDF": o navegador é quem gera o arquivo, então o
-  que existe aqui é o layout de papel. Tudo que é navegação ou ação some, o
-  conteúdo vira preto sobre branco (economia de tinta) e blocos de registro
-  não são partidos entre páginas.
-*/
+/* Layout de papel: some navegação e ação, preto sobre branco, blocos não partidos entre páginas. */
 @media print {
   @page {
     size: A4;
@@ -158,7 +98,6 @@
     background: #fff;
   }
 
-  /* Some com tudo que não é o relatório: navegação, botões, banners. */
   .print-hidden,
   nav,
   header.safe-top {
@@ -181,7 +120,6 @@
     page-break-before: always;
   }
 
-  /* Bordas e texto em tons sólidos: gradações claras somem no papel. */
   .print-sheet * {
     color: #000 !important;
     box-shadow: none !important;
@@ -192,24 +130,16 @@
   }
 }
 
-/* Teto do painel do modal: nunca ultrapassa a viewport (dvh acompanha a
-   barra de endereço do navegador móvel), e o conteúdo interno rola. */
+/* dvh acompanha a barra de endereço do navegador móvel. */
 @utility max-h-modal {
   max-height: min(90dvh, 44rem);
 }
 
-/* Toast precisa ficar acima de QUALQUER modal aberto — sem isso, os dois
-   empatam em z-50 e quem vence a pilha é só quem montou por último no DOM
-   (o Modal, sempre, já que o Toast já existe desde o carregamento da
-   página). Resultado real observado: um erro de validação (ex.: e-mail já
-   cadastrado) aparecia atrás do fundo escuro semi-transparente do modal,
-   lido como "notificação de fundo escuro, quase imperceptível" — não era
-   um problema de cor do toast em si, era ficar coberto por outra camada. */
+/* Acima de qualquer modal (z-50), senão o toast fica atrás do fundo escuro. */
 @utility z-toast {
   z-index: 60;
 }
 
-/* Deslocamento da barra de ação fixa para não ficar sob a bottom navigation. */
 @utility bottom-nav-offset {
   bottom: calc(4rem + env(safe-area-inset-bottom));
 }
@@ -218,11 +148,7 @@
   padding-bottom: env(safe-area-inset-bottom);
 }
 
-/*
-  Espaço inferior real + safe area. Diferente de `safe-bottom`, que zera o
-  padding no desktop (onde env() vale 0) e por isso não pode ser combinada
-  com py-*: a utility vence a cascata e cola o conteúdo na borda.
-*/
+/* Diferente de safe-bottom, mantém espaço no desktop (onde env() vale 0). */
 @utility pb-safe {
   padding-bottom: calc(1.25rem + env(safe-area-inset-bottom));
 }
@@ -231,12 +157,7 @@
   padding-top: env(safe-area-inset-top);
 }
 
-/*
-  Tabela responsiva (mobile-first): no celular a mesma <table> vira uma
-  pilha de "cartões" rótulo→valor, sem duplicar o DOM (bom para leitor de
-  tela). Cada célula expõe o rótulo da coluna via data-label. Espaçamento
-  generoso para leitura fácil (público inclui pessoas mais velhas).
-*/
+/* No celular, a mesma <table> vira pilha de cartões rótulo→valor (data-label), sem duplicar o DOM. */
 @media (max-width: 767px) {
   .data-table thead {
     display: none;
