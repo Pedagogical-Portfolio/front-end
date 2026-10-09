@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
   HiOutlineArchiveBox,
@@ -40,6 +41,7 @@ function isCurrentCycle(item: AcademicYear): boolean {
 
 export function AcademicYearsPage() {
   const { showToast } = useToast()
+  const navigate = useNavigate()
   const queryClient = useQueryClient()
   const [page, setPage] = useUrlNumberState('page', 1)
   const [pageSize, setPageSize] = useUrlNumberState('pageSize', DEFAULT_PAGE_SIZE)
@@ -149,6 +151,14 @@ export function AcademicYearsPage() {
       className: 'text-right',
       render: (item) => (
         <div className="flex justify-end gap-2">
+          <Button
+            variant="secondary"
+            size="sm"
+            leftIcon={<HiOutlineCalendarDays className="h-4 w-4" />}
+            onClick={() => navigate(`/academic-years/${item.id}`)}
+          >
+            Etapas
+          </Button>
           <Button
             variant="primary"
             size="sm"
