@@ -51,15 +51,14 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
             aria-invalid={Boolean(error)}
             aria-describedby={error ? errorId : undefined}
             className={cn(
-              // Fundo branco e borda de contraste real: o campo aparece
-              // tanto direto sobre a página (chalk) quanto dentro de um
-              // card branco — cor cheia e escura o bastante pra não
-              // depender de qual das duas superfícies está por trás.
-              'h-11 w-full rounded-lg border-soft border-slate-mid bg-white px-3.5 text-sm text-slate-dark',
+              // Fundo branco, borda bege/dourada clara — mesma cor de
+              // borda usada em todo o resto do sistema (Card, DataTable
+              // etc.), nunca cinza/preto escuro fora da paleta.
+              'h-11 w-full rounded-lg border-soft border-chalk-dust bg-white px-3.5 text-sm text-slate-dark',
               'placeholder:text-slate-muted',
               // Foco com halo além da troca de borda: o campo ativo precisa
               // ser óbvio mesmo para quem enxerga pouco contraste.
-              'transition-colors hover:border-slate-dark',
+              'transition-colors hover:border-chalkboard-light',
               'focus:border-chalkboard-light focus:ring-2 focus:ring-chalkboard-bg focus:outline-none',
               'disabled:cursor-not-allowed disabled:opacity-60',
               error && 'border-crayon-red focus:border-crayon-red focus:ring-crayon-red-bg',

@@ -220,7 +220,9 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(
           aria-hidden="true"
           className={cn(
             'flex w-full items-center justify-between rounded-lg border-soft bg-white text-slate-dark transition-colors',
-            'border-slate-mid hover:border-slate-dark',
+            // Bege/dourado claro, mesma cor de borda do resto do sistema —
+            // nunca cinza/preto escuro.
+            'border-chalk-dust hover:border-chalkboard-light',
             // O <select> real fica com opacity-0 (a lista customizada é
             // quem aparece) — sem isso, o anel de foco nativo do navegador
             // some junto com ele, e navegar até aqui via Tab não mostra

@@ -1,5 +1,7 @@
 export { Button } from './Button'
 export type { ButtonProps, ButtonVariant, ButtonSize } from './Button'
+export { DownloadPdfButton } from './DownloadPdfButton'
+export type { DownloadPdfButtonProps } from './DownloadPdfButton'
 export { FloatingActionButton } from './FloatingActionButton'
 export type { FloatingActionButtonProps } from './FloatingActionButton'
 export { Spinner } from './Spinner'

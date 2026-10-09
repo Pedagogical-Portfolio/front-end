@@ -18,11 +18,17 @@ export interface CreateAccountValues {
   email: string
   phone: string
   schoolId?: string
+  role?: string
 }
 
 export interface CreateAccountResult {
   email: string
   temporaryPassword: string
+}
+
+export interface CreateAccountRoleOption {
+  value: string
+  label: string
 }
 
 export interface CreateAccountModalProps {
@@ -33,6 +39,12 @@ export interface CreateAccountModalProps {
   // (Coordenador cria pra própria escola, implícita) e Suporte (schoolId
   // sempre nulo) não.
   showSchoolSelect?: boolean
+  // Tela "Usuários" (Professor/Pedagogo unificados): perfil de acesso vem
+  // antes de tudo, escolhido pelo Coordenador — os outros chamadores
+  // (Equipe de Coordenador/Suporte, Pedagogos) não usam, o papel já é fixo
+  // pelo endpoint que cada um chama.
+  showRoleSelect?: boolean
+  roleOptions?: CreateAccountRoleOption[]
   onSubmit: (values: CreateAccountValues) => Promise<CreateAccountResult>
 }
 
@@ -44,6 +56,8 @@ export function CreateAccountModal({
   onClose,
   title,
   showSchoolSelect = false,
+  showRoleSelect = false,
+  roleOptions = [],
   onSubmit,
 }: CreateAccountModalProps) {
   const [created, setCreated] = useState<CreateAccountResult | null>(null)
@@ -72,8 +86,11 @@ export function CreateAccountModal({
         schoolId: showSchoolSelect
           ? z.string().min(1, 'Selecione a escola')
           : z.string().optional(),
+        role: showRoleSelect
+          ? z.string().min(1, 'Selecione o perfil de acesso')
+          : z.string().optional(),
       }),
-    [showSchoolSelect],
+    [showSchoolSelect, showRoleSelect],
   )
 
   type FormValues = z.infer<typeof schema>
@@ -94,7 +111,7 @@ export function CreateAccountModal({
     setCreated(null)
     setCopied(false)
     setFormError(null)
-    reset({ name: '', email: '', phone: '', schoolId: '' })
+    reset({ name: '', email: '', phone: '', schoolId: '', role: '' })
   }, [isOpen, reset])
 
   const submit = handleSubmit(async (values) => {
@@ -105,6 +122,7 @@ export function CreateAccountModal({
         email: values.email,
         phone: values.phone,
         ...(showSchoolSelect ? { schoolId: values.schoolId } : {}),
+        ...(showRoleSelect ? { role: values.role } : {}),
       })
       setCreated(result)
     } catch (error) {
@@ -159,6 +177,15 @@ export function CreateAccountModal({
         </div>
       ) : (
         <form onSubmit={submit} noValidate className="flex flex-col gap-1">
+          {showRoleSelect && (
+            <Select
+              label="Perfil de acesso"
+              options={roleOptions}
+              placeholder="Selecione o perfil"
+              error={errors.role?.message}
+              {...register('role')}
+            />
+          )}
           <Input
             label="Nome"
             placeholder="Nome completo"

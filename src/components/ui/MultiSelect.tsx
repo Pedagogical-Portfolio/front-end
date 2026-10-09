@@ -72,7 +72,7 @@ export function MultiSelect({
           onClick={() => setIsOpen((open) => !open)}
           className={cn(
             'flex h-11 w-full cursor-pointer items-center justify-between gap-2 rounded-lg border-soft bg-white pr-3 pl-3.5 text-sm text-slate-dark transition-colors',
-            'border-slate-mid hover:border-slate-dark',
+            'border-chalk-dust hover:border-chalkboard-light',
             isOpen && 'border-chalkboard-light ring-2 ring-chalkboard-bg',
             disabled && 'cursor-not-allowed opacity-60',
             className,

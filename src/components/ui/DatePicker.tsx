@@ -152,7 +152,7 @@ export const DatePicker = forwardRef<HTMLInputElement, DatePickerProps>(
           className={cn(
             'flex h-11 w-full cursor-pointer items-center gap-2 rounded-lg border-soft bg-white px-3.5 text-left text-sm text-slate-dark transition-colors',
             'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-chalkboard',
-            isOpen ? 'border-chalkboard-light ring-2 ring-chalkboard-bg' : 'border-slate-mid hover:border-slate-dark',
+            isOpen ? 'border-chalkboard-light ring-2 ring-chalkboard-bg' : 'border-chalk-dust hover:border-chalkboard-light',
             disabled && 'cursor-not-allowed opacity-60',
             error && !isOpen && 'border-crayon-red',
             className,
