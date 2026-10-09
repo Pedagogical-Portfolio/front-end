@@ -20,9 +20,8 @@ describe('activeKeyFor', () => {
     expect(key).toBe('my-classrooms')
   })
 
-  it('still highlights "Registros" for the old pedagogical portfolio page', () => {
-    const key = activeKeyFor('/relatorio/s-1', NAV_BY_ROLE.teacher)
-    expect(key).toBe('records')
+  it('keeps the records screen out of the teacher menu while the feature is off', () => {
+    expect(NAV_BY_ROLE.teacher.map((entry) => entry.key)).not.toContain('records')
   })
 
   it('falls back to "Início" only for a route with no matching entry at all', () => {
@@ -31,5 +30,23 @@ describe('activeKeyFor', () => {
   })
   it('keeps the guardian links screen out of the coordinator menu while the feature is off', () => {
     expect(NAV_BY_ROLE.coordinator.map((entry) => entry.key)).not.toContain('guardian-links')
+  })
+  it('lists the menus in the same order for every role, with Comunicados last', () => {
+    const labelsOf = (role: keyof typeof NAV_BY_ROLE) => NAV_BY_ROLE[role].map((entry) => entry.label)
+    expect(labelsOf('coordinator')).toEqual([
+      'Início',
+      'Ciclos',
+      'Turmas',
+      'Alunos',
+      'Usuários',
+      'Atribuições',
+      'Relatórios',
+      'Métricas',
+      'Calendário',
+      'Identidade',
+      'Comunicados',
+    ])
+    expect(labelsOf('teacher')).toEqual(['Início', 'Turmas', 'Relatórios', 'Calendário', 'Comunicados'])
+    expect(labelsOf('guardian').at(-1)).toBe('Comunicados')
   })
 })

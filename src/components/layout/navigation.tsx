@@ -20,7 +20,7 @@ import {
   HiOutlineWrenchScrewdriver,
 } from 'react-icons/hi2'
 import type { UserRole } from '@/services/authService'
-import { GUARDIAN_FEATURE_ENABLED } from '@/utils/featureFlags'
+import { GUARDIAN_FEATURE_ENABLED, RECORDS_FEATURE_ENABLED } from '@/utils/featureFlags'
 
 // Separado do AppLayout: o Fast Refresh do Vite só funciona em arquivo que exporta só componentes.
 
@@ -40,6 +40,7 @@ export const HOME_ENTRY: NavEntry = {
   icon: <HiOutlineHome />,
 }
 
+// Ordem única entre perfis: Início → Ciclos → Turmas → Alunos → Usuários → Atribuições → Relatórios → Métricas → Calendário → Identidade → Comunicados.
 export const NAV_BY_ROLE: Record<UserRole, NavEntry[]> = {
   coordinator: [
     HOME_ENTRY,
@@ -55,13 +56,6 @@ export const NAV_BY_ROLE: Record<UserRole, NavEntry[]> = {
     ...(GUARDIAN_FEATURE_ENABLED
       ? [{ key: 'guardian-links', label: 'Responsáveis', path: '/guardian-links', icon: <HiOutlineUsers /> }]
       : []),
-    {
-      key: 'announcements',
-      label: 'Comunicados',
-      path: '/announcements',
-      icon: <HiOutlineBell />,
-      matchPaths: ['/comunicados'],
-    },
     { key: 'team', label: 'Usuários', path: '/team', icon: <HiOutlineUserPlus /> },
     { key: 'teacher-assignments', label: 'Atribuições', path: '/teacher-assignments', icon: <HiOutlineLink /> },
     {
@@ -73,16 +67,23 @@ export const NAV_BY_ROLE: Record<UserRole, NavEntry[]> = {
     },
     { key: 'dashboard', label: 'Métricas', path: '/dashboard', icon: <HiOutlineChartBar /> },
     {
+      key: 'calendar',
+      label: 'Calendário',
+      path: '/calendario',
+      icon: <HiOutlineCalendarDays />,
+    },
+    {
       key: 'identity',
       label: 'Identidade',
       path: '/identidade',
       icon: <HiOutlineBuildingLibrary />,
     },
     {
-      key: 'calendar',
-      label: 'Calendário',
-      path: '/calendario',
-      icon: <HiOutlineCalendarDays />,
+      key: 'announcements',
+      label: 'Comunicados',
+      path: '/announcements',
+      icon: <HiOutlineBell />,
+      matchPaths: ['/comunicados'],
     },
   ],
   teacher: [
@@ -95,14 +96,17 @@ export const NAV_BY_ROLE: Record<UserRole, NavEntry[]> = {
       // /avaliacao é rota de topo, alcançada a partir da turma.
       matchPaths: ['/avaliacao'],
     },
-    {
-      key: 'records',
-      label: 'Registros',
-      path: '/records',
-      icon: <HiOutlineClipboardDocumentList />,
-      matchPaths: ['/registros', '/relatorio'],
-    },
-    { key: 'announcements', label: 'Comunicados', path: '/comunicados', icon: <HiOutlineBell /> },
+    ...(RECORDS_FEATURE_ENABLED
+      ? [
+          {
+            key: 'records',
+            label: 'Registros',
+            path: '/records',
+            icon: <HiOutlineClipboardDocumentList />,
+            matchPaths: ['/registros', '/relatorio'],
+          },
+        ]
+      : []),
     {
       key: 'my-report-submissions',
       label: 'Relatórios',
@@ -115,11 +119,11 @@ export const NAV_BY_ROLE: Record<UserRole, NavEntry[]> = {
       path: '/calendario',
       icon: <HiOutlineCalendarDays />,
     },
+    { key: 'announcements', label: 'Comunicados', path: '/comunicados', icon: <HiOutlineBell /> },
   ],
   guardian: [
     HOME_ENTRY,
     { key: 'timeline', label: 'Acompanhamento', path: '/timeline', icon: <HiOutlineSparkles /> },
-    { key: 'my-announcements', label: 'Comunicados', path: '/my-announcements', icon: <HiOutlineBell /> },
     {
       key: 'calendar',
       label: 'Calendário',
@@ -127,6 +131,7 @@ export const NAV_BY_ROLE: Record<UserRole, NavEntry[]> = {
       icon: <HiOutlineCalendarDays />,
     },
     { key: 'profile', label: 'Perfil', path: '/perfil', icon: <HiOutlineUserCircle /> },
+    { key: 'my-announcements', label: 'Comunicados', path: '/my-announcements', icon: <HiOutlineBell /> },
   ],
   support: [
     HOME_ENTRY,
