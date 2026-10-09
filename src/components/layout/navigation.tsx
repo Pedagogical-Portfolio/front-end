@@ -20,6 +20,7 @@ import {
   HiOutlineWrenchScrewdriver,
 } from 'react-icons/hi2'
 import type { UserRole } from '@/services/authService'
+import { GUARDIAN_FEATURE_ENABLED } from '@/utils/featureFlags'
 
 // Separado do AppLayout: o Fast Refresh do Vite só funciona em arquivo que exporta só componentes.
 
@@ -51,7 +52,9 @@ export const NAV_BY_ROLE: Record<UserRole, NavEntry[]> = {
       icon: <HiOutlineUserGroup />,
       matchPaths: ['/alunos'],
     },
-    { key: 'guardian-links', label: 'Responsáveis', path: '/guardian-links', icon: <HiOutlineUsers /> },
+    ...(GUARDIAN_FEATURE_ENABLED
+      ? [{ key: 'guardian-links', label: 'Responsáveis', path: '/guardian-links', icon: <HiOutlineUsers /> }]
+      : []),
     {
       key: 'announcements',
       label: 'Comunicados',

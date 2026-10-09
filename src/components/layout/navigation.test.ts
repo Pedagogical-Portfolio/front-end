@@ -29,4 +29,7 @@ describe('activeKeyFor', () => {
     const key = activeKeyFor('/uma-rota-que-nao-existe', NAV_BY_ROLE.teacher)
     expect(key).toBe('home')
   })
+  it('keeps the guardian links screen out of the coordinator menu while the feature is off', () => {
+    expect(NAV_BY_ROLE.coordinator.map((entry) => entry.key)).not.toContain('guardian-links')
+  })
 })

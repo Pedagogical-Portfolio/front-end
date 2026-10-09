@@ -22,6 +22,7 @@ import { AcademicYearsPage } from '@/pages/coordinator/AcademicYearsPage'
 import { AcademicYearDetailPage } from '@/pages/coordinator/AcademicYearDetailPage'
 import { ClassroomsPage } from '@/pages/coordinator/ClassroomsPage'
 import { GuardianLinksPage } from '@/pages/coordinator/GuardianLinksPage'
+import { GUARDIAN_FEATURE_ENABLED } from '@/utils/featureFlags'
 import { AnnouncementsPage } from '@/pages/coordinator/AnnouncementsPage'
 import { AnnouncementFormPage } from '@/pages/coordinator/AnnouncementFormPage'
 import { UsersPage } from '@/pages/coordinator/UsersPage'
@@ -151,7 +152,9 @@ function App() {
                 <Route path="/classrooms" element={<ClassroomsPage />} />
                 <Route path="/students" element={<StudentsPage />} />
                 <Route path="/alunos/:studentId" element={<StudentDetailPage />} />
-                <Route path="/guardian-links" element={<GuardianLinksPage />} />
+                {GUARDIAN_FEATURE_ENABLED && (
+                  <Route path="/guardian-links" element={<GuardianLinksPage />} />
+                )}
                 <Route path="/announcements" element={<AnnouncementsPage />} />
                 <Route path="/comunicados/novo" element={<AnnouncementFormPage />} />
                 <Route path="/comunicados" element={<TeacherAnnouncementsPage />} />
@@ -209,7 +212,9 @@ function App() {
                   path="/my-classrooms/:classroomId/portfolios"
                   element={<ClassPortfolioPage />}
                 />
-                <Route path="/guardian-links/contatos" element={<GuardianContactsPage />} />
+                {GUARDIAN_FEATURE_ENABLED && (
+                  <Route path="/guardian-links/contatos" element={<GuardianContactsPage />} />
+                )}
                 <Route path="/students/imprimir" element={<StudentsPrintPage />} />
                 <Route
                   path="/announcements/:announcementId/comprovante"

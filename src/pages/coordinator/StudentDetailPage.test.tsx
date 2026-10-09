@@ -95,34 +95,18 @@ describe('StudentDetailPage', () => {
     expect(screen.getByText('Vigente')).toBeInTheDocument()
   })
 
-  it('shows linked guardians with name and email', async () => {
+  it('hides the guardians section while the guardian feature is off', async () => {
     vi.mocked(studentsService.fetchStudent).mockResolvedValue(makeStudent())
     vi.mocked(enrollmentsService.listEnrollments).mockResolvedValue({
       data: [],
       meta: { page: 1, pageSize: 100, total: 0 },
     })
-    vi.mocked(guardianLinksService.listGuardianLinks).mockResolvedValue({
-      data: [
-        {
-          id: 'link-1',
-          studentId: 's-1',
-          guardianId: 'g-1',
-          schoolId: 'school-1',
-          permissionLevel: 'full',
-          status: 'active',
-          createdAt: '2026-01-01T00:00:00.000Z',
-          guardianName: 'Responsável Fictício',
-          guardianEmail: 'responsavel@escola-piloto.dev',
-          studentName: 'Maria Silva',
-        },
-      ],
-      meta: { page: 1, pageSize: 100, total: 1 },
-    })
 
     renderAt()
 
-    expect(await screen.findByText('Responsável Fictício')).toBeInTheDocument()
-    expect(screen.getByText('responsavel@escola-piloto.dev')).toBeInTheDocument()
+    expect(await screen.findByText('Histórico de matrículas')).toBeInTheDocument()
+    expect(screen.queryByText('Responsáveis vinculados')).not.toBeInTheDocument()
+    expect(guardianLinksService.listGuardianLinks).not.toHaveBeenCalled()
   })
 
   it('enrolls the student in a classroom from the enrollment history card', async () => {

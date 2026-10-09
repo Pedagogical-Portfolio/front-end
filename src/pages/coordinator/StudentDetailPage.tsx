@@ -38,6 +38,8 @@ import {
   type Enrollment,
 } from '@/services/enrollmentsService'
 import { listGuardianLinks } from '@/services/guardianLinksService'
+import { GUARDIAN_FEATURE_ENABLED } from '@/utils/featureFlags'
+import { cn } from '@/utils/cn'
 import { listClassrooms } from '@/services/classroomsService'
 import { formatDate, formatDateOfBirth } from '@/utils/format'
 import { StudentFormModal } from './StudentFormModal'
@@ -69,7 +71,7 @@ export function StudentDetailPage() {
   const guardianLinksQuery = useQuery({
     queryKey: ['guardian-links', { studentId }],
     queryFn: () => listGuardianLinks({ studentId, pageSize: LOOKUP_SIZE }),
-    enabled: Boolean(studentId),
+    enabled: GUARDIAN_FEATURE_ENABLED && Boolean(studentId),
   })
 
   const classroomsQuery = useQuery({
@@ -226,7 +228,7 @@ export function StudentDetailPage() {
           </div>
         </header>
 
-        <div className="grid gap-4 lg:grid-cols-2">
+        <div className={cn('grid gap-4', GUARDIAN_FEATURE_ENABLED && 'lg:grid-cols-2')}>
           <Card>
             <div className="mb-3 flex items-center justify-between gap-2">
               <h2 className="text-sm font-medium text-slate-dark">Histórico de matrículas</h2>
@@ -296,6 +298,7 @@ export function StudentDetailPage() {
             )}
           </Card>
 
+          {GUARDIAN_FEATURE_ENABLED && (
           <Card>
             <h2 className="mb-3 text-sm font-medium text-slate-dark">Responsáveis vinculados</h2>
             {guardianLinksQuery.isLoading ? (
@@ -317,6 +320,7 @@ export function StudentDetailPage() {
               </ul>
             )}
           </Card>
+          )}
         </div>
 
         <StudentFormModal
