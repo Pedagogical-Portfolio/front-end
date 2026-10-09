@@ -25,10 +25,7 @@ const COLUMNS: PrintableColumn<ReceiptGuardian>[] = [
   },
 ]
 
-// Comprovante de envio de comunicado: o texto enviado + quem confirmou
-// leitura e quem não. Serve de prova documental de que a família foi
-// avisada, então o documento traz as duas listas — omitir os pendentes
-// tornaria o comprovante enganoso.
+// Traz as duas listas (confirmou/não confirmou): omitir os pendentes tornaria o comprovante enganoso.
 export function AnnouncementReceiptPage() {
   const { announcementId = '' } = useParams()
   const navigate = useNavigate()

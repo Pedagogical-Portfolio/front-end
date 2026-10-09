@@ -52,8 +52,6 @@ describe('DashboardPage', () => {
     renderPage()
 
     expect(await screen.findByText('Não foi possível carregar')).toBeInTheDocument()
-    // O card de "Registros por professor" carregou normalmente mesmo com o
-    // de "Registros por turma" falhando ao lado.
     expect(screen.getByText('Registros por professor')).toBeInTheDocument()
   })
 

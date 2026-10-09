@@ -89,10 +89,6 @@ export function ClassroomsPage() {
     [academicYears],
   )
 
-  // "Professor responsável" e "Nº de alunos" direto na lista — sem isso, é
-  // preciso ir até Atribuições ou Matrículas pra saber se uma turma tem
-  // professor ou quantos alunos ela tem. Mesmo padrão de lookup (pageSize
-  // 100, aceitável na escala do piloto) já usado em outras telas.
   const teacherAssignmentsQuery = useQuery({
     queryKey: ['teacher-assignments', 'lookup', 'active'],
     queryFn: () => listTeacherAssignments({ pageSize: LOOKUP_SIZE, status: 'active' }),
@@ -180,9 +176,6 @@ export function ClassroomsPage() {
       key: 'name',
       header: 'Turma',
       sortKey: 'name',
-      // Leva ao mesmo espaço de trabalho do Professor (Frequência,
-      // Conteúdo diário, Avaliação BNCC), em modo leitura — segundo
-      // caminho de entrada do Coordenador (seção 7 da especificação).
       render: (item) => (
         <Link
           to={`/turmas/${item.id}`}

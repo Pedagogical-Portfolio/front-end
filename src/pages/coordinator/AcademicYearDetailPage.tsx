@@ -26,10 +26,7 @@ interface FormValues {
   terms: TermFormValues[]
 }
 
-// Uma Etapa não pode invadir a seguinte (viraria ambíguo pra que etapa uma
-// data pertence) e precisa caber dentro do próprio Ciclo Letivo — mesmas
-// regras que o backend valida de novo antes de gravar (nunca confiar só na
-// validação do cliente). Gaps entre etapas são permitidos (recesso).
+// O backend valida de novo antes de gravar; intervalos entre etapas são permitidos.
 function buildSchema(yearStartDate: string, yearEndDate: string) {
   return z.object({ terms: z.array(termSchema).length(3) }).superRefine((values, ctx) => {
     values.terms.forEach((term, index) => {
@@ -69,12 +66,6 @@ function buildSchema(yearStartDate: string, yearEndDate: string) {
   })
 }
 
-// Datas de corte de cada Etapa (1ª/2ª/3ª) do Ciclo Letivo — fonte única
-// usada tanto pela Avaliação BNCC (GET /assessments/terms) quanto pela
-// classificação automática de faltas por etapa no PDF "Controle de
-// frequência anual" (AttendancePage). Antes disso as 3 etapas nasciam
-// sempre como o ano dividido em partes iguais, sem tela nenhuma pra
-// ajustar pra feriados/recesso reais.
 export function AcademicYearDetailPage() {
   const { academicYearId = '' } = useParams()
   const navigate = useNavigate()

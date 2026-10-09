@@ -63,8 +63,6 @@ describe('UsersPage', () => {
 
     expect(await screen.findByText('Prof. Ana')).toBeInTheDocument()
     expect(screen.getByText('Pedagoga Bia')).toBeInTheDocument()
-    // "Professor"/"Pedagogo" também aparecem como <option> do filtro de
-    // perfil — getAllByText porque o rótulo se repete no badge da linha.
     expect(screen.getAllByText('Professor').length).toBeGreaterThan(0)
     expect(screen.getAllByText('Pedagogo').length).toBeGreaterThan(0)
   })

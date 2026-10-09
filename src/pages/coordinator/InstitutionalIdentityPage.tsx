@@ -27,10 +27,6 @@ const schema = z.object({
 
 type FormValues = z.infer<typeof schema>
 
-// Identidade institucional usada no cabeçalho e rodapé do relatório
-// oficial. É configuração de DADOS, não código: outra prefeitura passa a
-// usar o sistema preenchendo esta tela, sem nenhuma alteração de código.
-// Deixar tudo em branco devolve o documento ao cabeçalho genérico.
 export function InstitutionalIdentityPage() {
   const { showToast } = useToast()
   const queryClient = useQueryClient()

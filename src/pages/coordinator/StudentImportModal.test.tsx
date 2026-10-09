@@ -87,7 +87,6 @@ describe('StudentImportModal', () => {
     expect(within(exampleTable).getByText('Maria Silva dos Santos')).toBeInTheDocument()
     expect(within(exampleTable).getByText('2026001')).toBeInTheDocument()
 
-    // O exemplo aparece antes do botão de download, na ordem do documento.
     expect(
       heading.compareDocumentPosition(exampleTable) & Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy()

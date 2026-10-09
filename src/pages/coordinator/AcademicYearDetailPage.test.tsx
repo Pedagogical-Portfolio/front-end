@@ -82,7 +82,6 @@ describe('AcademicYearDetailPage', () => {
     await screen.findByText('1ª Etapa')
 
     const startInputs = screen.getAllByLabelText('Início')
-    // 2ª Etapa passa a começar antes do fim da 1ª (2026-05-01) — sobreposição.
     await userEvent.clear(startInputs[1])
     await userEvent.type(startInputs[1], '2026-04-01')
 

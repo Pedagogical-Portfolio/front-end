@@ -52,9 +52,7 @@ export function StudentsPage() {
   const [pageSize, setPageSize] = useUrlNumberState('pageSize', DEFAULT_PAGE_SIZE)
   const [searchInput, setSearchInput] = useUrlState('search')
   const [status, setStatus] = useUrlState('status')
-  // Padrão inicial por nome, ordem alfabética (seção 7 do pedido) — é o
-  // mais previsível pra quem está procurando um aluno específico, não
-  // "mais recente primeiro" como as demais listas do sistema.
+  // Padrão por nome (ordem alfabética), não "mais recente primeiro" como as outras listas.
   const { sort, toggleSort } = useTableSort('name')
   const [modalOpen, setModalOpen] = useState(false)
   const [editing, setEditing] = useState<Student | null>(null)
@@ -80,10 +78,6 @@ export function StudentsPage() {
       }),
   })
 
-  // Matrícula ativa de cada aluno, pra mostrar a turma atual direto na
-  // lista — sem isso, é preciso abrir cada aluno pra saber em qual turma
-  // ele está. Mesmo padrão de lookup (pageSize 100, aceitável na escala do
-  // piloto) já usado em Matrículas pra resolver nomes.
   const enrollmentsQuery = useQuery({
     queryKey: ['enrollments', 'lookup', 'active'],
     queryFn: () => listEnrollments({ pageSize: LOOKUP_SIZE, status: 'active' }),
@@ -259,8 +253,7 @@ export function StudentsPage() {
           onStatusChange={setStatus}
           action={
             <div className="flex gap-2">
-              {/* Os filtros vigentes seguem na URL para que a folha reproduza
-                  exatamente o recorte visível na tela. */}
+              {/* Os filtros seguem na URL para a folha reproduzir o recorte da tela. */}
               <DownloadPdfButton
                 onClick={() =>
                   navigate(

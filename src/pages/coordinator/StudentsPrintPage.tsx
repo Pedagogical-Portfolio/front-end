@@ -27,9 +27,6 @@ const COLUMNS: PrintableColumn<Student>[] = [
   },
 ]
 
-// Os filtros vêm por query param para que a folha reproduza exatamente o
-// recorte que estava na tela — imprimir a lista inteira quando o usuário
-// tinha filtrado seria um resultado silenciosamente diferente do esperado.
 export function StudentsPrintPage() {
   const [searchParams] = useSearchParams()
   const search = searchParams.get('search') ?? ''

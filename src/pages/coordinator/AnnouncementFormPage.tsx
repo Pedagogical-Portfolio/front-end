@@ -21,18 +21,14 @@ import { cn } from '@/utils/cn'
 
 const LOOKUP_SIZE = 100
 const DEFAULT_TEACHER_EVENT_CATEGORY = 'important_date' as const
-// Prazo de relatório é gerado só pelo Ciclo de Relatório (evento de
-// sistema) — nunca uma opção aqui, senão duplicaria a mesma categoria por
-// dois caminhos diferentes.
+// Prazo de relatório só nasce do Ciclo de Relatório; nunca uma opção aqui.
 const LINKABLE_EVENT_CATEGORIES = ['school_party', 'meeting', 'important_date'] as const
 const EVENT_CATEGORY_OPTIONS: SelectOption[] = LINKABLE_EVENT_CATEGORIES.map((value) => ({
   value,
   label: CALENDAR_EVENT_CATEGORY_LABELS[value],
 }))
 
-// Só o Coordenador pode mandar para a escola toda — o backend rejeita
-// (400) um comunicado de Professor sem classroomId (seção 2.5), então o
-// schema exige o campo só para quem não pode deixá-lo vazio.
+// O Professor precisa informar a turma (o backend rejeita sem classroomId).
 function buildSchema(requireClassroom: boolean) {
   return z
     .object({
@@ -40,8 +36,6 @@ function buildSchema(requireClassroom: boolean) {
       body: z.string().min(1, 'Escreva o comunicado'),
       classroomId: requireClassroom ? z.string().min(1, 'Selecione a turma') : z.string(),
       requiresConfirmation: z.boolean(),
-      // Evita recadastrar a mesma data em duas telas (seção "Integrações" do
-      // Calendário): comunicado sobre um dia específico já cria o evento.
       linkCalendarEvent: z.boolean(),
       eventCategory: z.enum(['school_party', 'meeting', 'important_date']),
       eventStartDate: z.string(),
@@ -64,11 +58,6 @@ function buildSchema(requireClassroom: boolean) {
 
 type FormValues = z.infer<ReturnType<typeof buildSchema>>
 
-// Tela inteira, não modal (Bloco 1.2): título + mensagem + destinatário +
-// confirmação passam do limite de 3 campos que reserva modais a
-// confirmações e seleções rápidas. Compartilhada entre Coordenador e
-// Professor (seção 2.5) — a diferença é só o universo de turmas
-// disponíveis e a possibilidade de "Escola toda".
 export function AnnouncementFormPage() {
   const navigate = useNavigate()
   const { showToast } = useToast()
@@ -87,7 +76,6 @@ export function AnnouncementFormPage() {
     const classroomOptions = (classroomsData ?? [])
       .filter((item) => item.status === 'active')
       .map((item) => ({ value: item.id, label: item.name }))
-    // Professor não tem a opção "Escola toda" — só pode avisar a própria turma.
     return isTeacher ? classroomOptions : [{ value: '', label: 'Escola toda' }, ...classroomOptions]
   }, [classroomsData, isTeacher])
 
@@ -113,10 +101,6 @@ export function AnnouncementFormPage() {
   useUnsavedChangesGuard(isDirty)
   const linkCalendarEvent = watch('linkCalendarEvent')
 
-  // Mostra o alcance antes de publicar — sem isso, um comunicado "escola
-  // toda" só revelava quantos responsáveis foram notificados depois de já
-  // enviado, sem como desfazer. Professor só tem essa informação depois de
-  // escolher a turma (é o único destinatário possível para ele).
   const watchedClassroomId = watch('classroomId')
   const previewQuery = useQuery({
     queryKey: ['announcements', 'preview-audience', watchedClassroomId],
@@ -130,7 +114,6 @@ export function AnnouncementFormPage() {
         title: values.title,
         body: values.body,
         requiresConfirmation: values.requiresConfirmation,
-        // classroomId vazio = comunicado da escola toda (omitido no payload).
         classroomId: values.classroomId || undefined,
       })
 
@@ -149,9 +132,7 @@ export function AnnouncementFormPage() {
             visibleToGuardians: true,
           })
         } catch {
-          // O comunicado já foi publicado — um evento que falhou não deveria
-          // desfazer isso nem travar o fluxo, só avisar que precisa ser
-          // criado à parte pelo Calendário.
+          // O comunicado já foi publicado: a falha do evento só avisa, não desfaz.
           eventFailed = true
         }
       }

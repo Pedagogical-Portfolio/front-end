@@ -51,11 +51,7 @@ const CREATE_ROLE_OPTIONS = [
   { value: 'pedagogue', label: 'Pedagogo' },
 ]
 
-// Tela unificada de gestão de contas — substitui Equipe (Professor) e
-// Pedagogos, que viviam em telas isoladas. Junta as duas listas client-side
-// (mesmo padrão de merge em escala de piloto já usado em
-// ClassroomStudentsPage/AttendancePage) porque criar um endpoint de listagem
-// cross-role só pra isso seria mais risco no backend do que o piloto pede.
+// Junta as duas listas no cliente: um endpoint cross-role só para isso seria risco desnecessário.
 export function UsersPage() {
   const { showToast } = useToast()
   const queryClient = useQueryClient()
@@ -129,9 +125,7 @@ export function UsersPage() {
     queryClient.invalidateQueries({ queryKey: ['pedagogues'] })
   }
 
-  // Sem showToast aqui de propósito: o próprio CreateAccountModal já mostra
-  // o resultado (painel com a senha temporária no sucesso, erro inline na
-  // falha) — mesmo motivo de TeamPage/PedagoguesPage.
+  // Sem toast: o CreateAccountModal já mostra o resultado.
   const handleCreate = async (values: CreateAccountValues): Promise<CreateAccountResult> => {
     const input = { name: values.name, email: values.email, phone: values.phone }
     const created =

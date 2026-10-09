@@ -35,7 +35,6 @@ export function StudentFormModal({ isOpen, onClose, onSubmit, student }: Student
     defaultValues: { name: '', dateOfBirth: '', imageConsentGiven: false },
   })
 
-  // Repovoa o formulário sempre que abrir (novo = vazio, edição = dados do aluno).
   useEffect(() => {
     if (!isOpen) return
     reset({
@@ -61,8 +60,7 @@ export function StudentFormModal({ isOpen, onClose, onSubmit, student }: Student
           <Button type="button" variant="ghost" onClick={onClose}>
             Cancelar
           </Button>
-          {/* O submit vive no rodapé fixo; `form` religa o botão ao
-              formulário que rola acima. */}
+          {/* `form` liga o botão do rodapé fixo ao formulário que rola acima. */}
           <Button type="submit" form={formId} isLoading={isSubmitting}>
             {isEditing ? 'Salvar' : 'Criar aluno'}
           </Button>

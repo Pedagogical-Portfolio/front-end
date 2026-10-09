@@ -21,12 +21,8 @@ export interface EnrollmentFormModalProps {
   isOpen: boolean
   onClose: () => void
   onSubmit: (values: FormValues) => Promise<void>
-  // Lista completa (lista de Alunos) ou omitido quando `fixedStudent` já
-  // decide o aluno (chamado a partir da própria página do aluno).
   studentOptions?: SelectOption[]
   classroomOptions: SelectOption[]
-  // Fixa o aluno e esconde o select — sem isso, quem já está na página do
-  // aluno precisaria escolher de novo alguém que já está vendo na tela.
   fixedStudent?: { id: string; name: string }
 }
 

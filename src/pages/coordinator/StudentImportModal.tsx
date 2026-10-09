@@ -127,9 +127,6 @@ export function StudentImportModal({ isOpen, onClose, onImported }: StudentImpor
       }
     >
       <div className="flex flex-col gap-4 pb-2">
-        {/* Exemplo de preenchimento vem antes de qualquer outra coisa — a
-            pessoa entende a estrutura da planilha antes até de baixar o
-            modelo, não só depois. */}
         <div className="rounded-lg border-soft border-chalk-dust bg-chalk p-3">
           <p className="text-label font-medium text-slate-soft">Formato da planilha</p>
           <p className="mt-1 text-xs text-slate-mid">
@@ -223,8 +220,6 @@ export function StudentImportModal({ isOpen, onClose, onImported }: StudentImpor
                       onChange={(event) => setNewClassroomDailyLog(event.target.checked)}
                     />
                   </div>
-                  {/* A turma só é gravada na confirmação final, junto com os
-                      alunos — nada aqui é criado agora. */}
                 </div>
               )}
             </div>

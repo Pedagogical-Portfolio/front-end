@@ -61,8 +61,6 @@ const DAYS_OPTIONS = [
 const WITHOUT_RECORDS_PAGE_SIZE = 5
 const PENCIL = '#e8b931'
 
-// Truncar o rótulo evita que nomes longos de turma/professor colidam uns
-// com os outros no eixo Y — o nome completo ainda aparece ao passar o mouse.
 const CategoryTick = makeTruncatedTick(18)
 
 function errorMessageOf(error: unknown): string | undefined {
@@ -78,13 +76,7 @@ function TopNCaption({ shown, total, noun }: { shown: number; total: number; nou
   )
 }
 
-// Dashboard do Coordenador (Bloco 3, nível turma): tela inteira, nunca
-// modal. Cada card carrega e falha independente (MetricCard) — um filtro
-// pesado num card não deve travar os outros quatro. Grade de tiles largura
-// total (`width="full"`). Em vez de rolagem própria dentro do card (dois
-// scrolls competindo — o da página e o do card), cada gráfico mostra só as
-// `CHART_TOP_N` maiores categorias, já ordenadas; o card nunca cresce sem
-// limite nem esconde dado atrás de uma barra de rolagem interna.
+// Cada gráfico mostra só as CHART_TOP_N maiores categorias, sem rolagem interna.
 export function DashboardPage() {
   const [filters, setFilters] = useState<DashboardFilterState>({
     from: '',
@@ -123,8 +115,6 @@ export function DashboardPage() {
     queryFn: () => fetchAnnouncementConfirmationRate(metricsFilters),
   })
 
-  // Maior primeiro: "quem documenta mais" só se lê de relance com as
-  // barras já ordenadas, não na ordem que o banco devolveu.
   const byClassroomAll = sortByValueDesc(byClassroomQuery.data ?? [], 'count')
   const byTeacherAll = sortByValueDesc(byTeacherQuery.data ?? [], 'count')
   const byClassroom = byClassroomAll.slice(0, CHART_TOP_N)
@@ -199,8 +189,6 @@ export function DashboardPage() {
             icon={<HiOutlineChartBar />}
           >
             {byTeacherAll.length <= LOW_CARDINALITY_THRESHOLD ? (
-              // Poucos professores: uma única barra esticada pra preencher o
-              // card fica com aparência quebrada, não proporcional ao dado.
               <StatList
                 items={byTeacherAll.map((item) => ({ label: item.teacherName, value: item.count }))}
                 valueSuffix="registro(s)"
@@ -277,9 +265,7 @@ export function DashboardPage() {
                       />
                     }
                   />
-                  {/* Legenda embaixo, não ao lado: com 5 Campos de Experiência
-                      e nomes longos, espremer numa coluna estreita à direita
-                      do donut é o que fazia tudo ficar em cima do outro. */}
+                  {/* Legenda embaixo: ao lado do donut os nomes longos se sobrepunham. */}
                   <Legend
                     layout="horizontal"
                     align="center"

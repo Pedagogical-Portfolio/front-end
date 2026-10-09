@@ -8,9 +8,7 @@ const COLUMNS: PrintableColumn<GuardianLink>[] = [
   { key: 'email', header: 'E-mail', value: (link) => link.guardianEmail ?? '—' },
 ]
 
-// Lista de contatos para a secretaria manter impressa. O caso de uso é
-// justamente aquele em que o sistema pode estar indisponível, então só
-// entram vínculos ativos — responsável com vínculo revogado não é acionado.
+// Só vínculos ativos: responsável com vínculo revogado não é acionado.
 export function GuardianContactsPage() {
   return (
     <PrintableListView

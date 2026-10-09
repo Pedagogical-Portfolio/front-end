@@ -45,11 +45,6 @@ import { EnrollmentFormModal } from './EnrollmentFormModal'
 
 const LOOKUP_SIZE = 100
 
-// Tela própria, não modal (Bloco 1.2): "detalhe de aluno" é exatamente o
-// caso que a regra chama de "dados que o usuário precisa ler com atenção"
-// — histórico de matrículas e responsáveis vinculados não cabe numa janela
-// pequena. Editar os dados cadastrais continua no modal existente (só 3
-// campos) — esta tela não duplica aquele formulário, só oferece o atalho.
 export function StudentDetailPage() {
   const { studentId = '' } = useParams()
   const navigate = useNavigate()
@@ -182,11 +177,6 @@ export function StudentDetailPage() {
               <h1 className="text-title font-medium text-slate-dark">{student.name}</h1>
               <div className="mt-1 flex flex-wrap items-center gap-2 text-sm text-slate-mid">
                 <span>{formatDateOfBirth(student.dateOfBirth)}</span>
-                {/* Bolinha + texto, não badge cheio — mesmo tratamento de
-                    "Ativo" usado em Turmas/Matrículas/Equipe/Atribuições
-                    (auditoria de cores: um único status não pode ter dois
-                    formatos visuais dependendo da tela). Badge cheio fica
-                    reservado a pendência/alerta. */}
                 <StatusDot
                   active={student.status === 'active'}
                   activeLabel="Ativo"

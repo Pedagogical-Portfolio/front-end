@@ -215,8 +215,6 @@ describe('UserDetailPage', () => {
 
     expect(await screen.findByText('Jardim I')).toBeInTheDocument()
     expect(screen.getByText('2026')).toBeInTheDocument()
-    // Só a atribuição do professor t-1 aparece (filtro client-side) — a
-    // ta-2 (outro professor) não deve contar duas vezes na mesma turma.
     expect(screen.getAllByText('Jardim I')).toHaveLength(1)
 
     await userEvent.click(screen.getByRole('button', { name: 'Atribuir turma' }))

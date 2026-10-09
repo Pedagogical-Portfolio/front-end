@@ -140,11 +140,7 @@ export function GuardianLinksPage() {
     }
   }
 
-  // Sem showToast de sucesso aqui de propósito: GuardianLinkFormModal já
-  // mostra o token gerado num painel próprio dentro do modal (exige
-  // "Concluir" pra fechar) — duplicar via modal de feedback empilharia um
-  // modal sobre o outro. O erro continua via showToast/modal normal: esse
-  // fluxo não tem tratamento de erro próprio dentro do modal.
+  // Sem toast de sucesso: o modal já mostra o token num painel próprio.
   const handleCreateInvite = async (studentId: string) => {
     try {
       const invite = await createGuardianInvite(studentId)
@@ -166,9 +162,7 @@ export function GuardianLinksPage() {
     onError: (error) => notifyError(error, 'Não foi possível revogar o convite.'),
   })
 
-  // Mesma lógica de "reenviar" já usada em Equipe: revogar o convite antigo
-  // (link perdido/expirado não deve continuar válido) e gerar um novo na
-  // hora — não existe endpoint de "regenerar o mesmo convite" no backend.
+  // Reenviar = revogar o convite antigo e gerar outro (não há endpoint de regenerar).
   const resendInviteMutation = useMutation({
     mutationFn: async (invite: Invite) => {
       await revokeInvite(invite.id)

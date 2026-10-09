@@ -70,9 +70,6 @@ const basicInfoSchema = z.object({
 
 type BasicInfoValues = z.infer<typeof basicInfoSchema>
 
-// Edição de Professor/Pedagogo — substitui o "ver turmas" que vivia em
-// Equipe (modal) e reaproveita a MESMA lógica de Atribuições numa aba
-// escopada a esta pessoa, em vez de recriá-la (seção "Turmas" abaixo).
 export function UserDetailPage() {
   const { userId = '' } = useParams()
   const navigate = useNavigate()
@@ -101,9 +98,6 @@ export function UserDetailPage() {
 
   const isLoading = teachersQuery.isLoading || pedagoguesQuery.isLoading
 
-  // Se a pessoa deixou de ser Professor (troca de perfil salva), a aba
-  // "Turmas" some — sem isso, dava pra ficar numa aba que não existe mais
-  // pro perfil atual.
   useEffect(() => {
     if (user && user.role !== 'teacher' && activeTab === 'classrooms') {
       setActiveTab('basic')
@@ -142,9 +136,6 @@ export function UserDetailPage() {
         try {
           await updateStaffRole(user.id, values.role)
         } catch (error) {
-          // Bloqueio de troca de perfil com atribuições ativas (§4 do
-          // pedido): mensagem inline, sem salvar mais nada — nem os outros
-          // campos deste mesmo formulário.
           if (error instanceof ApiError) {
             setRoleBlockError(error.message)
           } else {
@@ -326,10 +317,7 @@ export function UserDetailPage() {
   )
 }
 
-// Mesma tela "Atribuições" (TeacherAssignmentsPage), só escopada a um
-// professor — reaproveita o serviço/modal existentes, filtrando
-// client-side por teacherId (a API não tem esse filtro, e não vale a pena
-// criar um só por causa desta aba, mesma decisão de UsersPage).
+// Filtra por teacherId no cliente: a API não tem esse filtro.
 function ClassroomsTab({ teacherId, teacherName }: { teacherId: string; teacherName: string }) {
   const { showToast } = useToast()
   const queryClient = useQueryClient()

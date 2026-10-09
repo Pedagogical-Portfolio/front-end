@@ -30,9 +30,7 @@ import { AcademicYearFormModal } from './AcademicYearFormModal'
 
 const DEFAULT_PAGE_SIZE = 20
 
-// Comparação por string ISO (YYYY-MM-DD), não Date: evita o off-by-one de
-// fuso horário que já mordeu este projeto antes (ver `formatDate`) — datas
-// de ciclo não têm hora, então não deveriam "andar" com o fuso do navegador.
+// Compara strings ISO, não Date: evita o off-by-one de fuso.
 function isCurrentCycle(item: AcademicYear): boolean {
   if (item.status !== 'active') return false
   const today = new Date().toISOString().slice(0, 10)
