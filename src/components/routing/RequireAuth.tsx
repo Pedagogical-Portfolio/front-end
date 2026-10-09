@@ -5,9 +5,7 @@ import { PencilLoader } from '@/components/ui'
 
 export interface RequireAuthProps {
   children: ReactNode
-  // true só na própria rota /trocar-senha — sem essa exceção, o redirect
-  // abaixo criaria um loop (mustChangePassword manda pra lá, e lá também
-  // está sob RequireAuth).
+  // Só na rota /trocar-senha; sem a exceção o redirect criaria loop.
   allowMustChangePassword?: boolean
 }
 
@@ -26,9 +24,6 @@ export function RequireAuth({ children, allowMustChangePassword = false }: Requi
     return <Navigate to="/login" replace />
   }
 
-  // Conta ainda com senha temporária (Suporte criou um Coordenador) — sem
-  // como navegar pra outro lugar do sistema antes de trocar. O backend
-  // nunca bloqueia essas rotas por si só; isto é só o gate de UX.
   if (user?.mustChangePassword && !allowMustChangePassword) {
     return <Navigate to="/trocar-senha" replace />
   }
