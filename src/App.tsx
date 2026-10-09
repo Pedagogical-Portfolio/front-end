@@ -74,8 +74,7 @@ const queryClient = new QueryClient({
     queries: {
       retry: 1,
       refetchOnWindowFocus: false,
-      // gcTime >= maxAge do persister: sem isso, os dados não sobrevivem no
-      // storage para leitura offline. staleTime curto revalida quando online.
+      // gcTime >= maxAge do persister, senão os dados não sobrevivem para leitura offline.
       gcTime: ONE_DAY,
       staleTime: 1000 * 30,
     },
@@ -87,8 +86,7 @@ const persister = createSyncStoragePersister({
   key: 'pp.query-cache',
 })
 
-// Limpa o cache persistido ao sair — em dispositivo compartilhado, o próximo
-// usuário não pode ver dados do anterior (privacidade, seção 9).
+// Limpa o cache persistido ao sair: em dispositivo compartilhado, o próximo usuário não vê os dados do anterior.
 function CacheResetOnLogout() {
   const queryClientInstance = useQueryClient()
   const { status } = useAuth()
@@ -106,10 +104,7 @@ function CacheResetOnLogout() {
 }
 
 function App() {
-  // Checado antes de qualquer outra coisa — não importa em qual tela a
-  // pessoa estava quando o modo de manutenção foi ativado, troca a árvore
-  // inteira por MaintenancePage. Sinal disparado por apiClient.ts em
-  // qualquer chamada (React Query ou direta) que bater em MAINTENANCE_MODE.
+  // Checado antes de tudo: a manutenção troca a árvore inteira, em qualquer tela.
   const maintenance = useMaintenanceMode()
   if (maintenance.active) {
     return <MaintenancePage message={maintenance.message} />
@@ -119,11 +114,7 @@ function App() {
     <FontScaleProvider>
     <PersistQueryClientProvider
       client={queryClient}
-      // v2: o formato de vários dados mudou bastante nesta fase do projeto
-      // (relatório oficial, avaliação por Campo de Experiência). Sem
-      // invalidar o cache persistido, quem testou versões anteriores fica
-      // com dado velho em localStorage sendo servido sem nenhuma chamada de
-      // rede nova — parece "travado" quando na verdade é cache obsoleto.
+      // Trocar o buster invalida o cache persistido quando o formato dos dados muda.
       persistOptions={{ persister, maxAge: ONE_DAY, buster: 'v2' }}
     >
       <BrowserRouter>
@@ -185,10 +176,7 @@ function App() {
                   path="/my-classrooms/:classroomId/conteudo-diario"
                   element={<ClassContentPage />}
                 />
-                {/* Mesmo espaço de trabalho da turma, em modo leitura para o
-                    Coordenador (seção 7) — useClassroomWorkspaceContext
-                    decide sozinho, por role, qual conjunto de chamadas usar
-                    e marca isReadOnly; nenhum componente novo. */}
+                {/* Mesmo espaço da turma, em modo leitura para o Coordenador. */}
                 <Route path="/turmas/:classroomId" element={<ClassroomWorkspacePage />} />
                 <Route path="/turmas/:classroomId/frequencia" element={<AttendancePage />} />
                 <Route
@@ -203,9 +191,6 @@ function App() {
                   path="/avaliacao/:studentId/relatorio"
                   element={<OfficialReportPage />}
                 />
-                {/* Visão geral (quem já foi avaliado, por etapa) é o
-                    primeiro passo da Avaliação BNCC — /avaliacao entra
-                    aqui, não direto no quadro NC/PC/C de um aluno. */}
                 <Route
                   path="/my-classrooms/:classroomId/avaliacao"
                   element={<ClassroomStudentsPage />}
