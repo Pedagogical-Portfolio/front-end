@@ -16,6 +16,10 @@ export interface ListToolbarProps {
   onStatusChange?: (value: string) => void
   statusOptions?: SelectOption[]
 
+  // Filtro extra opcional (ex.: perfil de acesso em Usuários) — renderizado
+  // entre o filtro de status e a ação; a página monta o próprio <Select>.
+  extraFilter?: ReactNode
+
   // Ação principal (ex.: botão "Novo…").
   action?: ReactNode
 }
@@ -39,6 +43,7 @@ export function ListToolbar({
   statusValue,
   onStatusChange,
   statusOptions = DEFAULT_STATUS_OPTIONS,
+  extraFilter,
   action,
 }: ListToolbarProps) {
   return (
@@ -75,6 +80,7 @@ export function ListToolbar({
             />
           </div>
         )}
+        {extraFilter}
         {action}
       </div>
     </header>

@@ -25,6 +25,7 @@ export function SortableHeader({
     <button
       type="button"
       onClick={onClick}
+      title={`Ordenar por ${label}`}
       className={cn(
         'inline-flex cursor-pointer items-center gap-1 uppercase transition-colors',
         'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-chalkboard',
