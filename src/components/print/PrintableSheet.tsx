@@ -6,6 +6,7 @@ import { HiAcademicCap, HiOutlineArrowDownTray } from 'react-icons/hi2'
 import { Button } from '@/components/ui'
 import { cn } from '@/utils/cn'
 import { fetchEducationNetwork, fetchEducationNetworkLogo } from '@/services/educationNetworkService'
+import { buildPdfFilename } from '@/utils/pdfFilename'
 
 export interface SignatureLine {
   label: string
@@ -50,21 +51,6 @@ function formatIssuedAt(): string {
   })
 }
 
-// Nome de arquivo a partir do título — sem acento/espaço/maiúscula, pra não
-// depender do navegador pra sugerir um nome sensato.
-function slugify(text: string): string {
-  return (
-    text
-      .normalize('NFD')
-      // Marcas de acentuação (categoria Unicode "Mark") sobram depois da
-      // decomposição NFD — ex.: "ç" vira "c" + marca de cedilha separada.
-      .replace(/\p{M}/gu, '')
-      .toLowerCase()
-      .replace(/[^a-z0-9]+/g, '-')
-      .replace(/^-+|-+$/g, '') || 'documento'
-  )
-}
-
 const PDF_PAGE_WIDTH_MM = 210 // A4
 const PDF_PAGE_HEIGHT_MM = 297 // A4
 
@@ -79,7 +65,7 @@ const PDF_PAGE_HEIGHT_MM = 297 // A4
 // pode ficar dividido entre duas — aceitável pelo ganho de não precisar de
 // uma biblioteca de PDF vetorial (que exigiria reescrever o conteúdo das
 // telas imprimíveis num sistema de layout separado do Tailwind).
-async function downloadElementAsPdf(element: HTMLElement, fileName: string): Promise<void> {
+async function buildPdfFromElement(element: HTMLElement): Promise<jsPDF | null> {
   const canvas = await html2canvas(element, {
     scale: 2,
     backgroundColor: '#ffffff',
@@ -93,7 +79,7 @@ async function downloadElementAsPdf(element: HTMLElement, fileName: string): Pro
   const pageCanvas = document.createElement('canvas')
   pageCanvas.width = canvas.width
   const pageContext = pageCanvas.getContext('2d')
-  if (!pageContext) return
+  if (!pageContext) return null
 
   let renderedHeightPx = 0
   let isFirstPage = true
@@ -128,6 +114,12 @@ async function downloadElementAsPdf(element: HTMLElement, fileName: string): Pro
     isFirstPage = false
   }
 
+  return pdf
+}
+
+async function downloadElementAsPdf(element: HTMLElement, fileName: string): Promise<void> {
+  const pdf = await buildPdfFromElement(element)
+  if (!pdf) return
   pdf.save(fileName)
 }
 
@@ -192,7 +184,7 @@ export function PrintableSheet({
     if (!articleRef.current) return
     setIsGenerating(true)
     try {
-      await downloadElementAsPdf(articleRef.current, `${slugify(title)}.pdf`)
+      await downloadElementAsPdf(articleRef.current, buildPdfFilename([title]))
     } finally {
       setIsGenerating(false)
     }
@@ -222,36 +214,48 @@ export function PrintableSheet({
         )}
       >
         <header className="print-block mb-6 border-b-2 border-chalkboard pb-4">
+          {/* Letreiro institucional: logo+nome à ESQUERDA, bloco de
+              endereço/secretaria à DIREITA — mesmo layout do cabeçalho do
+              relatório oficial (utils/officialReportPdf.ts#drawHeader), pra
+              todo PDF do sistema ter a mesma "cara". Antes, o bloco de
+              headerLine1-3 ficava empilhado embaixo do título, à esquerda —
+              o "invertido" relatado: metade do padrão de referência, do
+              lado errado. */}
           <div className="flex items-start justify-between gap-4">
-            <div className="min-w-0">
-              <p className="text-xs tracking-wide text-slate-soft uppercase">
-                {identity?.name ?? 'Portfólio Pedagógico'}
-              </p>
-              {identity?.brandLine && (
-                <p className="text-xs text-slate-mid">{identity.brandLine}</p>
+            <div className="flex min-w-0 items-start gap-3">
+              {identity?.logoUrl ? (
+                <img
+                  src={identity.logoUrl}
+                  alt={`Logo de ${identity.name}`}
+                  className="h-12 w-12 shrink-0 rounded-lg object-contain"
+                />
+              ) : (
+                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-chalkboard text-white">
+                  <HiAcademicCap className="h-6 w-6" />
+                </span>
               )}
-              <h1 className="mt-1 text-title font-medium text-slate-dark">{title}</h1>
-              {subtitle && (
-                <p className="print-muted mt-1 text-sm text-slate-mid">{subtitle}</p>
-              )}
-              {(identity?.headerLine1 || identity?.headerLine2 || identity?.headerLine3) && (
-                <p className="print-muted mt-1 text-xs text-slate-soft">
-                  {[identity.headerLine1, identity.headerLine2, identity.headerLine3]
-                    .filter(Boolean)
-                    .join(' · ')}
+              <div className="min-w-0">
+                <p className="text-xs tracking-wide text-slate-soft uppercase">
+                  {identity?.name ?? 'Portfólio Pedagógico'}
                 </p>
-              )}
+                {identity?.brandLine && (
+                  <p className="text-sm font-medium text-slate-dark">{identity.brandLine}</p>
+                )}
+              </div>
             </div>
-            {identity?.logoUrl ? (
-              <img
-                src={identity.logoUrl}
-                alt={`Logo de ${identity.name}`}
-                className="h-12 w-12 shrink-0 rounded-lg object-contain"
-              />
-            ) : (
-              <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-chalkboard text-white">
-                <HiAcademicCap className="h-6 w-6" />
-              </span>
+            {(identity?.headerLine1 || identity?.headerLine2 || identity?.headerLine3) && (
+              <div className="print-muted shrink-0 text-right text-xs text-slate-soft">
+                {identity.headerLine1 && <p>{identity.headerLine1}</p>}
+                {identity.headerLine2 && <p>{identity.headerLine2}</p>}
+                {identity.headerLine3 && <p>{identity.headerLine3}</p>}
+              </div>
+            )}
+          </div>
+
+          <div className="mt-4">
+            <h1 className="text-title font-medium text-slate-dark">{title}</h1>
+            {subtitle && (
+              <p className="print-muted mt-1 text-sm text-slate-mid">{subtitle}</p>
             )}
           </div>
 
