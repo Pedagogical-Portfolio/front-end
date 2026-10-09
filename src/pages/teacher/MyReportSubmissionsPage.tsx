@@ -30,15 +30,12 @@ import { formatDate } from '@/utils/format'
 const MY_REPORT_SUBMISSIONS_KEY = ['my-report-submissions']
 const LOOKUP_SIZE = 100
 
-// Estados em que o backend ainda aceita um novo arquivo (ver
-// ReportSubmissionsService.UPLOADABLE_STATUSES) — só 'approved' fica de fora.
+// Espelha UPLOADABLE_STATUSES do backend: só 'approved' fica de fora.
 const UPLOADABLE_STATUSES = new Set(['pending', 'submitted', 'in_review', 'returned'])
 const ACCEPTED_FILE_TYPES =
   '.pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document'
 
-// "Atrasado" nunca é status persistido (mesma regra do gráfico agregado do
-// Diretor e da visão da Coordenação) — só quem nunca chegou a enviar nada
-// ('pending') depois do prazo.
+// "Atrasado" = ainda 'pending' depois do prazo.
 function isLateSubmission(submission: MyReportSubmission): boolean {
   return (
     submission.status === 'pending' &&
@@ -47,8 +44,6 @@ function isLateSubmission(submission: MyReportSubmission): boolean {
   )
 }
 
-// Ordem fixa (Frequência → Avaliação → Conteúdo), nunca alfabética — é a
-// mesma ordem em que o pedido descreveu os 3 blocos.
 function sortByType(submissions: MyReportSubmission[]): MyReportSubmission[] {
   return [...submissions].sort(
     (a, b) => REPORT_SUBMISSION_TYPES.indexOf(a.type) - REPORT_SUBMISSION_TYPES.indexOf(b.type),
@@ -134,9 +129,6 @@ function SubmissionForm({ submission }: { submission: MyReportSubmission }) {
               if (file) uploadMutation.mutate(file)
             }}
           />
-          {/* Sólido (primary), não contorno: é a ação principal deste
-              card — muda o status do bloco pra valer — e o contorno claro
-              do secondary lia como texto simples, não como botão. */}
           <Button
             size="sm"
             leftIcon={<HiOutlineCloudArrowUp className="h-4 w-4" />}
@@ -151,15 +143,6 @@ function SubmissionForm({ submission }: { submission: MyReportSubmission }) {
   )
 }
 
-// "EntregaRelatorio" do Professor: 3 por (ciclo, turma) — uma por bloco
-// (Frequência/Avaliação/Conteúdo, item 1 do pedido de ajustes), cada uma
-// com status/arquivo/revisão independentes. Fluxo em etapas — turma
-// primeiro, depois etapa/bimestre, só então os 3 blocos de entrega — no
-// mesmo espírito das três entregas por turma do espaço de trabalho
-// (Avaliação BNCC/Frequência/Conteúdo diário): antes disto, uma grade só
-// misturava todas as entregas de todas as turmas juntas, difícil de
-// escanear com mais de uma turma, e cada etapa só tinha um arquivo
-// genérico em vez de 3 blocos separados.
 export function MyReportSubmissionsPage() {
   const [selectedClassroomId, setSelectedClassroomId] = useState<string | null>(null)
   const [selectedCycleId, setSelectedCycleId] = useState<string | null>(null)
@@ -192,9 +175,6 @@ export function MyReportSubmissionsPage() {
     return map
   }, [submissions])
 
-  // Só turmas que de fato têm alguma entrega gerada (a coordenação ainda
-  // não abriu ciclo pra outras) — mesmo escopo que a grade antiga já tinha,
-  // só agrupado por turma em vez de tudo junto.
   const classroomIds = useMemo(
     () =>
       [...submissionsByClassroom.keys()].sort((a, b) =>
@@ -203,13 +183,9 @@ export function MyReportSubmissionsPage() {
     [submissionsByClassroom, classroomNameById],
   )
 
-  // Com uma turma só, não faz sentido obrigar a escolher — pula direto pra
-  // etapa.
   const effectiveClassroomId =
     classroomIds.length === 1 ? classroomIds[0] : selectedClassroomId
 
-  // Dentro de uma turma, cada etapa (CicloRelatorio) agora tem até 3
-  // entregas — uma por bloco — em vez de uma só.
   const submissionsByCycle = useMemo(() => {
     const map = new Map<string, MyReportSubmission[]>()
     const items = effectiveClassroomId
@@ -317,8 +293,6 @@ export function MyReportSubmissionsPage() {
                         Prazo: {formatDate(first.reportCycleDueDate)}
                       </p>
                     )}
-                    {/* Panorama dos 3 blocos, cada um com seu próprio
-                        status — dá pra escanear sem entrar na etapa. */}
                     <div className="flex flex-wrap gap-1.5">
                       {cycleSubmissions.map((submission) => {
                         const isLate = isLateSubmission(submission)

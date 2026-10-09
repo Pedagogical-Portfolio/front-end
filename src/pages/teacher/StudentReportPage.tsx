@@ -10,14 +10,7 @@ import { ApiError } from '@/services/apiClient'
 import { fetchStudentReport } from '@/services/pedagogicalRecordsService'
 import { formatPeriodLabel } from '@/utils/format'
 
-// Relatório baixável: PrintableSheet gera o PDF de verdade (html2canvas +
-// jsPDF), sem passar pelo diálogo de impressão do navegador. O layout de
-// papel vive no @media print do index.css.
-// Compartilhada entre Professor e Coordenador (o backend já permite
-// leitura ao Coordenador — seção "Núcleo pedagógico" do levantamento de
-// funcionalidades) — por isso o nome do aluno vem do próprio relatório
-// (`report.studentName`), não de `/my-classrooms/students`, rota exclusiva
-// do Professor que quebraria para qualquer outro papel.
+// Compartilhada com o Coordenador: o nome vem do relatório, não de /my-classrooms/students.
 export function StudentReportPage() {
   const { studentId = '' } = useParams()
   const navigate = useNavigate()

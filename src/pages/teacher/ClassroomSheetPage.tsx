@@ -22,10 +22,6 @@ const COLUMNS: PrintableColumn<Student>[] = [
   },
 ]
 
-// Ficha da turma em papel: a lista de alunos com colunas em branco para o
-// professor anotar à mão durante a aula e transcrever depois. Existe
-// justamente para os momentos em que o celular não é prático — ou a rede da
-// escola está fora.
 export function ClassroomSheetPage() {
   const { classroomId } = useParams<{ classroomId: string }>()
   const navigate = useNavigate()

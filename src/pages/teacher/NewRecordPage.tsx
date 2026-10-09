@@ -33,13 +33,6 @@ const LEVEL_OPTIONS = (Object.keys(DEVELOPMENT_LEVEL_LABELS) as DevelopmentLevel
 )
 const DESCRIPTION_MAX = 500
 
-// Tela inteira, não modal (seção 1.2 do plano de acessibilidade): o
-// formulário soma turma + alunos + descrição + tipo + BNCC + marco, muito
-// além do limite de 3 campos que reserva modais a confirmações rápidas.
-// Chega aqui de dois jeitos: com turma/alunos pré-marcados na URL (o botão
-// "Novo registro" da ficha da turma, que preserva a seleção já feita) ou em
-// branco (o card "Novo registro" da Home) — nos dois casos os seletores
-// abaixo continuam editáveis, nunca um resumo travado.
 export function NewRecordPage() {
   const [searchParams] = useSearchParams()
   const navigate = useNavigate()
@@ -52,21 +45,12 @@ export function NewRecordPage() {
     () => searchParams.get('studentIds')?.split(',').filter(Boolean) ?? [],
   )
   const [description, setDescription] = useState('')
-  // Vindo da lista de alunos da turma (classroomId+studentIds na URL), o
-  // caso mais comum agora é justamente avaliar — deixar em 'Informativo'
-  // por padrão fazia o professor ter que lembrar de trocar toda vez, e um
-  // esquecimento aqui salva uma observação sem nenhum vínculo com a BNCC.
-  // Só o card genérico "Novo registro" da Home (sem aluno pré-selecionado)
-  // continua abrindo em branco, sem nenhum tipo assumido.
+  // Vindo da turma, abre em Avaliativo (o caso mais comum); pela Home, sem tipo assumido.
   const [recordType, setRecordType] = useState<RecordType>(() =>
     searchParams.get('studentIds') ? 'evaluative' : 'informative',
   )
   const [isMilestone, setIsMilestone] = useState(false)
-  // competencyId -> nível observado. A presença da chave é a própria seleção.
-  // null = marcada mas ainda sem nível escolhido — nunca fica sem passar
-  // por aqui: o antigo padrão pré-selecionava 'developing' (Em
-  // desenvolvimento) assim que a competência era marcada, o que deixava
-  // fácil salvar um nível que ninguém escolheu de verdade.
+  // competencyId -> nível; null = marcada sem nível escolhido (nunca pré-seleciona).
   const [levels, setLevels] = useState<Record<string, DevelopmentLevel | null>>({})
   const [error, setError] = useState<string | null>(null)
   const [submitting, setSubmitting] = useState(false)
@@ -108,24 +92,11 @@ export function NewRecordPage() {
   }, [bnccCompetencies])
 
   const selectedCompetencyIds = Object.keys(levels)
-  // Ignora turma/alunos pré-selecionados na URL — não são "trabalho do
-  // usuário" ainda; só descrição digitada ou BNCC marcada conta como
-  // alteração que valeria perguntar antes de descartar.
+  // Turma e alunos vindos da URL não contam como alteração do usuário.
   const isDirty = description.trim().length > 0 || selectedCompetencyIds.length > 0
   useUnsavedChangesGuard(isDirty)
 
-  // Trocar de turma some com a lista de alunos anterior — manter ids de
-  // outra turma selecionados silenciosamente não faz sentido. Mas NÃO na
-  // primeira renderização, que apagaria o pré-preenchimento vindo da URL
-  // (?classroomId=&studentIds=) antes de qualquer render.
-  //
-  // Comparar contra o valor ANTERIOR de verdade (não uma flag booleana "já
-  // passou da primeira vez"): o StrictMode do React roda todo efeito duas
-  // vezes de propósito em desenvolvimento, e uma flag booleana já estaria
-  // marcada como "passou" na 2ª chamada mesmo sem `classroomId` ter mudado
-  // de fato — apagando o pré-preenchimento da URL logo depois do mount.
-  // Comparando o valor em si, a 2ª chamada do StrictMode vê o mesmo
-  // `classroomId` de antes e não faz nada, só reage a mudança real.
+  // Troca de turma limpa os alunos; compara o valor anterior (não uma flag) por causa do StrictMode.
   const previousClassroomIdRef = useRef(classroomId)
   useEffect(() => {
     if (previousClassroomIdRef.current === classroomId) {
@@ -142,9 +113,6 @@ export function NewRecordPage() {
         delete next[id]
         return next
       }
-      // Sem nível pré-escolhido: o professor precisa marcar ativamente o
-      // que observou, nunca aceitar em silêncio um valor que ninguém
-      // conferiu.
       return { ...current, [id]: null }
     })
   }
@@ -177,13 +145,10 @@ export function NewRecordPage() {
       setError('Descreva a observação.')
       return
     }
-    // Registro avaliativo exige ao menos uma competência BNCC (seção 2.4).
     if (recordType === 'evaluative' && selectedCompetencyIds.length === 0) {
       setError('Registros avaliativos exigem ao menos uma competência da BNCC.')
       return
     }
-    // E cada competência marcada precisa de um nível escolhido de verdade
-    // — sem isso salvaria um valor que ninguém conferiu.
     if (
       recordType === 'evaluative' &&
       selectedCompetencyIds.some((competencyId) => levels[competencyId] === null)
@@ -192,8 +157,6 @@ export function NewRecordPage() {
       return
     }
 
-    // Cada aluno do lote recebe um offlineId próprio (UUID do cliente) — é o
-    // que permite ao backend deduplicar num eventual reenvio (seção 2.4).
     const payload: CreateRecordBatchInput = {
       description: description.trim(),
       recordType,
@@ -202,8 +165,7 @@ export function NewRecordPage() {
         recordType === 'evaluative'
           ? selectedCompetencyIds.map((competencyId) => ({
               competencyId,
-              // Não-nulo garantido pela validação acima — nenhum submit
-              // passa por aqui com uma competência marcada sem nível.
+              // Não-nulo garantido pela validação acima.
               developmentLevel: levels[competencyId] as DevelopmentLevel,
             }))
           : undefined,
@@ -221,8 +183,7 @@ export function NewRecordPage() {
       await queryClient.invalidateQueries({ queryKey: ['pedagogical-records'] })
       navigate('/records')
     } catch (submitError) {
-      // Erro de aplicação (validação, permissão) fica na tela; falha de rede
-      // cai na fila offline em vez de perder o registro.
+      // Erro de aplicação fica na tela; falha de rede cai na fila offline.
       if (submitError instanceof ApiError) {
         setError(submitError.message)
         return
@@ -307,9 +268,6 @@ export function NewRecordPage() {
           />
 
           {recordType === 'evaluative' && (
-            // mt-4 (não mt-1): precisa de respiro visível entre o texto de
-            // apoio do seletor acima e o começo do bloco marcável — a
-            // reclamação era exatamente a falta dessa separação.
             <div className="mt-4 flex flex-col gap-3 rounded-lg border-soft border-chalk-dust bg-chalk p-3">
               <div className="flex items-center justify-between gap-2">
                 <p className="text-label font-medium text-slate-soft">
@@ -322,9 +280,6 @@ export function NewRecordPage() {
               {grouped.map(([field, competencies]) => (
                 <div key={field} className="flex flex-col gap-2">
                   <p className="text-xs font-medium text-slate-mid">{field}</p>
-                  {/* divide-y: dentro de um bloco chalk, itens vizinhos
-                      precisam de uma borda entre eles, nunca só espaçamento
-                      (regra de hierarquia de superfícies). */}
                   <div className="divide-y divide-chalk-dust">
                     {competencies.map((competency) => {
                       const isChecked = competency.id in levels
@@ -337,10 +292,6 @@ export function NewRecordPage() {
                             onChange={() => toggleBncc(competency.id)}
                           />
                           {isChecked && (
-                            // Fundo branco dentro do bloco chalk: destaca o
-                            // nível como uma decisão própria, separada da
-                            // ação marcada acima — não vem com nada
-                            // escolhido, pra forçar a escolha ativa.
                             <div className="ml-6 rounded-lg border-soft border-chalk-dust bg-white p-2">
                               <Select
                                 bare
@@ -380,9 +331,6 @@ export function NewRecordPage() {
           </div>
         </div>
 
-        {/* Barra de ação fixa no mobile, como as demais telas de formulário
-            do Professor — espaço reservado (pb-28) evita que ela cubra o
-            fim do conteúdo. */}
         <div className="bottom-nav-offset fixed inset-x-0 z-40 border-t border-chalk-dust bg-white/95 px-4 py-3 backdrop-blur lg:static lg:mt-6 lg:border-0 lg:bg-transparent lg:p-0">
           <div className="mx-auto flex max-w-2xl flex-col gap-2 lg:max-w-none lg:px-0">
             <FormError message={error} />

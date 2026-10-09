@@ -18,12 +18,7 @@ import { ReadReceiptModal } from '@/pages/coordinator/ReadReceiptModal'
 const DEFAULT_PAGE_SIZE = 20
 const LOOKUP_SIZE = 100
 
-// Mesma rota de entidade do Coordenador (/announcements → GET
-// /announcements, com RBAC já resolvido no backend por
-// AnnouncementsService.findAllForUser), só que sob /comunicados e sem
-// busca: a listagem de comunicados do Professor não aceita filtro de
-// busca no backend (findVisibleInSchool não tem esse parâmetro), então a
-// tela nem oferece um campo que pareceria funcionar e não funcionaria.
+// Sem busca: o backend não aceita filtro de busca na listagem do Professor.
 export function TeacherAnnouncementsPage() {
   const navigate = useNavigate()
   const { user } = useAuth()
@@ -100,8 +95,7 @@ export function TeacherAnnouncementsPage() {
       header: '',
       className: 'text-right',
       render: (item) =>
-        // Painel de confirmações só é visível para o próprio autor — ver o
-        // de outro professor ou do Coordenador dá 404 no backend (seção 2.6).
+        // Painel só para o próprio autor; o de outro dá 404 no backend.
         item.requiresConfirmation && item.authorId === user?.userId ? (
           <div className="flex justify-end">
             <Button

@@ -13,24 +13,7 @@ import {
   classroomWorkspaceBasePath,
 } from '@/hooks/useClassroomWorkspaceContext'
 
-// "Espaço de trabalho da Turma" (seção 2 da especificação) — porta de
-// entrada única depois de escolher a turma, com as três entregas reais do
-// Professor em primeiro plano (Avaliação BNCC, Frequência, Conteúdo
-// diário). As telas
-// antigas (Portfólio individual, Mapa de crescimento, Ficha da turma,
-// Portfólios em lote) continuam existindo e funcionando — só saem daqui,
-// controladas por CLASSROOM_WORKSPACE_LEGACY_TABS (seção 6): trazer
-// alguma de volta é virar `visible: true` lá, não reconstruir a tela.
-//
-// Mesma tela serve o Coordenador em modo leitura (seção 7), chegando por
-// /turmas/:classroomId em vez de /my-classrooms/:classroomId — o hook
-// useClassroomWorkspaceContext decide sozinho qual conjunto de chamadas
-// usar e marca `isReadOnly`. "Avaliação BNCC" não aparece no modo leitura
-// ainda: a leitura já é permitida pro Coordenador no backend
-// (`@Roles('teacher','coordinator')` em GET /assessments/...), mas
-// AssessmentFillPage não tem noção de modo leitura hoje (mostraria os
-// botões C/PC/NC e "Salvar" clicáveis) — falta esse trabalho antes de
-// habilitar o card aqui.
+// "Avaliação BNCC" fica fora do modo leitura: AssessmentFillPage ainda não tem modo leitura.
 export function ClassroomWorkspacePage() {
   const { classroomId = '' } = useParams()
   const { classroomName, teacherName, academicYearId, isReadOnly } =

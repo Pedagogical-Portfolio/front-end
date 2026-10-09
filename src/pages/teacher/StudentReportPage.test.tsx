@@ -87,8 +87,6 @@ describe('StudentReportPage', () => {
     expect(screen.getByText('Mapa de crescimento')).toBeInTheDocument()
     expect(screen.getByText('Campos de Experiência trabalhados')).toBeInTheDocument()
     expect(screen.getByText('EI-EO-01')).toBeInTheDocument()
-    // "Consolidado" aparece duas vezes de propósito: no mapa de crescimento
-    // (visual) e na tabela de competências (detalhe) — não é duplicidade.
     expect(screen.getAllByText('Consolidado').length).toBeGreaterThanOrEqual(2)
     expect(screen.getByText('Participou da roda de conversa.')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: /Baixar PDF/ })).toBeEnabled()

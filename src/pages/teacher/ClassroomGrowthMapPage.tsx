@@ -8,9 +8,6 @@ import { ApiError } from '@/services/apiClient'
 import { fetchClassroomGrowthMap } from '@/services/pedagogicalRecordsService'
 import { listMyClassrooms } from '@/services/myClassroomsService'
 
-// Visão de turma inteira do mapa de crescimento BNCC: em vez de abrir
-// aluno por aluno, mostra de relance em qual Campo de Experiência a turma
-// toda precisa de mais atenção.
 export function ClassroomGrowthMapPage() {
   const { classroomId = '' } = useParams()
 

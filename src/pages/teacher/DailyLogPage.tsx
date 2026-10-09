@@ -92,9 +92,7 @@ function formatTime(iso: string): string {
   return date.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })
 }
 
-// Valor pronto para <input type="datetime-local">, no fuso local do
-// dispositivo — diferente de formatDate (que trabalha com data pura), aqui
-// a hora importa de verdade.
+// Hora local do dispositivo: aqui a hora importa (formatDate trabalha com data pura).
 function nowLocalDateTimeValue(): string {
   const now = new Date()
   now.setSeconds(0, 0)
@@ -368,13 +366,6 @@ function QuickLogModal({
   )
 }
 
-// Tela "Diário" — sono/alimentação/higiene/humor, sempre eventos pontuais
-// (podem existir vários por dia por aluno). Só existe para turmas com o
-// toggle do Coordenador ligado (botão de acesso já fica escondido em
-// ClassroomStudentsPage quando a turma não tem). Mesmo padrão de seleção
-// única/em lote já usado ali: tocar um ícone loga só aquele aluno; "Selecionar
-// vários" + a barra flutuante loga o mesmo evento pra todos os selecionados
-// de uma vez (ex.: a turma toda dormiu no mesmo horário).
 export function DailyLogPage() {
   const { classroomId = '' } = useParams()
 

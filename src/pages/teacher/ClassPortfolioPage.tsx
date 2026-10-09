@@ -11,12 +11,7 @@ import { fetchStudentReport } from '@/services/pedagogicalRecordsService'
 import { listClassroomStudents, listMyClassrooms } from '@/services/myClassroomsService'
 import { formatPeriodLabel } from '@/utils/format'
 
-// Portfólio de todos os alunos da turma num só documento. Antes da reunião
-// de pais o professor precisava abrir e baixar aluno a aluno; aqui sai tudo
-// num PDF só. `print-break-before` força a quebra visual na tela e na
-// pré-visualização de impressão, mas o PDF baixado (`PrintableSheet`, via
-// html2canvas) corta por altura fixa de página, não por seção — um aluno
-// pode ficar dividido entre duas páginas do arquivo baixado.
+// O PDF baixado corta por altura fixa: um aluno pode ficar dividido entre páginas.
 export function ClassPortfolioPage() {
   const { classroomId } = useParams<{ classroomId: string }>()
   const navigate = useNavigate()
@@ -36,9 +31,7 @@ export function ClassPortfolioPage() {
 
   const students = studentsQuery.data ?? []
 
-  // Um relatório por aluno. São requisições independentes de propósito: cada
-  // uma entra no cache com a mesma chave usada pelo relatório individual, e
-  // abrir um aluno depois não refaz a chamada.
+  // Mesma chave de cache do relatório individual: abrir um aluno depois não refaz a chamada.
   const reportQueries = useQueries({
     queries: students.map((student) => ({
       queryKey: ['student-report', student.id, from, to],
@@ -56,8 +49,7 @@ export function ClassPortfolioPage() {
 
   const periodLabel = formatPeriodLabel(from, to)
 
-  // Só entram alunos com registro no período: uma página em branco por aluno
-  // sem observação transformaria o documento num maço de folhas vazias.
+  // Só alunos com registro no período: evita folhas em branco.
   const sections = students
     .map((student, index) => ({ student, report: reportQueries[index]?.data }))
     .filter((section) => section.report && section.report.totalRecords > 0)

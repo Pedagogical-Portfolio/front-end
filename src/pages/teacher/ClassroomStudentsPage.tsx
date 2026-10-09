@@ -43,13 +43,7 @@ import { buildOfficialReportPdf } from '@/utils/officialReportPdf'
 import { buildPdfFilename } from '@/utils/pdfFilename'
 import { cn } from '@/utils/cn'
 
-// Um status por (aluno, etapa): "Preenchido" quando TODAS as ações do
-// catálogo já têm uma situação (NC/PC/C) lançada para aquele aluno naquela
-// etapa; "Pendente" caso falte pelo menos uma — sem distinguir "nada
-// lançado ainda" de "faltam só algumas", que pra quem olha esta visão geral
-// é a mesma pergunta ("preciso terminar essa etapa"). Não é um estado de
-// erro, por isso nunca usa a cor vermelha do sistema (reservada a
-// falha/bloqueio) — só um estado neutro ainda não concluído.
+// 'pending' cobre "nada lançado" e "faltam algumas"; nunca usa vermelho (não é erro).
 type CompletionStatus = 'pending' | 'complete'
 
 const STATUS_LABELS: Record<CompletionStatus, string> = {
@@ -57,8 +51,7 @@ const STATUS_LABELS: Record<CompletionStatus, string> = {
   complete: 'Preenchido',
 }
 
-// Ordem usada tanto na ordenação (menor = mais "precisa de atenção") quanto
-// na lista de opções do filtro por coluna.
+// rank menor = precisa de mais atenção (ordenação e filtro).
 const STATUS_FILTER_OPTIONS: { value: CompletionStatus; rank: number }[] = [
   { value: 'pending', rank: 0 },
   { value: 'complete', rank: 1 },
@@ -74,10 +67,6 @@ function statusOf(matrix: ClassroomAssessmentMatrix | undefined, studentId: stri
   return filledCount === actions.length ? 'complete' : 'pending'
 }
 
-// Bolinha + texto — mesmo formato já documentado como padrão preferido para
-// "Ativo" (não um badge cheio, reservado a alerta/pendência). Verde =
-// preenchido, âmbar/dourado (pencil) = pendente — nunca vermelho aqui,
-// que no resto do sistema significa erro/bloqueio, não "ainda não fiz".
 function StatusIndicator({ status }: { status: CompletionStatus }) {
   return (
     <span className="inline-flex items-center gap-1.5">
@@ -93,21 +82,13 @@ function StatusIndicator({ status }: { status: CompletionStatus }) {
   )
 }
 
-// Opções do menu de filtro embutido no cabeçalho — "Todos" primeiro (limpa
-// o filtro daquela coluna), depois os 2 status. Seleção única: filtrar por
-// uma etapa não é "marcar vários status", é "escolher um recorte" — colunas
-// diferentes combinam em E lógico entre si.
+// Seleção única por coluna; colunas diferentes combinam em E.
 const STATUS_FILTER_MENU_OPTIONS: { value: CompletionStatus | null; label: string }[] = [
   { value: null, label: 'Todos' },
   { value: 'pending', label: STATUS_LABELS.pending },
   { value: 'complete', label: STATUS_LABELS.complete },
 ]
 
-// Filtro embutido no próprio cabeçalho da coluna — um ícone de funil ao
-// lado do rótulo, que abre um menu com as opções. Mesmo mecanismo de
-// popover (clique fora/Esc) já usado em Select/MultiSelect, só que com
-// gatilho ícone-compacto: o cabeçalho de uma coluna de tabela não tem
-// espaço para um campo de largura cheia.
 function ColumnStatusFilter({
   columnLabel,
   value,
@@ -192,9 +173,6 @@ export function ClassroomStudentsPage() {
   const { sort, toggleSort } = useTableSort('name')
   const [columnFilters, setColumnFilters] = useState<Record<string, CompletionStatus | null>>({})
   const [downloadingStudentId, setDownloadingStudentId] = useState<string | null>(null)
-  // Busca por nome + paginação padrão (seções 4 e 5 do pedido) — só afeta
-  // o que é MOSTRADO; "Baixar PDF" (todos) e as ações em lote continuam
-  // usando `students`/`rows` inteiros, nunca a página/filtro visível.
   const [searchInput, setSearchInput] = useState('')
   const [page, setPage] = useState(1)
   const [pageSize, setPageSize] = useState(20)
@@ -205,7 +183,6 @@ export function ClassroomStudentsPage() {
     enabled: Boolean(classroomId),
   })
 
-  // Turma vem da lista já carregada (cache) em Minhas Turmas.
   const classroomsQuery = useQuery({
     queryKey: ['my-classrooms'],
     queryFn: () => listMyClassrooms({ pageSize: 100 }),
@@ -213,11 +190,7 @@ export function ClassroomStudentsPage() {
   const classroom = classroomsQuery.data?.data.find((item) => item.id === classroomId)
   const classroomName = classroom?.name
 
-  // Ano letivo da TURMA (dado fixo, já resolvido acima via classroomsQuery)
-  // — nunca o backend "adivinhando" o ciclo vigente por data (mesmo
-  // ajuste de AssessmentFillPage.tsx, mesma causa raiz do bug real de
-  // requisições falhando sem explicação enquanto o Ciclo Letivo vigente
-  // ficava momentaneamente ambíguo).
+  // Ano letivo da TURMA, nunca o ciclo "vigente" por data.
   const termsQuery = useQuery({
     queryKey: ['assessment-terms', classroom?.academicYearId],
     queryFn: () => listAcademicTerms(classroom?.academicYearId),
@@ -225,8 +198,7 @@ export function ClassroomStudentsPage() {
   })
   const terms = useMemo(() => termsQuery.data ?? [], [termsQuery.data])
 
-  // Uma chamada por etapa, em paralelo — mesma queryKey usada em
-  // AssessmentFillPage, então o cache é compartilhado entre as duas telas.
+  // Mesma queryKey de AssessmentFillPage: o cache é compartilhado.
   const matrixQueries = useQueries({
     queries: terms.map((term) => ({
       queryKey: ['assessment-matrix', classroomId, term.id],
@@ -245,8 +217,7 @@ export function ClassroomStudentsPage() {
   const isMatrixError =
     classroomsQuery.isError || termsQuery.isError || matrixQueries.some((query) => query.isError)
 
-  // O catálogo de ações é o mesmo em qualquer etapa — só as situações
-  // lançadas mudam — então basta achar a primeira matriz já carregada.
+  // O catálogo é o mesmo em toda etapa: basta a primeira matriz carregada.
   const totalActions = useMemo(() => {
     const anyMatrix = matrixQueries.find((query) => query.data)?.data
     return anyMatrix ? anyMatrix.fields.flatMap((field) => field.actions).length : 0
@@ -257,11 +228,6 @@ export function ClassroomStudentsPage() {
     matrixQueries.forEach((query) => query.refetch())
   }
 
-  // Vai direto pra avaliação por Campo de Experiência (BNCC) em lote, já no
-  // tipo avaliativo, para todos os selecionados de uma vez — quem está
-  // usando esta tabela já está no contexto de avaliação BNCC; cair de volta
-  // no formulário genérico (Informativo/Avaliativo) seria voltar pro fluxo
-  // que esta tela já deixou para trás.
   const goToBatchAssessment = () => {
     navigate(
       `/my-classrooms/${classroomId}/avaliacao/preencher?studentIds=${selectedIds.join(',')}`,
@@ -327,9 +293,6 @@ export function ClassroomStudentsPage() {
   }
 
   const [downloadingAll, setDownloadingAll] = useState(false)
-  // Botão de "Baixar PDF" padronizado desta tela (seção 2 do pedido): o
-  // relatório oficial de TODOS os alunos da turma, num único PDF — sem
-  // precisar entrar em "Selecionar vários" primeiro.
   const handleDownloadAllReports = async () => {
     if (students.length === 0) return
     setDownloadingAll(true)
@@ -364,11 +327,6 @@ export function ClassroomStudentsPage() {
           ]}
         />
 
-        {/* Só o que é Avaliação BNCC em si (seção 4 do pedido): título,
-            botão de baixar PDF padronizado e a tabela. "Mapa de
-            crescimento", "Ficha da turma" e "Diário" saíram daqui — telas
-            à parte, sem ponto de entrada nesta tela específica, mas com
-            suas próprias rotas continuando a funcionar. */}
         <header className="mb-6 flex flex-col gap-4">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
             <div>
@@ -379,11 +337,6 @@ export function ClassroomStudentsPage() {
                   : 'Acompanhe o progresso da avaliação por etapa e toque num aluno para avaliar.'}
               </p>
             </div>
-            {/* Busca sempre na mesma linha do topo que o botão de baixar
-                PDF, com ou sem breadcrumb acima — mesmo padrão de
-                ListToolbar (referência: Matrículas). Antes ficava numa
-                linha própria, abaixo até dos botões de Avaliação/
-                Selecionar vários — fora do padrão. */}
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
               <div className="sm:w-64">
                 <Input
@@ -404,10 +357,6 @@ export function ClassroomStudentsPage() {
             </div>
           </div>
           <div className="flex gap-2">
-            {/* Avaliação / Selecionar vários são o par de modo atual desta
-                tela — sempre um dos dois em destaque (preenchido) e o
-                outro na alternativa (contorno), nunca os dois com o mesmo
-                peso visual. */}
             <Button
               variant={selectionMode ? 'secondary' : 'primary'}
               size="sm"
@@ -543,10 +492,6 @@ export function ClassroomStudentsPage() {
                           : undefined
                       }
                       className={cn(
-                        // Fundo reage em toda a largura da linha ao passar o
-                        // mouse, não só no nome/avatar (seção 5 do pedido) —
-                        // deixa claro que a linha inteira tem ação, mesmo
-                        // fora do modo de seleção.
                         'border-b border-chalk-dust transition-colors last:border-0 hover:bg-chalkboard-bg',
                         rowIndex % 2 === 1 && 'bg-chalk',
                         selectionMode &&
@@ -651,16 +596,13 @@ export function ClassroomStudentsPage() {
         )}
 
         {selectionMode && selected.size > 0 && (
-          // No mobile a barra flutua ACIMA da bottom navigation (bottom-nav-offset):
-          // com bottom-0 ela ficava escondida atrás da navegação, que tem z maior.
+          // bottom-nav-offset: com bottom-0 a barra ficava atrás da navegação.
           <div className="bottom-nav-offset fixed inset-x-0 z-40 border-t border-chalk-dust bg-white/95 px-4 py-3 backdrop-blur lg:static lg:mt-6 lg:border-0 lg:bg-transparent lg:p-0">
             <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 lg:px-0">
               <span className="text-sm text-slate-mid">
                 {selected.size} selecionado{selected.size === 1 ? '' : 's'}
               </span>
               <div className="flex gap-2">
-                {/* Leva pra outra tela — prioridade visual menor, como o
-                    resto das ações de navegação desta tela. */}
                 <Button
                   variant="ghost"
                   leftIcon={<HiOutlineClipboardDocumentCheck className="h-4 w-4" />}

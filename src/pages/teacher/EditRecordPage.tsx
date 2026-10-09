@@ -18,12 +18,7 @@ import { formatDate } from '@/utils/format'
 
 const DESCRIPTION_MAX = 500
 
-// Tela própria, não modal — mesmo sem estourar o limite de 3 campos
-// (Bloco 1.2), é a rota explicitamente pedida no plano de acessibilidade
-// para edição de registro. Só descrição e marco são editáveis: o backend
-// não aceita mudar tipo nem vínculos BNCC depois de criado (UpdateDto não
-// tem esses campos) — mudar de avaliativo para informativo invalidaria as
-// competências já vinculadas, então a tela nem oferece a opção.
+// Só descrição e marco editáveis: o backend não aceita mudar tipo nem vínculos BNCC.
 export function EditRecordPage() {
   const { recordId = '' } = useParams()
   const navigate = useNavigate()

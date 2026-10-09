@@ -80,12 +80,7 @@ function renderAt(
   vi.mocked(bnccService.listBnccCompetencies).mockResolvedValue(bnccCompetencies)
 
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
-  // StrictMode, igual ao app de verdade (ver main.tsx): ele roda todo
-  // efeito duas vezes de propósito em desenvolvimento, e é exatamente sob
-  // essa condição que o pré-preenchimento vindo da URL se perdia (uma flag
-  // booleana "já passou da primeira renderização" não distingue a 2ª
-  // chamada do StrictMode de uma mudança real de turma). Sem StrictMode
-  // aqui, esse teste passaria mesmo com o bug presente.
+  // Em StrictMode, igual ao app: o pré-preenchimento da URL se perdia só sob a execução dupla dos efeitos.
   return render(
     <StrictMode>
       <MemoryRouter initialEntries={[initialPath]}>
@@ -125,8 +120,6 @@ describe('NewRecordPage', () => {
     renderAt('/registros/novo?classroomId=c-1&studentIds=s-1')
     await screen.findByText('Registrando para')
 
-    // Vindo da turma, o padrão agora é Avaliativo — este teste exercita
-    // deliberadamente o caminho Informativo, então troca de propósito.
     await userEvent.selectOptions(screen.getByLabelText('Tipo de registro'), 'Informativo')
     await userEvent.type(screen.getByLabelText('Observação'), 'Brincou com blocos.')
     await userEvent.click(screen.getByRole('button', { name: 'Salvar registro' }))
@@ -196,12 +189,8 @@ describe('NewRecordPage', () => {
     })
     await screen.findByText('Registrando para')
 
-    // Já chega em Avaliativo (vindo da turma) — só falta marcar a
-    // competência.
     await userEvent.click(await screen.findByRole('checkbox', { name: /EI-EO-01/ }))
 
-    // Sem nenhum nível pré-selecionado: nunca deveria vir com um valor que
-    // ninguém escolheu.
     const levelSelect = screen.getByLabelText('Nível observado em EI-EO-01')
     expect(levelSelect).toHaveValue('')
 
@@ -233,8 +222,6 @@ describe('NewRecordPage', () => {
 
     await userEvent.selectOptions(screen.getByLabelText('Turma'), 'c-2')
 
-    // A troca de turma some com a seleção anterior — manter alunos de outra
-    // turma marcados silenciosamente não faz sentido.
     await waitFor(() => {
       expect(screen.queryByText('Registrando para')).not.toBeInTheDocument()
     })

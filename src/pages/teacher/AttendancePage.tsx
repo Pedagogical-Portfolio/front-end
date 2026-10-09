@@ -61,9 +61,6 @@ function formatTime(iso: string): string {
   return date.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })
 }
 
-// Todo par (ano, mês) entre duas datas 'YYYY-MM-DD', inclusive — usado só
-// pra saber quais meses buscar pro PDF "Controle de frequência anual"
-// (cobre o ano letivo inteiro, não um mês por vez como o PDF mensal).
 function monthsSpanned(fromIso: string, toIso: string): { year: number; month: number }[] {
   const [fromYear, fromMonth] = fromIso.split('-').map(Number)
   const [toYear, toMonth] = toIso.split('-').map(Number)
@@ -81,11 +78,7 @@ function monthsSpanned(fromIso: string, toIso: string): { year: number; month: n
   return months
 }
 
-// Colunas do PDF mensal: dias letivos já passados + qualquer dia não letivo
-// em que alguém registrou chamada mesmo assim (feriado/fim de semana pode
-// ser registrado). A classificação do dia vem pronta do backend
-// (`days[]`), nunca recalculada aqui. Função pura pra servir tanto à tela
-// quanto ao "Baixar PDF" com um dado recém-buscado.
+// Colunas do PDF mensal: dias letivos passados + dias não letivos com chamada registrada.
 function attendanceDaysForPdf(monthlyData: MonthlyAttendanceView, todayIso: string): string[] {
   return monthlyData.days
     .filter(
@@ -106,16 +99,12 @@ function nonSchoolDayNotice(schoolDay: DayClassification): string {
   return `${reason} — normalmente não há aula. Você pode registrar a chamada mesmo assim.`
 }
 
-// `null` = ainda sem marcação: a chamada começa vazia, nunca "Presente" por
-// padrão (fácil esquecer uma falta real quando tudo já vem marcado).
+// null = sem marcação: a chamada começa vazia, nunca "Presente" por padrão.
 interface DraftEntry {
   status: AttendanceStatus | null
   justification: string
 }
 
-// Frequência — duas visões da mesma aba (seção 3): "Chamada do dia" (uso
-// diário) e "Mês inteiro" (conferência/impressão), alternadas por um
-// controle no topo.
 export function AttendancePage() {
   const { classroomId = '' } = useParams()
   const { showToast } = useToast()
@@ -128,9 +117,7 @@ export function AttendancePage() {
   const [saving, setSaving] = useState(false)
   const [dayPickerOpen, setDayPickerOpen] = useState(false)
 
-  // Busca por nome + paginação padrão (seções 4 e 5 do pedido) — só afeta
-  // o que é MOSTRADO na tabela; "Salvar chamada" e "Baixar PDF" continuam
-  // usando a turma inteira, nunca só a página/filtro visível.
+  // Busca e paginação só afetam o que é mostrado; salvar e PDF usam a turma inteira.
   const [rosterSearch, setRosterSearch] = useState('')
   const [rosterPage, setRosterPage] = useState(1)
   const [rosterPageSize, setRosterPageSize] = useState(20)
@@ -152,9 +139,7 @@ export function AttendancePage() {
     isError: workspaceError,
   } = useClassroomWorkspaceContext(classroomId)
 
-  // Mesma fonte que a Avaliação BNCC usa (nunca uma segunda definição de
-  // "quando é a 2ª Etapa") — precisa pra classificar cada falta na etapa
-  // certa no PDF "Controle de frequência anual".
+  // Mesma fonte de etapas da Avaliação BNCC: classifica cada falta no PDF anual.
   const termsQuery = useQuery({
     queryKey: ['assessment-terms', academicYearId],
     queryFn: () => listAcademicTerms(academicYearId),
@@ -172,14 +157,9 @@ export function AttendancePage() {
     enabled: Boolean(classroomId) && view === 'daily',
   })
 
-  // Classificação do dia vinda pronta do backend (calendário da escola +
-  // fim de semana). Só leitura aqui: quem edita o calendário é o
-  // Coordenador, em /calendario.
   const schoolDay = dailyQuery.data?.schoolDay
 
-  // Rascunho local: parte do que já foi salvo, some ao trocar de dia — só
-  // existe até o próximo "Salvar chamada" (nada salva sozinho). Aluno sem
-  // registro salvo começa SEM marcação.
+  // Rascunho local: some ao trocar de dia; aluno sem registro começa sem marcação.
   const effectiveDrafts = useMemo(() => {
     if (drafts) return drafts
     const map = new Map<string, DraftEntry>()
@@ -230,8 +210,6 @@ export function AttendancePage() {
     })
   }
 
-  // Chamada parcial é permitida: só os alunos marcados vão pro servidor; o
-  // dia fica "incompleta" até todos terem registro.
   const handleSave = async () => {
     const items = [...effectiveDrafts.entries()].flatMap(([studentId, entry]) =>
       entry.status === null
@@ -290,9 +268,6 @@ export function AttendancePage() {
   const totalCount = effectiveDrafts.size
   const missingCount = totalCount - markedCount
 
-  // Linhas da "Chamada do dia" já resolvidas com o aluno — filtradas por
-  // nome e fatiadas pra paginação, só para o que é MOSTRADO na tabela
-  // (handleSave continua usando effectiveDrafts inteiro, nunca esta lista).
   const dailyRosterRows = useMemo(() => {
     const rows = [...effectiveDrafts.entries()]
       .map(([studentId, entry]) => ({ studentId, entry, student: studentsById.get(studentId) }))
@@ -319,9 +294,6 @@ export function AttendancePage() {
     return map
   }, [monthlyQuery.data])
 
-  // Mesma busca/paginação da "Chamada do dia", aplicada à grade mensal —
-  // só afeta as linhas mostradas; "Baixar PDF" continua usando
-  // workspaceStudents (a turma inteira), nunca esta lista filtrada.
   const monthlyRosterStudents = useMemo(() => {
     const term = rosterSearch.trim().toLowerCase()
     return term
@@ -334,10 +306,7 @@ export function AttendancePage() {
   )
 
   const [downloadingAttendancePdf, setDownloadingAttendancePdf] = useState(false)
-  // Sempre visível nas duas visões (seção 3 do pedido) — em "Chamada do
-  // dia", monthlyQuery ainda pode nunca ter sido buscada (só é `enabled`
-  // quando view === 'monthly'); refetch() ignora o `enabled` e busca na
-  // hora, então o botão funciona independente de qual visão está ativa.
+  // refetch() ignora o `enabled`: o botão funciona em qualquer visão.
   const handleDownloadAttendancePdf = async () => {
     setDownloadingAttendancePdf(true)
     try {
@@ -388,10 +357,7 @@ export function AttendancePage() {
   }
 
   const [downloadingAnnualPdf, setDownloadingAnnualPdf] = useState(false)
-  // Busca o ano letivo inteiro (não só o mês em cursor) só quando clicado —
-  // 12 meses de uma vez de cada vez que a tela abre seria desperdício.
-  // Reaproveita o cache de "Baixar mês inteiro"/grade mensal quando já
-  // existir (mesma queryKey).
+  // Busca o ano inteiro só no clique; reaproveita o cache da grade mensal (mesma queryKey).
   const handleDownloadAnnualAttendancePdf = async () => {
     const terms = termsQuery.data ?? (await termsQuery.refetch()).data
     if (!terms || terms.length === 0) {
@@ -467,9 +433,6 @@ export function AttendancePage() {
         <header className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <h1 className="text-title font-medium text-slate-dark">Frequência</h1>
           <div className="flex flex-wrap items-center gap-2">
-            {/* Busca sempre na linha do topo, com ou sem breadcrumb acima
-                (mesmo padrão de ListToolbar/Matrículas) — nunca numa linha
-                própria mais abaixo. */}
             <div className="sm:w-56">
               <Input
                 bare
@@ -503,18 +466,12 @@ export function AttendancePage() {
                 Mês inteiro
               </button>
             </div>
-            {/* Sempre visível, nas duas visões (seção 3 do pedido) — não
-                só dentro de "Mês inteiro". O PDF é sempre a grade do mês;
-                o texto muda só pra deixar isso explícito quando a visão
-                ativa já é "Mês inteiro". */}
             <DownloadPdfButton
               label={view === 'monthly' ? 'Baixar mês inteiro' : 'Baixar PDF'}
               isLoading={downloadingAttendancePdf}
               onClick={() => void handleDownloadAttendancePdf()}
             />
-            {/* Formato da planilha oficial (linha por aluno, coluna por
-                etapa + total anual) — diferente do PDF acima, que é só a
-                grade de um mês. */}
+            {/* Formato da planilha oficial (aluno × etapa + total anual). */}
             <DownloadPdfButton
               label="Controle de frequência anual"
               isLoading={downloadingAnnualPdf}
@@ -535,9 +492,6 @@ export function AttendancePage() {
                 >
                   <HiOutlineChevronLeft className="h-5 w-5" />
                 </button>
-                {/* A data abre o mês inteiro com feedback de fim de semana,
-                    feriado/recesso, sábado letivo e chamada pendente/incompleta
-                    — as setas sozinhas não mostravam nada disso. */}
                 <button
                   type="button"
                   onClick={() => setDayPickerOpen(true)}
@@ -620,13 +574,7 @@ export function AttendancePage() {
                   </p>
                 </Card>
 
-                {/* Ficha de chamada em tabela, não cards — cada linha tem
-                    altura fixa (nunca expande quando alguém falta), e
-                    Presente/Falta são uma marcação exclusiva por linha,
-                    não dois botões: clicar numa desmarca a outra. Só a
-                    marcação ativa aparece colorida; a célula oposta fica
-                    vazia (sem símbolo neutro), pra verde/vermelho baterem
-                    o olho igual numa ficha de papel. */}
+                {/* Linha de altura fixa; Presente/Falta é marcação exclusiva, só a ativa colorida. */}
                 <Card padding="none" className="overflow-x-auto">
                   <table className="w-full border-collapse text-left text-sm">
                     <thead>
@@ -646,7 +594,6 @@ export function AttendancePage() {
                     </thead>
                     <tbody>
                       {paginatedDailyRosterRows.map(({ studentId, entry, student }, index) => {
-                        // Sem marcação (null) não acende nenhuma das duas colunas.
                         const isPresent = entry.status === 'present'
                         const isAbsent = entry.status === 'absent' || entry.status === 'absent_justified'
                         return (
@@ -683,9 +630,6 @@ export function AttendancePage() {
                                   onClick={() => setDraftStatus(studentId, 'present')}
                                   className="flex h-11 w-full cursor-pointer items-center justify-center hover:bg-chalkboard-bg focus-visible:outline focus-visible:-outline-offset-2 focus-visible:outline-chalkboard"
                                 >
-                                  {/* Quadradinho tipo checkbox (item 8): contorno
-                                      sempre visível, preenchido com o símbolo só
-                                      quando marcado — nunca o ✓ solto na célula. */}
                                   <span
                                     className={cn(
                                       'flex h-6 w-6 items-center justify-center rounded border-2 text-sm leading-none transition-colors',
@@ -833,8 +777,6 @@ export function AttendancePage() {
                         Aluno
                       </th>
                       {monthDays.map((day) => {
-                        // Mesma cor do tipo do evento que no Calendário
-                        // (feriado nacional vermelho, férias verde...).
                         const colored =
                           day.event &&
                           (day.kind === 'non_instructional' || day.kind === 'extra_school_day')
@@ -852,9 +794,6 @@ export function AttendancePage() {
                           >
                             <span className="flex flex-col items-center gap-0.5">
                               {Number(day.date.slice(8, 10))}
-                              {/* Ponto no cabeçalho = chamada do dia incompleta
-                                  ou pendente — não passa despercebido que o
-                                  preenchimento ficou pela metade. */}
                               <AttendanceStatusMark
                                 status={day.attendanceStatus === 'complete' ? null : day.attendanceStatus}
                                 onColor={Boolean(colored)}

@@ -19,8 +19,6 @@ import { formatDate } from '@/utils/format'
 
 const PAGE_SIZE = 20
 
-// Rótulo de dia legível: hoje/ontem em vez da data crua, que é o que o
-// professor realmente usa para se localizar na lista.
 function dayLabel(iso: string): string {
   const date = new Date(iso)
   const today = new Date()
@@ -41,8 +39,6 @@ export function MyRecordsPage() {
     queryFn: () => listPedagogicalRecords({ page, pageSize: PAGE_SIZE }),
   })
 
-  // Uma única chamada agregada traz os alunos de todas as turmas — antes
-  // eram 1 + N requests (um por turma), o que estourava o rate limit.
   const studentsQuery = useQuery({
     queryKey: ['my-students'],
     queryFn: listAllMyStudents,
@@ -66,8 +62,6 @@ export function MyRecordsPage() {
     [studentsList],
   )
 
-  // Registros criados offline, ainda na fila — mostrados de forma otimista
-  // com selo "Pendente" até a sincronização.
   const pending = (queuedQuery.data ?? []).flatMap((entry) =>
     entry.payload.items.map((item) => ({
       key: `${entry.id}-${item.studentId}`,
@@ -78,7 +72,6 @@ export function MyRecordsPage() {
     })),
   )
 
-  // Agrupa por dia preservando a ordem que veio do backend (recordedAt desc).
   const groups = useMemo(() => {
     const byDay = new Map<string, PedagogicalRecord[]>()
     for (const record of records) {

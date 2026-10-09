@@ -145,8 +145,6 @@ describe('ClassContentPage', () => {
     await screen.findByText(/Novo conteúdo/)
     await userEvent.type(screen.getByLabelText('Atividade'), 'Rodinha de conversa')
 
-    // MultiSelect abre num dropdown ao clicar — mesmo padrão do resto do
-    // sistema (Select/MultiSelect compartilhados).
     await userEvent.click(screen.getByText('Selecione'))
     await userEvent.click(await screen.findByText('O eu, o outro e o nós'))
 
@@ -178,10 +176,7 @@ describe('ClassContentPage', () => {
     ])
 
     renderPage()
-    // A visão padrão é "Por Dia", agrupada pela semana atual — o mock de
-    // conteúdo abaixo é de uma data fixa (2026-01-01), que pode cair fora da
-    // semana corrente; "Por Campo" agrupa a MESMA lista sem esse filtro
-    // visual por dia, então é onde a asserção deve ocorrer.
+    // A data fixa do mock pode cair fora da semana atual; "Por Campo" não filtra por dia.
     await screen.findByText('Semana')
 
     await userEvent.click(screen.getByRole('button', { name: 'Por Campo' }))
@@ -190,8 +185,6 @@ describe('ClassContentPage', () => {
     expect(screen.getAllByText('O eu, o outro e o nós').length).toBeGreaterThan(0)
   })
 
-  // Seção 4 do pedido: busca por texto — não há "nome" de aluno aqui
-  // (conteúdo é por turma), então filtra a atividade descrita.
   it('filters entries by activity text', async () => {
     vi.mocked(classContentService.listClassContents).mockResolvedValue([
       {
@@ -232,8 +225,6 @@ describe('ClassContentPage', () => {
     expect(screen.getByText('Pintura com guache')).toBeInTheDocument()
   })
 
-  // PDF do conteúdo aplicado (seção 3) — mesmo componente de
-  // cabeçalho/rodapé institucional do relatório oficial.
   it('downloads the applied content as a PDF using the shared institutional header', async () => {
     vi.mocked(classContentService.listClassContents).mockResolvedValue([
       {
@@ -271,8 +262,6 @@ describe('ClassContentPage', () => {
     )
   })
 
-  // Seção 7: Coordenador em modo leitura não pode adicionar, editar nem
-  // remover conteúdo — só ver o que já foi registrado.
   it('hides every write control for a coordinator viewing read-only', async () => {
     vi.mocked(useAuth).mockReturnValue({
       status: 'authenticated',

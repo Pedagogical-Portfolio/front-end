@@ -37,8 +37,6 @@ function makeSubmission(overrides: Partial<MyReportSubmission> = {}): MyReportSu
   }
 }
 
-// Uma etapa completa — as 3 entregas (uma por bloco) que o backend sempre
-// gera juntas para um (ciclo, turma).
 function makeCycleSubmissions(
   overrides: Partial<MyReportSubmission> = {},
 ): MyReportSubmission[] {
@@ -100,7 +98,6 @@ describe('MyReportSubmissionsPage', () => {
     expect(screen.getByText('Frequência: Pendente')).toBeInTheDocument()
     expect(screen.getByText('Avaliação: Pendente')).toBeInTheDocument()
     expect(screen.getByText('Conteúdo: Pendente')).toBeInTheDocument()
-    // Nada de turma pra voltar (só uma turma, sem etapa "turma" pra este caso).
     expect(screen.queryByText('Turmas')).not.toBeInTheDocument()
   })
 
@@ -122,14 +119,12 @@ describe('MyReportSubmissionsPage', () => {
     expect(await screen.findByText('Escolha a turma')).toBeInTheDocument()
     expect(screen.getByText('Jardim I')).toBeInTheDocument()
     expect(screen.getByText('Jardim II')).toBeInTheDocument()
-    // As etapas não aparecem antes de escolher a turma.
     expect(screen.queryByText('1º Bimestre')).not.toBeInTheDocument()
 
     await userEvent.click(screen.getByText('Jardim II'))
 
     expect(await screen.findByText('Jardim II — escolha a etapa')).toBeInTheDocument()
     expect(screen.getByText('1º Bimestre')).toBeInTheDocument()
-    // A etapa da outra turma não aparece aqui.
     expect(screen.queryByText('2º Bimestre')).not.toBeInTheDocument()
 
     await userEvent.click(screen.getByText('Turmas'))

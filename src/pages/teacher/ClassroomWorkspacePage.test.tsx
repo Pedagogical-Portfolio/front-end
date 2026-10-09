@@ -71,8 +71,6 @@ beforeEach(() => {
 })
 
 describe('ClassroomWorkspacePage', () => {
-  // Seção 1/2 da especificação: só as três entregas reais do Professor
-  // ficam em primeiro plano.
   it('shows the three main tabs, linking to the right routes', async () => {
     renderPage()
 
@@ -93,8 +91,6 @@ describe('ClassroomWorkspacePage', () => {
     expect(screen.queryByText('Gerar entrega para a diretoria')).not.toBeInTheDocument()
   })
 
-  // Seção 6: telas antigas continuam existindo, só ficam fora daqui por
-  // padrão — nenhuma aparece a não ser que a config marque visible: true.
   it('does not show any legacy tab by default', async () => {
     renderPage()
     await screen.findByRole('heading', { name: 'Maternal II' })
@@ -105,10 +101,6 @@ describe('ClassroomWorkspacePage', () => {
     expect(screen.queryByText('Avaliação por situação (matriz)')).not.toBeInTheDocument()
   })
 
-  // Seção 7: Coordenador chega pela mesma tela via /turmas/:id, sem o
-  // card de Avaliação BNCC (que levaria ao formulário exclusivo do
-  // Professor), com as rotas apontando para /turmas/... e um cabeçalho
-  // identificando o professor responsável.
   it('omits the "Avaliação BNCC" card and shows the teacher name for a read-only coordinator', async () => {
     vi.mocked(useAuth).mockReturnValue({
       status: 'authenticated',

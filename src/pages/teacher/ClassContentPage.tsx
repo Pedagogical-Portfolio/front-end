@@ -79,7 +79,6 @@ function formatRangeLabel(from: Date, to: Date): string {
   return `${format(from)} a ${format(to)}`
 }
 
-// Modal "Adicionar/editar conteúdo do dia" (seção 4.3).
 function ClassContentModal({
   isOpen,
   onClose,
@@ -218,9 +217,7 @@ function ClassContentModal({
   )
 }
 
-// Conteúdo diário — sempre por turma (seção 4), nunca por aluno. Duas
-// visões da mesma lista (Por Dia / Por Campo), nunca duas buscas
-// diferentes — evita as duas visões divergirem.
+// Duas visões da mesma lista (Por Dia / Por Campo), nunca duas buscas.
 export function ClassContentPage() {
   const { classroomId = '' } = useParams()
   const { showToast } = useToast()
@@ -229,10 +226,6 @@ export function ClassContentPage() {
   const [period, setPeriod] = useState<Period>('week')
   const [groupBy, setGroupBy] = useState<'day' | 'field'>('day')
   const [cursor, setCursor] = useState(() => startOfWeek(new Date()))
-  // Busca por texto (seção 4 do pedido) — aqui não há "nome" de pessoa
-  // (o conteúdo é por turma, não por aluno), então filtra pelo texto da
-  // atividade. Só afeta o que é MOSTRADO; "Baixar PDF" continua usando
-  // contentsQuery.data inteiro, nunca esta lista filtrada.
   const [contentSearch, setContentSearch] = useState('')
   const [modalState, setModalState] = useState<{ date: string; editing: ClassContent | null } | null>(
     null,
@@ -416,9 +409,6 @@ export function ClassContentPage() {
         <header className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <h1 className="text-title font-medium text-slate-dark">Conteúdo diário</h1>
           <div className="flex flex-wrap items-center gap-2">
-            {/* Busca sempre na linha do topo, com ou sem breadcrumb acima
-                (mesmo padrão de ListToolbar/Matrículas) — nunca numa linha
-                própria mais abaixo. */}
             <div className="sm:w-56">
               <Input
                 bare
@@ -524,10 +514,6 @@ export function ClassContentPage() {
               })
               return (
                 <Card key={day} className="py-3">
-                  {/* Linha divisória + fonte maior separam o cabeçalho do
-                      dia do conteúdo registrado abaixo — antes os dois
-                      tinham o mesmo peso visual (text-sm), difícil de
-                      distinguir "isto é o dia" de "isto foi registrado". */}
                   <div className="mb-2 flex flex-wrap items-baseline justify-between gap-x-2 border-b border-chalk-dust pb-2">
                     <p className="text-base font-medium text-slate-dark capitalize">{label}</p>
                     {entries.length === 0 && (

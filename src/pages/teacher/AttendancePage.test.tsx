@@ -133,8 +133,6 @@ beforeEach(() => {
 })
 
 describe('AttendancePage', () => {
-  // Item 4 do pedido de ajustes: ninguém vem marcado como presente por
-  // padrão — fácil esquecer uma falta real quando tudo já vem resolvido.
   it('starts with no student marked and saving disabled until someone is marked', async () => {
     renderPage()
 
@@ -152,7 +150,6 @@ describe('AttendancePage', () => {
     expect(screen.getByRole('button', { name: /Salvar chamada/ })).toBeDisabled()
   })
 
-  // Decisão 1 confirmada: nada salva sozinho, só o botão explícito.
   it('marks a student as falta and saves the whole day at once via the explicit button', async () => {
     vi.mocked(attendanceService.saveDailyAttendance).mockResolvedValue({
       classroomId: 'c-1',
@@ -188,9 +185,6 @@ describe('AttendancePage', () => {
     )
   });
 
-  // Presente/Falta são mutuamente exclusivos na mesma linha da tabela — só
-  // a marcação ativa aparece; a Justificativa só existe pra quem está em
-  // falta.
   it('marking falta clears the presente mark and reveals justification only for that row', async () => {
     renderPage()
     await screen.findByText('Maria Silva')
@@ -221,15 +215,11 @@ describe('AttendancePage', () => {
     expect(
       screen.getByLabelText('Justificativa da falta de Maria Silva'),
     ).toBeInTheDocument()
-    // João continua presente, sem campo de justificativa — a mudança é só
-    // na linha da Maria.
     expect(
       screen.queryByLabelText('Justificativa da falta de João Souza'),
     ).not.toBeInTheDocument()
   })
 
-  // Seção 4 do pedido: busca por nome na Chamada do dia — só afeta o que
-  // é mostrado, nunca o que "Salvar chamada" envia (a turma inteira).
   it('filters the daily roster by student name without changing what gets saved', async () => {
     vi.mocked(attendanceService.saveDailyAttendance).mockResolvedValue({
       classroomId: 'c-1',
@@ -255,7 +245,6 @@ describe('AttendancePage', () => {
     expect(screen.getByText('Maria Silva')).toBeInTheDocument()
     expect(screen.queryByText('João Souza')).not.toBeInTheDocument()
 
-    // Mesmo filtrada pra só Maria na tela, salvar continua mandando os 2.
     await userEvent.click(screen.getByRole('button', { name: /Salvar chamada/ }))
     expect(attendanceService.saveDailyAttendance).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -267,8 +256,6 @@ describe('AttendancePage', () => {
     )
   })
 
-  // Seção 5 do pedido: paginação padrão (mesmo componente de Turmas) no
-  // rodapé da tabela.
   it('shows the standard pagination footer under the daily roster table', async () => {
     renderPage()
     await screen.findByText('Maria Silva')
@@ -294,8 +281,6 @@ describe('AttendancePage', () => {
     expect(attendanceService.getMonthlyAttendance).toHaveBeenCalled()
   })
 
-  // Seção 3 do pedido: o botão de baixar PDF fica sempre visível, mesmo
-  // em "Chamada do dia" — nunca some ao trocar de visão.
   it('keeps the download button visible on "Chamada do dia", before ever opening "Mês inteiro"', async () => {
     renderPage()
     await screen.findByText('Maria Silva')
@@ -303,9 +288,6 @@ describe('AttendancePage', () => {
     expect(screen.getByRole('button', { name: 'Baixar PDF' })).toBeInTheDocument()
   })
 
-  // O botão funciona mesmo sem nunca ter aberto "Mês inteiro" — a consulta
-  // mensal só é `enabled` naquela visão, então o clique precisa buscar os
-  // dados na hora (refetch), não depender de já estarem em cache.
   it('downloads the PDF from "Chamada do dia" directly, fetching the month on demand', async () => {
     vi.mocked(attendanceService.getMonthlyAttendance).mockResolvedValue({
       from: '2026-01-01',
@@ -327,8 +309,6 @@ describe('AttendancePage', () => {
     expect(attendanceService.getMonthlyAttendance).toHaveBeenCalled()
   })
 
-  // PDF da grade mensal (seção 3) — reaproveita o mesmo componente de
-  // cabeçalho/rodapé institucional do relatório oficial (utils/pdfDocument.ts).
   it('downloads the monthly attendance grid as a PDF using the shared institutional header', async () => {
     vi.mocked(attendanceService.getMonthlyAttendance).mockResolvedValue({
       from: '2026-01-01',
@@ -361,9 +341,6 @@ describe('AttendancePage', () => {
     expect(assessmentsService.fetchNetworkLogoDataUrl).not.toHaveBeenCalled()
   })
 
-  // Item 4 do pedido de ajustes: PDF "Controle de frequência anual" —
-  // separado do PDF mensal, cobre o ano letivo inteiro classificado por
-  // etapa (mesma fonte que a Avaliação BNCC usa).
   it('downloads the annual attendance control PDF, fetching every month spanned by the terms', async () => {
     vi.mocked(assessmentsService.listAcademicTerms).mockResolvedValue([
       { id: 'term-1', ordinal: 1, label: '1ª Etapa', startDate: '2026-02-01', endDate: '2026-02-28' },
@@ -414,8 +391,6 @@ describe('AttendancePage', () => {
     expect(annualAttendancePdf.buildAnnualAttendancePdf).not.toHaveBeenCalled()
   })
 
-  // Decisão do usuário: dia não letivo fica em destaque, mas o Professor
-  // pode registrar a chamada mesmo assim (o backend não bloqueia mais).
   it('warns about a closed day from the school calendar but still allows registering', async () => {
     vi.mocked(attendanceService.getDailyAttendance).mockResolvedValue({
       classroomId: 'c-1',
@@ -449,8 +424,6 @@ describe('AttendancePage', () => {
     expect(screen.queryByText(/normalmente não há aula/)).not.toBeInTheDocument()
   })
 
-  // Decisão do usuário: chamada parcial pode ser salva — só os marcados vão
-  // pro servidor, e o aviso deixa claro que ficou incompleta.
   it('saves only the marked students and warns that the chamada is incomplete', async () => {
     vi.mocked(attendanceService.saveDailyAttendance).mockResolvedValue({
       classroomId: 'c-1',
@@ -478,8 +451,6 @@ describe('AttendancePage', () => {
     ).toBeInTheDocument()
   })
 
-  // Item 5 do pedido: o seletor de dias mostra o que o backend classificou
-  // (feriado, fim de semana, sábado letivo, chamada incompleta/pendente).
   it('opens a month picker with holiday and incomplete-chamada feedback, and jumps to the chosen day', async () => {
     const today = new Date()
     const year = today.getFullYear()
@@ -526,8 +497,6 @@ describe('AttendancePage', () => {
     )
   })
 
-  // Seção 7 da especificação: Coordenador vê a mesma tela, sem nenhum
-  // controle de edição (nem marcar falta, nem "sem aula", nem salvar).
   it('hides every write control for a coordinator viewing read-only', async () => {
     vi.mocked(useAuth).mockReturnValue({
       status: 'authenticated',
@@ -595,8 +564,6 @@ describe('AttendancePage', () => {
 })
 
 describe('AttendancePage — legenda', () => {
-  // Item 2 do pedido: legenda com amostra visual de cada item e contraste
-  // legível, nunca só texto corrido em cinza claro.
   it('shows a legend with visual samples for symbols, day types and chamada status', async () => {
     vi.mocked(attendanceService.getMonthlyAttendance).mockResolvedValue({
       from: '2026-01-01',
