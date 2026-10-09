@@ -49,6 +49,7 @@ function buildSubmission(overrides: Partial<reportSubmissionsService.ReportSubmi
     reportCycleId: 'cycle-1',
     teacherId: 'teacher-1',
     classroomId: 'classroom-1',
+    type: 'frequencia' as const,
     status: 'submitted' as const,
     fileName: 'relatorio.pdf',
     fileSize: 1000,
@@ -100,7 +101,7 @@ beforeEach(() => {
 })
 
 describe('ClassroomReportsPage', () => {
-  it('groups submissions by classroom first, showing the teacher and a status badge per etapa', async () => {
+  it('collapses each classroom by default, showing the teacher already in the closed header', async () => {
     vi.mocked(reportSubmissionsService.listReportSubmissions).mockResolvedValue({
       data: [buildSubmission({ status: 'approved' })],
       meta: { page: 1, pageSize: 100, total: 1 },
@@ -108,10 +109,31 @@ describe('ClassroomReportsPage', () => {
 
     renderPage()
 
-    expect(await screen.findByText('Turma do Sol')).toBeInTheDocument()
+    const toggle = await screen.findByRole('button', { name: /Turma do Sol/ })
+    expect(toggle).toHaveAttribute('aria-expanded', 'false')
+    // O professor já aparece no cabeçalho fechado — não precisa expandir
+    // pra saber de qual turma se trata.
     expect(screen.getByText('Prof. Ana')).toBeInTheDocument()
+    // Os bimestres só aparecem depois de abrir o accordion.
+    expect(screen.queryByText('1º Bimestre')).not.toBeInTheDocument()
+    expect(screen.queryByText('Aprovado')).not.toBeInTheDocument()
+
+    await userEvent.click(toggle)
+
+    expect(toggle).toHaveAttribute('aria-expanded', 'true')
     expect(screen.getByText('1º Bimestre')).toBeInTheDocument()
     expect(screen.getByText('Aprovado')).toBeInTheDocument()
+  })
+
+  it('shows a pending-count badge on the closed header when there is something to review', async () => {
+    vi.mocked(reportSubmissionsService.listReportSubmissions).mockResolvedValue({
+      data: [buildSubmission({ status: 'submitted' })],
+      meta: { page: 1, pageSize: 100, total: 1 },
+    })
+
+    renderPage()
+
+    expect(await screen.findByText('1 pendente(s)')).toBeInTheDocument()
   })
 
   it('approves a submission from the classroom-grouped view', async () => {
@@ -124,7 +146,7 @@ describe('ClassroomReportsPage', () => {
     )
 
     renderPage()
-    await screen.findByText('Turma do Sol')
+    await userEvent.click(await screen.findByRole('button', { name: /Turma do Sol/ }))
 
     await userEvent.click(screen.getByRole('button', { name: 'Aprovar' }))
 
@@ -142,7 +164,7 @@ describe('ClassroomReportsPage', () => {
     )
 
     renderPage()
-    await screen.findByText('Turma do Sol')
+    await userEvent.click(await screen.findByRole('button', { name: /Turma do Sol/ }))
 
     await userEvent.click(screen.getByRole('button', { name: 'Devolver' }))
     await userEvent.type(screen.getByLabelText('Motivo da devolução'), 'Faltou o campo X.')

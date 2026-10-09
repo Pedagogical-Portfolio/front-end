@@ -3,13 +3,10 @@ import { render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { ReportCyclesPage } from './ReportCyclesPage'
-import { useAuth } from '@/hooks/useAuth'
 import * as reportCyclesService from '@/services/reportCyclesService'
 import * as academicYearsService from '@/services/academicYearsService'
-import type { AuthenticatedUser, UserRole } from '@/services/authService'
 import type { ReportCycle } from '@/services/reportCyclesService'
 
-vi.mock('@/hooks/useAuth')
 vi.mock('@/services/reportCyclesService')
 vi.mock('@/services/academicYearsService')
 
@@ -18,38 +15,35 @@ function makeCycle(overrides: Partial<ReportCycle> = {}): ReportCycle {
     id: 'c-1',
     schoolId: 'school-1',
     academicYearId: 'ay-1',
-    title: 'Relatório Bimestral 1',
+    title: '1ª Etapa',
     description: null,
-    type: 'bimonthly',
+    type: 'term',
     startDate: '2026-03-01T00:00:00.000Z',
     dueDate: '2026-03-15T00:00:00.000Z',
     status: 'open',
-    createdById: 'u-principal',
+    createdById: 'coordinator-1',
     createdAt: '2026-02-01T00:00:00.000Z',
     ...overrides,
   }
 }
 
-function renderAs(role: UserRole) {
-  const user: AuthenticatedUser = {
-    userId: 'u-1',
-    role,
-    schoolId: 'school-1',
-    mustChangePassword: false,
-  }
-  vi.mocked(useAuth).mockReturnValue({
-    status: 'authenticated',
-    user,
-    login: vi.fn(),
-    refreshSession: vi.fn(),
-    logout: vi.fn(),
-  })
+function renderPage() {
   vi.mocked(reportCyclesService.listReportCycles).mockResolvedValue({
     data: [makeCycle()],
     meta: { page: 1, pageSize: 20, total: 1 },
   })
   vi.mocked(academicYearsService.listAcademicYears).mockResolvedValue({
-    data: [{ id: 'ay-1', schoolId: 'school-1', year: 2026, startDate: '2026-02-01T00:00:00.000Z', endDate: '2026-12-15T00:00:00.000Z', status: 'active', createdAt: '2026-01-01T00:00:00.000Z' }],
+    data: [
+      {
+        id: 'ay-1',
+        schoolId: 'school-1',
+        year: 2026,
+        startDate: '2026-02-01T00:00:00.000Z',
+        endDate: '2026-12-15T00:00:00.000Z',
+        status: 'active',
+        createdAt: '2026-01-01T00:00:00.000Z',
+      },
+    ],
     meta: { page: 1, pageSize: 100, total: 1 },
   })
 
@@ -67,16 +61,14 @@ beforeEach(() => {
   vi.clearAllMocks()
 })
 
+// Ciclo de relatório nasce sozinho de cada Etapa (ReportCyclesService
+// .syncFromTerms) — não existe mais criação manual nem botão "Novo ciclo"
+// aqui, pra nenhum papel.
 describe('ReportCyclesPage', () => {
-  it('shows "Novo ciclo" only to the principal', async () => {
-    renderAs('principal')
-    expect(await screen.findByText('Relatório Bimestral 1')).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Novo ciclo' })).toBeInTheDocument()
-  })
+  it('lists the cycles already generated from the school terms, with no creation control', async () => {
+    renderPage()
 
-  it('hides "Novo ciclo" from the coordinator, who only accompanies', async () => {
-    renderAs('coordinator')
-    expect(await screen.findByText('Relatório Bimestral 1')).toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: 'Novo ciclo' })).not.toBeInTheDocument()
+    expect(await screen.findByText('1ª Etapa')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /novo ciclo/i })).not.toBeInTheDocument()
   })
 })

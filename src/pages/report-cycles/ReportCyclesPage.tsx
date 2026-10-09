@@ -1,12 +1,11 @@
 import { useEffect, useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
-import { HiOutlineClipboardDocumentCheck, HiOutlinePlus } from 'react-icons/hi2'
+import { HiOutlineClipboardDocumentCheck } from 'react-icons/hi2'
 import { Badge, Button, EmptyState } from '@/components/ui'
 import { PageContainer, PageTransition } from '@/components/layout'
 import { DataTable, type DataTableColumn } from '@/components/data/DataTable'
 import { ListToolbar } from '@/components/data/ListToolbar'
-import { useAuth } from '@/hooks/useAuth'
 import { useUrlNumberState, useUrlState } from '@/hooks/useUrlState'
 import { useTableSort } from '@/hooks/useTableSort'
 import { ApiError } from '@/services/apiClient'
@@ -31,10 +30,11 @@ const STATUS_OPTIONS = [
   { value: 'canceled', label: 'Cancelados' },
 ]
 
-// Lista de CicloRelatorio — visível ao Diretor (cria) e ao Coordenador
-// (acompanha); a distinção de RBAC é só o botão "Novo ciclo".
+// Lista de CicloRelatorio — visível ao Diretor, Coordenador e Pedagogo,
+// todos só acompanhando: o ciclo nasce sozinho de cada Etapa
+// (ReportCyclesService.syncFromTerms, seção 3 do pedido de Calendário),
+// nunca criado manualmente aqui.
 export function ReportCyclesPage() {
-  const { user } = useAuth()
   const navigate = useNavigate()
   const [page, setPage] = useUrlNumberState('page', 1)
   const [pageSize, setPageSize] = useUrlNumberState('pageSize', DEFAULT_PAGE_SIZE)
@@ -127,16 +127,6 @@ export function ReportCyclesPage() {
           statusValue={status}
           onStatusChange={setStatus}
           statusOptions={STATUS_OPTIONS}
-          action={
-            user?.role === 'principal' ? (
-              <Button
-                leftIcon={<HiOutlinePlus className="h-4 w-4" />}
-                onClick={() => navigate('/report-cycles/novo')}
-              >
-                Novo ciclo
-              </Button>
-            ) : undefined
-          }
         />
 
         {query.isError ? (
@@ -157,13 +147,11 @@ export function ReportCyclesPage() {
             emptyState={
               <EmptyState
                 icon={<HiOutlineClipboardDocumentCheck />}
-                title={status ? 'Nenhum ciclo encontrado' : 'Nenhum ciclo criado ainda'}
+                title={status ? 'Nenhum ciclo encontrado' : 'Nenhum ciclo ainda'}
                 description={
                   status
                     ? 'Ajuste o filtro de status.'
-                    : user?.role === 'principal'
-                      ? 'Crie o primeiro ciclo para começar a cobrar entregas dos professores.'
-                      : 'O Diretor ainda não criou nenhum ciclo de relatório. Quando um ciclo existir, esta tela vai listar o prazo de entrega e o status (aberto, encerrado, cancelado) de cada um, para acompanhar se os professores estão entregando em dia.'
+                    : 'O ciclo de relatório nasce sozinho junto com cada Etapa do ciclo letivo. Crie (ou confira) o ciclo letivo e suas etapas para os ciclos de relatório aparecerem aqui.'
                 }
               />
             }

@@ -1,11 +1,12 @@
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import {
   HiOutlineArrowDownTray,
   HiOutlineCheckCircle,
+  HiOutlineChevronDown,
   HiOutlineRectangleStack,
 } from 'react-icons/hi2'
-import { Badge, Button, Card, CardHeader, CardTitle, EmptyState, PencilLoader } from '@/components/ui'
+import { Badge, Button, Card, EmptyState, PencilLoader } from '@/components/ui'
 import { PageContainer, PageTransition } from '@/components/layout'
 import { ReturnReasonModal } from '@/components/data/ReturnReasonModal'
 import { useReportSubmissionReview } from '@/hooks/useReportSubmissionReview'
@@ -19,9 +20,11 @@ import {
   downloadReportSubmissionFile,
   REPORT_SUBMISSION_STATUS_LABELS,
   REPORT_SUBMISSION_STATUS_BADGE_VARIANT,
+  REPORT_SUBMISSION_TYPE_LABELS,
   type ReportSubmission,
 } from '@/services/reportSubmissionsService'
 import { formatDate } from '@/utils/format'
+import { cn } from '@/utils/cn'
 
 const LOOKUP_SIZE = 100
 const REVIEWABLE_STATUSES = new Set(['submitted', 'in_review'])
@@ -39,6 +42,19 @@ interface ClassroomGroup {
 // turmas/professores já têm relatório pronto/pendente em CADA etapa. Sem
 // endpoint novo: agrupa no cliente as mesmas entregas que já existem.
 export function ClassroomReportsPage() {
+  // Recolhida por padrão (item 2 do pedido de ajustes) — com muitas turmas,
+  // mostrar todos os bimestres de cada uma de cara vira uma lista gigante,
+  // impossível de escanear.
+  const [expandedClassroomIds, setExpandedClassroomIds] = useState<Set<string>>(new Set())
+  const toggleExpanded = (classroomId: string) => {
+    setExpandedClassroomIds((current) => {
+      const next = new Set(current)
+      if (next.has(classroomId)) next.delete(classroomId)
+      else next.add(classroomId)
+      return next
+    })
+  }
+
   const classroomsQuery = useQuery({
     queryKey: ['classrooms', 'lookup'],
     queryFn: () => listClassrooms({ pageSize: LOOKUP_SIZE }),
@@ -135,78 +151,126 @@ export function ClassroomReportsPage() {
           />
         ) : (
           <div className="flex flex-col gap-4">
-            {groups.map((group) => (
-              <Card key={group.classroomId}>
-                <CardHeader>
-                  <CardTitle icon={<HiOutlineRectangleStack />}>{group.classroomName}</CardTitle>
-                  <span className="text-sm text-slate-mid">{group.teacherName}</span>
-                </CardHeader>
+            {groups.map((group) => {
+              const isExpanded = expandedClassroomIds.has(group.classroomId)
+              const pendingCount = group.submissions.filter((submission) =>
+                REVIEWABLE_STATUSES.has(submission.status),
+              ).length
+              return (
+                <Card key={group.classroomId} padding="none">
+                  <button
+                    type="button"
+                    onClick={() => toggleExpanded(group.classroomId)}
+                    aria-expanded={isExpanded}
+                    className="flex w-full cursor-pointer items-center justify-between gap-3 p-4 text-left"
+                  >
+                    {/* Turma + professor no mesmo bloco, não "professor
+                        solto à direita" — junto dá pra bater o olho e já
+                        saber qual turma é qual mesmo com nomes parecidos
+                        (ex.: "Jardim I"/"Jardim II"). */}
+                    <span className="flex min-w-0 items-center gap-2.5">
+                      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-chalkboard-bg text-lg text-chalkboard">
+                        <HiOutlineRectangleStack />
+                      </span>
+                      <span className="min-w-0">
+                        <p className="truncate text-base font-medium text-slate-dark">
+                          {group.classroomName}
+                        </p>
+                        <p className="truncate text-sm text-slate-mid">{group.teacherName}</p>
+                      </span>
+                    </span>
+                    <span className="flex shrink-0 items-center gap-3">
+                      {pendingCount > 0 && (
+                        <Badge variant="highlight">{pendingCount} pendente(s)</Badge>
+                      )}
+                      <HiOutlineChevronDown
+                        className={cn(
+                          'h-5 w-5 text-slate-soft transition-transform',
+                          isExpanded && 'rotate-180',
+                        )}
+                      />
+                    </span>
+                  </button>
 
-                <div className="flex flex-col divide-y divide-chalk-dust">
-                  {group.submissions.map((submission) => {
-                    const cycle = cycleById.get(submission.reportCycleId)
-                    return (
-                      <div key={submission.id} className="flex flex-col gap-2 py-3 first:pt-0 last:pb-0">
-                        <div className="flex flex-wrap items-center justify-between gap-2">
-                          <div>
-                            <p className="font-medium text-slate-dark">
-                              {cycle?.title ?? 'Ciclo de relatório'}
-                            </p>
-                            {cycle && (
-                              <p className="text-xs text-slate-muted">
-                                Prazo: {formatDate(cycle.dueDate)}
-                              </p>
+                  {isExpanded && (
+                    <div className="flex flex-col divide-y divide-chalk-dust border-t border-chalk-dust px-4">
+                      {group.submissions.map((submission) => {
+                        const cycle = cycleById.get(submission.reportCycleId)
+                        return (
+                          <div
+                            key={submission.id}
+                            className="flex flex-col gap-2 py-3 first:pt-0 last:pb-0"
+                          >
+                            <div className="flex flex-wrap items-center justify-between gap-2">
+                              <div>
+                                {/* 3 blocos por ciclo agora (item 1 do
+                                    pedido de ajustes) — o tipo precisa
+                                    aparecer, senão as 3 linhas ficam
+                                    idênticas na aparência. */}
+                                <p className="flex items-center gap-2 font-medium text-slate-dark">
+                                  {cycle?.title ?? 'Ciclo de relatório'}
+                                  <Badge variant="tag">
+                                    {REPORT_SUBMISSION_TYPE_LABELS[submission.type]}
+                                  </Badge>
+                                </p>
+                                {cycle && (
+                                  <p className="text-xs text-slate-muted">
+                                    Prazo: {formatDate(cycle.dueDate)}
+                                  </p>
+                                )}
+                              </div>
+                              <Badge variant={REPORT_SUBMISSION_STATUS_BADGE_VARIANT[submission.status]}>
+                                {REPORT_SUBMISSION_STATUS_LABELS[submission.status]}
+                              </Badge>
+                            </div>
+
+                            {submission.status === 'returned' && submission.returnReason && (
+                              <p className="text-xs text-crayon-red">{submission.returnReason}</p>
+                            )}
+
+                            {submission.fileName && (
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  downloadReportSubmissionFile(submission.id, submission.fileName!)
+                                }
+                                className="inline-flex w-fit cursor-pointer items-center gap-1.5 text-sm text-chalkboard transition-colors hover:text-chalkboard-light"
+                              >
+                                <HiOutlineArrowDownTray className="h-4 w-4" />
+                                {submission.fileName}
+                              </button>
+                            )}
+
+                            {REVIEWABLE_STATUSES.has(submission.status) && (
+                              <div className="flex justify-end gap-2">
+                                <Button
+                                  variant="secondary"
+                                  size="sm"
+                                  onClick={() => setReturningId(submission.id)}
+                                >
+                                  Devolver
+                                </Button>
+                                <Button
+                                  size="sm"
+                                  leftIcon={<HiOutlineCheckCircle className="h-4 w-4" />}
+                                  isLoading={
+                                    approveMutation.isPending &&
+                                    approveMutation.variables === submission.id
+                                  }
+                                  onClick={() => approveMutation.mutate(submission.id)}
+                                >
+                                  Aprovar
+                                </Button>
+                              </div>
                             )}
                           </div>
-                          <Badge variant={REPORT_SUBMISSION_STATUS_BADGE_VARIANT[submission.status]}>
-                            {REPORT_SUBMISSION_STATUS_LABELS[submission.status]}
-                          </Badge>
-                        </div>
-
-                        {submission.status === 'returned' && submission.returnReason && (
-                          <p className="text-xs text-crayon-red">{submission.returnReason}</p>
-                        )}
-
-                        {submission.fileName && (
-                          <button
-                            type="button"
-                            onClick={() =>
-                              downloadReportSubmissionFile(submission.id, submission.fileName!)
-                            }
-                            className="inline-flex w-fit cursor-pointer items-center gap-1.5 text-sm text-chalkboard transition-colors hover:text-chalkboard-light"
-                          >
-                            <HiOutlineArrowDownTray className="h-4 w-4" />
-                            {submission.fileName}
-                          </button>
-                        )}
-
-                        {REVIEWABLE_STATUSES.has(submission.status) && (
-                          <div className="flex justify-end gap-2">
-                            <Button
-                              variant="secondary"
-                              size="sm"
-                              onClick={() => setReturningId(submission.id)}
-                            >
-                              Devolver
-                            </Button>
-                            <Button
-                              size="sm"
-                              leftIcon={<HiOutlineCheckCircle className="h-4 w-4" />}
-                              isLoading={
-                                approveMutation.isPending && approveMutation.variables === submission.id
-                              }
-                              onClick={() => approveMutation.mutate(submission.id)}
-                            >
-                              Aprovar
-                            </Button>
-                          </div>
-                        )}
-                      </div>
-                    )
-                  })}
-                </div>
-              </Card>
-            ))}
+                        )
+                      })}
+                    </div>
+                  )}
+                </Card>
+              )
+            })}
           </div>
         )}
 

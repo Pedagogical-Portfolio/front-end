@@ -8,6 +8,7 @@ import { MyReportSubmissionsPage } from './MyReportSubmissionsPage'
 import * as myReportSubmissionsService from '@/services/myReportSubmissionsService'
 import * as myClassroomsService from '@/services/myClassroomsService'
 import type { MyReportSubmission } from '@/services/myReportSubmissionsService'
+import type { ReportSubmissionType } from '@/services/reportSubmissionsService'
 
 vi.mock('@/services/myReportSubmissionsService')
 vi.mock('@/services/myClassroomsService')
@@ -19,6 +20,7 @@ function makeSubmission(overrides: Partial<MyReportSubmission> = {}): MyReportSu
     reportCycleId: 'cycle-1',
     teacherId: 'teacher-1',
     classroomId: 'classroom-1',
+    type: 'frequencia',
     status: 'pending',
     fileName: null,
     fileSize: null,
@@ -33,6 +35,15 @@ function makeSubmission(overrides: Partial<MyReportSubmission> = {}): MyReportSu
     reportCycleDueDate: '2026-12-01T00:00:00.000Z',
     ...overrides,
   }
+}
+
+// Uma etapa completa — as 3 entregas (uma por bloco) que o backend sempre
+// gera juntas para um (ciclo, turma).
+function makeCycleSubmissions(
+  overrides: Partial<MyReportSubmission> = {},
+): MyReportSubmission[] {
+  const types: ReportSubmissionType[] = ['frequencia', 'avaliacao', 'conteudo']
+  return types.map((type) => makeSubmission({ id: `sub-${type}`, type, ...overrides }))
 }
 
 function renderPage() {
@@ -61,91 +72,160 @@ beforeEach(() => {
         status: 'active',
         createdAt: '2026-01-01T00:00:00.000Z',
       },
+      {
+        id: 'classroom-2',
+        name: 'Jardim I',
+        academicYearId: 'ay-1',
+        schoolId: 'school-1',
+        dailyLogEnabled: false,
+        status: 'active',
+        createdAt: '2026-01-01T00:00:00.000Z',
+      },
     ],
-    meta: { page: 1, pageSize: 100, total: 1 },
+    meta: { page: 1, pageSize: 100, total: 2 },
   })
 })
 
 describe('MyReportSubmissionsPage', () => {
-  it('lists each submission with its cycle, classroom and status', async () => {
+  it('with a single turma, skips straight to the etapa cards showing the 3-block panorama', async () => {
     vi.mocked(myReportSubmissionsService.listMyReportSubmissions).mockResolvedValue({
-      data: [makeSubmission()],
-      meta: { page: 1, pageSize: 100, total: 1 },
+      data: makeCycleSubmissions(),
+      meta: { page: 1, pageSize: 100, total: 3 },
     })
 
     renderPage()
 
-    expect(await screen.findByText('1º Bimestre')).toBeInTheDocument()
-    expect(screen.getByText('Jardim II')).toBeInTheDocument()
-    expect(screen.getByText('Pendente')).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Enviar relatório' })).toBeInTheDocument()
+    expect(await screen.findByText('Jardim II — escolha a etapa')).toBeInTheDocument()
+    expect(screen.getByText('1º Bimestre')).toBeInTheDocument()
+    expect(screen.getByText('Frequência: Pendente')).toBeInTheDocument()
+    expect(screen.getByText('Avaliação: Pendente')).toBeInTheDocument()
+    expect(screen.getByText('Conteúdo: Pendente')).toBeInTheDocument()
+    // Nada de turma pra voltar (só uma turma, sem etapa "turma" pra este caso).
+    expect(screen.queryByText('Turmas')).not.toBeInTheDocument()
   })
 
-  it('shows the return reason and lets the teacher upload a replacement file', async () => {
+  it('with more than one turma with deliveries, shows turma cards first, grouped correctly', async () => {
+    vi.mocked(myReportSubmissionsService.listMyReportSubmissions).mockResolvedValue({
+      data: [
+        ...makeCycleSubmissions({ classroomId: 'classroom-1' }),
+        ...makeCycleSubmissions({
+          classroomId: 'classroom-2',
+          reportCycleId: 'cycle-2',
+          reportCycleTitle: '2º Bimestre',
+        }),
+      ],
+      meta: { page: 1, pageSize: 100, total: 6 },
+    })
+
+    renderPage()
+
+    expect(await screen.findByText('Escolha a turma')).toBeInTheDocument()
+    expect(screen.getByText('Jardim I')).toBeInTheDocument()
+    expect(screen.getByText('Jardim II')).toBeInTheDocument()
+    // As etapas não aparecem antes de escolher a turma.
+    expect(screen.queryByText('1º Bimestre')).not.toBeInTheDocument()
+
+    await userEvent.click(screen.getByText('Jardim II'))
+
+    expect(await screen.findByText('Jardim II — escolha a etapa')).toBeInTheDocument()
+    expect(screen.getByText('1º Bimestre')).toBeInTheDocument()
+    // A etapa da outra turma não aparece aqui.
+    expect(screen.queryByText('2º Bimestre')).not.toBeInTheDocument()
+
+    await userEvent.click(screen.getByText('Turmas'))
+    expect(await screen.findByText('Escolha a turma')).toBeInTheDocument()
+  })
+
+  it('opens the 3 delivery blocks only after choosing the etapa', async () => {
+    vi.mocked(myReportSubmissionsService.listMyReportSubmissions).mockResolvedValue({
+      data: makeCycleSubmissions(),
+      meta: { page: 1, pageSize: 100, total: 3 },
+    })
+
+    renderPage()
+    await screen.findByText('1º Bimestre')
+    expect(screen.queryByRole('button', { name: 'Enviar relatório' })).not.toBeInTheDocument()
+
+    await userEvent.click(screen.getByText('1º Bimestre'))
+
+    expect(await screen.findAllByRole('button', { name: 'Enviar relatório' })).toHaveLength(3)
+    expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent('1º Bimestre')
+
+    await userEvent.click(screen.getByText('Etapas'))
+    expect(await screen.findByText('Jardim II — escolha a etapa')).toBeInTheDocument()
+  })
+
+  it('shows the return reason on the affected block and lets the teacher upload a replacement file to it', async () => {
     vi.mocked(myReportSubmissionsService.listMyReportSubmissions).mockResolvedValue({
       data: [
         makeSubmission({
+          id: 'sub-frequencia',
+          type: 'frequencia',
           status: 'returned',
           returnReason: 'Faltou assinatura da coordenação.',
         }),
+        makeSubmission({ id: 'sub-avaliacao', type: 'avaliacao' }),
+        makeSubmission({ id: 'sub-conteudo', type: 'conteudo' }),
       ],
-      meta: { page: 1, pageSize: 100, total: 1 },
+      meta: { page: 1, pageSize: 100, total: 3 },
     })
     vi.mocked(myReportSubmissionsService.uploadMyReportSubmissionFile).mockResolvedValue(
       makeSubmission({ status: 'submitted', fileName: 'relatorio-v2.pdf' }),
     )
 
     renderPage()
+    await userEvent.click(await screen.findByText('1º Bimestre'))
 
     expect(await screen.findByText('Faltou assinatura da coordenação.')).toBeInTheDocument()
 
     const file = new File(['conteudo'], 'relatorio-v2.pdf', { type: 'application/pdf' })
-    const input = screen.getByLabelText('Enviar arquivo para 1º Bimestre')
+    const input = screen.getByLabelText('Enviar arquivo de Frequência')
     await userEvent.upload(input, file)
 
     expect(myReportSubmissionsService.uploadMyReportSubmissionFile).toHaveBeenCalledWith(
-      'sub-1',
+      'sub-frequencia',
       file,
       undefined,
     )
   })
 
-  it('sends the typed observation along with the file', async () => {
+  it('sends the typed observation along with the file, for the specific block', async () => {
     vi.mocked(myReportSubmissionsService.listMyReportSubmissions).mockResolvedValue({
-      data: [makeSubmission()],
-      meta: { page: 1, pageSize: 100, total: 1 },
+      data: makeCycleSubmissions(),
+      meta: { page: 1, pageSize: 100, total: 3 },
     })
     vi.mocked(myReportSubmissionsService.uploadMyReportSubmissionFile).mockResolvedValue(
       makeSubmission({ status: 'submitted', fileName: 'relatorio.pdf' }),
     )
 
     renderPage()
+    await userEvent.click(await screen.findByText('1º Bimestre'))
 
-    const notesField = await screen.findByLabelText('Observação para quem revisa (opcional)')
+    const notesField = screen.getAllByLabelText('Observação para quem revisa (opcional)')[1]
     await userEvent.type(notesField, 'Atraso justificado por licença médica.')
 
     const file = new File(['conteudo'], 'relatorio.pdf', { type: 'application/pdf' })
-    const input = screen.getByLabelText('Enviar arquivo para 1º Bimestre')
+    const input = screen.getByLabelText('Enviar arquivo de Avaliação')
     await userEvent.upload(input, file)
 
     expect(myReportSubmissionsService.uploadMyReportSubmissionFile).toHaveBeenCalledWith(
-      'sub-1',
+      'sub-avaliacao',
       file,
       'Atraso justificado por licença médica.',
     )
   })
 
-  it('does not offer an upload action once the submission is approved', async () => {
+  it('does not offer an upload action for a block once it is approved', async () => {
     vi.mocked(myReportSubmissionsService.listMyReportSubmissions).mockResolvedValue({
-      data: [makeSubmission({ status: 'approved', fileName: 'relatorio.pdf' })],
-      meta: { page: 1, pageSize: 100, total: 1 },
+      data: makeCycleSubmissions({ status: 'approved', fileName: 'relatorio.pdf' }),
+      meta: { page: 1, pageSize: 100, total: 3 },
     })
 
     renderPage()
+    await userEvent.click(await screen.findByText('1º Bimestre'))
 
-    expect(await screen.findByText('Aprovado')).toBeInTheDocument()
+    expect(await screen.findAllByText('relatorio.pdf')).toHaveLength(3)
     expect(screen.queryByRole('button', { name: /Enviar/ })).not.toBeInTheDocument()
-    expect(screen.getByText('relatorio.pdf')).toBeInTheDocument()
   })
 
   it('shows an empty state when there is nothing to deliver yet', async () => {
@@ -159,15 +239,15 @@ describe('MyReportSubmissionsPage', () => {
     expect(await screen.findByText('Nenhum relatório para entregar')).toBeInTheDocument()
   })
 
-  it('flags a still-pending submission as "Atrasado" once its cycle due date has passed', async () => {
+  it('flags a still-pending block as "Atrasado" already on the etapa card panorama', async () => {
     vi.mocked(myReportSubmissionsService.listMyReportSubmissions).mockResolvedValue({
-      data: [makeSubmission({ reportCycleDueDate: '2020-01-01T00:00:00.000Z' })],
-      meta: { page: 1, pageSize: 100, total: 1 },
+      data: makeCycleSubmissions({ reportCycleDueDate: '2020-01-01T00:00:00.000Z' }),
+      meta: { page: 1, pageSize: 100, total: 3 },
     })
 
     renderPage()
 
-    expect(await screen.findByText('Atrasado')).toBeInTheDocument()
-    expect(screen.queryByText('Pendente')).not.toBeInTheDocument()
+    expect(await screen.findByText('Frequência: Atrasado')).toBeInTheDocument()
+    expect(screen.queryByText('Frequência: Pendente')).not.toBeInTheDocument()
   })
 })

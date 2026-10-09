@@ -33,6 +33,7 @@ import {
   downloadReportSubmissionFile,
   REPORT_SUBMISSION_STATUS_LABELS,
   REPORT_SUBMISSION_STATUS_BADGE_VARIANT,
+  REPORT_SUBMISSION_TYPE_LABELS,
   type ReportSubmission,
   type ReportSubmissionStatus,
 } from '@/services/reportSubmissionsService'
@@ -158,6 +159,11 @@ export function ReportCycleDetailPage() {
           </p>
         </div>
       ),
+    },
+    {
+      key: 'type',
+      header: 'Bloco',
+      render: (item) => <Badge variant="tag">{REPORT_SUBMISSION_TYPE_LABELS[item.type]}</Badge>,
     },
     {
       key: 'status',
