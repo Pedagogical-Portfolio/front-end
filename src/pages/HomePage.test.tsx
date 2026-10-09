@@ -62,7 +62,7 @@ beforeEach(() => {
 })
 
 describe('HomePage', () => {
-  it('shows the teacher cards, including Comunicados now that the screen exists', () => {
+  it('shows the teacher cards in menu order, without the hidden records cards', () => {
     vi.mocked(myClassroomsService.listAllMyStudents).mockResolvedValue([])
     vi.mocked(announcementsService.listAnnouncements).mockResolvedValue({
       data: [],
@@ -75,10 +75,18 @@ describe('HomePage', () => {
 
     renderAs('teacher')
 
-    expect(screen.getByText('Novo registro')).toBeInTheDocument()
-    expect(screen.getByText('Minhas turmas')).toBeInTheDocument()
-    expect(screen.getByText('Meus registros')).toBeInTheDocument()
-    expect(screen.getByText('Meus relatórios')).toBeInTheDocument()
+    expect(screen.queryByText('Novo registro')).not.toBeInTheDocument()
+    expect(screen.queryByText('Meus registros')).not.toBeInTheDocument()
+
+    const cardTitles = screen
+      .getAllByRole('link')
+      .map((link) => link.textContent ?? '')
+      .filter((text) => /Minhas turmas|Meus relatórios|Comunicados/.test(text))
+    expect(cardTitles.map((text) => text.match(/Minhas turmas|Meus relatórios|Comunicados/)?.[0])).toEqual([
+      'Minhas turmas',
+      'Meus relatórios',
+      'Comunicados',
+    ])
 
     const comunicadosLink = screen.getByText('Comunicados').closest('a')
     expect(comunicadosLink).toHaveAttribute('href', '/comunicados')

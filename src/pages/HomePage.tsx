@@ -33,6 +33,7 @@ import { listEnrollments } from '@/services/enrollmentsService'
 import { fetchReportSubmissionStats } from '@/services/reportSubmissionsService'
 import { listMyReportSubmissions, type MyReportSubmission } from '@/services/myReportSubmissionsService'
 import { findBirthdaysThisWeek, findBirthdaysToday } from '@/utils/birthdays'
+import { RECORDS_FEATURE_ENABLED } from '@/utils/featureFlags'
 
 const SETUP_CHECKLIST_DISMISSED_KEY = 'pp.setup-checklist-dismissed'
 
@@ -226,30 +227,28 @@ function TeacherHome() {
       )}
       <TodayHighlights items={highlights} />
       <div className={GRID_CLASSES}>
-        <NavCard
-          to="/registros/novo"
-          icon={<HiOutlinePencilSquare />}
-          title="Novo registro"
-          description="Registrar observação pedagógica"
-        />
+        {RECORDS_FEATURE_ENABLED && (
+          <NavCard
+            to="/registros/novo"
+            icon={<HiOutlinePencilSquare />}
+            title="Novo registro"
+            description="Registrar observação pedagógica"
+          />
+        )}
         <NavCard
           to="/my-classrooms"
           icon={<HiOutlineRectangleStack />}
           title="Minhas turmas"
           description="Alunos e turmas vigentes"
         />
-        <NavCard
-          to="/records"
-          icon={<HiOutlineBookOpen />}
-          title="Meus registros"
-          description="Observações já registradas"
-        />
-        <NavCard
-          to="/comunicados"
-          icon={<HiOutlineBell />}
-          title="Comunicados"
-          description="Avisos para suas turmas"
-        />
+        {RECORDS_FEATURE_ENABLED && (
+          <NavCard
+            to="/records"
+            icon={<HiOutlineBookOpen />}
+            title="Meus registros"
+            description="Observações já registradas"
+          />
+        )}
         <NavCard
           to="/meus-relatorios"
           icon={<HiOutlineClipboardDocumentCheck />}
@@ -258,6 +257,12 @@ function TeacherHome() {
           badge={
             awaitingMyAction > 0 ? <Badge variant="highlight">{awaitingMyAction}</Badge> : undefined
           }
+        />
+        <NavCard
+          to="/comunicados"
+          icon={<HiOutlineBell />}
+          title="Comunicados"
+          description="Avisos para suas turmas"
         />
       </div>
     </>

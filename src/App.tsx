@@ -22,7 +22,7 @@ import { AcademicYearsPage } from '@/pages/coordinator/AcademicYearsPage'
 import { AcademicYearDetailPage } from '@/pages/coordinator/AcademicYearDetailPage'
 import { ClassroomsPage } from '@/pages/coordinator/ClassroomsPage'
 import { GuardianLinksPage } from '@/pages/coordinator/GuardianLinksPage'
-import { GUARDIAN_FEATURE_ENABLED } from '@/utils/featureFlags'
+import { GUARDIAN_FEATURE_ENABLED, RECORDS_FEATURE_ENABLED } from '@/utils/featureFlags'
 import { AnnouncementsPage } from '@/pages/coordinator/AnnouncementsPage'
 import { AnnouncementFormPage } from '@/pages/coordinator/AnnouncementFormPage'
 import { UsersPage } from '@/pages/coordinator/UsersPage'
@@ -186,9 +186,13 @@ function App() {
                   path="/turmas/:classroomId/conteudo-diario"
                   element={<ClassContentPage />}
                 />
-                <Route path="/records" element={<MyRecordsPage />} />
-                <Route path="/registros/novo" element={<NewRecordPage />} />
-                <Route path="/registros/:recordId/editar" element={<EditRecordPage />} />
+                {RECORDS_FEATURE_ENABLED && (
+                  <>
+                    <Route path="/records" element={<MyRecordsPage />} />
+                    <Route path="/registros/novo" element={<NewRecordPage />} />
+                    <Route path="/registros/:recordId/editar" element={<EditRecordPage />} />
+                  </>
+                )}
                 <Route path="/relatorio/:studentId" element={<StudentReportPage />} />
                 <Route
                   path="/avaliacao/:studentId/relatorio"
