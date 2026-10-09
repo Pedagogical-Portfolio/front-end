@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react'
 
-// Reflete navigator.onLine e reage aos eventos online/offline do browser.
 export function useOnlineStatus(): boolean {
   const [isOnline, setIsOnline] = useState(
     typeof navigator === 'undefined' ? true : navigator.onLine,

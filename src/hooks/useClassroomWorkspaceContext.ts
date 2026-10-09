@@ -19,13 +19,7 @@ export interface ClassroomWorkspaceContext {
   isError: boolean
 }
 
-// Resolve turma/professor/alunos de duas formas, dependendo de quem está
-// olhando (seção 7 da especificação: mesmo espaço de trabalho, Professor
-// edita, Coordenador só lê). O Professor usa as rotas /my-classrooms/*,
-// já escopadas nele mesmo; o Coordenador não tem acesso a elas (são
-// teacher-only), então resolve pelas próprias telas de gestão (Turmas,
-// Atribuições, Equipe, Alunos) — mais chamadas, mas nenhuma rota nova no
-// backend só pra isso.
+// O Professor usa /my-classrooms/*; o Coordenador não acessa essas rotas e resolve pelas telas de gestão (só leitura).
 export function useClassroomWorkspaceContext(classroomId: string): ClassroomWorkspaceContext {
   const { user } = useAuth()
   const isTeacher = user?.role === 'teacher'
@@ -115,9 +109,6 @@ export function useClassroomWorkspaceContext(classroomId: string): ClassroomWork
   }
 }
 
-// Reaproveitado pelas várias telas do espaço de trabalho pra montar o
-// prefixo de rota certo (Professor: /my-classrooms, Coordenador: /turmas)
-// sem cada uma decidir isso do zero.
 export function classroomWorkspaceBasePath(isReadOnly: boolean, classroomId: string): string {
   return isReadOnly ? `/turmas/${classroomId}` : `/my-classrooms/${classroomId}`
 }

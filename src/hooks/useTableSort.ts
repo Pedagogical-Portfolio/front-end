@@ -6,19 +6,7 @@ export interface TableSortState {
   direction: 'asc' | 'desc'
 }
 
-// Ordenação de tabela persistida na URL (mesmo motivo de useUrlState:
-// sobrevive a voltar/recarregar a página) — clicar na mesma coluna inverte a
-// direção, clicar numa coluna nova sempre começa em 'asc'.
-//
-// `sortBy` e `sortOrder` são escritos numa ÚNICA chamada de
-// `setSearchParams`, não duas (uma por parâmetro via useUrlState) — o
-// `setSearchParams` do react-router monta o próximo valor a partir do
-// `location.search` já capturado na renderização atual; duas chamadas
-// sequenciais no mesmo clique competem pela mesma base desatualizada, e a
-// segunda (com `replace: true`) apaga o que a primeira acabou de gravar.
-// Foi exatamente esse race que deixava a ordenação "sem efeito" ao clicar
-// numa coluna nova (só reordenar a mesma coluna, um único `setSearchParams`,
-// funcionava).
+// sortBy e sortOrder num único setSearchParams: duas chamadas no mesmo clique competem e a segunda apaga a primeira.
 export function useTableSort(defaultKey: string) {
   const [searchParams, setSearchParams] = useSearchParams()
   const key = searchParams.get('sortBy') ?? defaultKey

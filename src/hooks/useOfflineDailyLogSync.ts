@@ -7,9 +7,6 @@ import {
 
 export const DAILY_LOG_OFFLINE_QUEUE_KEY = ['offline-daily-log-queue']
 
-// Sincroniza a fila do Relatório Diário criado offline — mesmo mecanismo do
-// registro pedagógico (useOfflineRecordSync), reaproveitado via
-// useOfflineBatchSync.
 export function useOfflineDailyLogSync(): { pendingCount: number } {
   return useOfflineBatchSync({
     queryKey: DAILY_LOG_OFFLINE_QUEUE_KEY,

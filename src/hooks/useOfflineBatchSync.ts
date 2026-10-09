@@ -10,17 +10,11 @@ export interface UseOfflineBatchSyncOptions<TPayload> {
   listQueued: () => Promise<QueuedWrite<TPayload>[]>
   removeQueued: (id: string) => Promise<void>
   submit: (payload: TPayload) => Promise<unknown>
-  // Quantas "unidades" (ex.: alunos do lote) um payload representa — só
-  // para a mensagem final de sucesso ("N sincronizado(s)").
   countItems: (payload: TPayload) => number
   invalidateKeys: unknown[][]
   successMessage: (count: number) => string
 }
 
-// Extraído do mecanismo que sincronizava só o registro pedagógico offline —
-// generalizado para o Relatório Diário reaproveitar a mesma lógica de
-// reenvio (retry até ficar online, descarta em erro de aplicação, para em
-// erro de rede) sem duplicá-la.
 export function useOfflineBatchSync<TPayload>(
   options: UseOfflineBatchSyncOptions<TPayload>,
 ): { pendingCount: number } {
@@ -47,8 +41,7 @@ export function useOfflineBatchSync<TPayload>(
           syncedCount += options.countItems(entry.payload)
         } catch (error) {
           if (error instanceof ApiError) {
-            // Erro de aplicação (não de rede): remover evita travar a fila
-            // reenviando eternamente um lote que o servidor sempre recusa.
+            // Erro de aplicação: remove, senão a fila reenviaria para sempre um lote que o servidor recusa.
             await options.removeQueued(entry.id)
           } else {
             break // provável falta de rede — tenta de novo no próximo online

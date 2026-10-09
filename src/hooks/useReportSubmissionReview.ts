@@ -4,10 +4,6 @@ import { useToast } from '@/hooks/useToast'
 import { ApiError } from '@/services/apiClient'
 import { approveReportSubmission, returnReportSubmission } from '@/services/reportSubmissionsService'
 
-// Mutações de aprovar/devolver entrega de relatório, compartilhadas entre
-// ReportCycleDetailPage (visão por ciclo, já existente) e ClassroomReportsPage
-// (visão por turma) — extraído pra não duplicar toast/invalidação/estado do
-// modal de motivo em dois lugares.
 export function useReportSubmissionReview(invalidateKey: unknown[]) {
   const { showToast } = useToast()
   const queryClient = useQueryClient()
@@ -19,10 +15,7 @@ export function useReportSubmissionReview(invalidateKey: unknown[]) {
   const invalidate = () => queryClient.invalidateQueries({ queryKey: invalidateKey })
 
   const approveMutation = useMutation({
-    // Envolvida numa arrow function (não a função do serviço direto) —
-    // mesmo padrão do resto do sistema; React Query chama mutationFn com
-    // um 2º argumento de contexto que vazaria pra approveReportSubmission
-    // se ela fosse passada crua aqui.
+    // Arrow function: o React Query passa um 2º argumento de contexto que vazaria para o serviço.
     mutationFn: (id: string) => approveReportSubmission(id),
     onSuccess: () => {
       showToast({ message: 'Relatório aprovado.', variant: 'success' })

@@ -59,9 +59,6 @@ describe('useValidatedSelection', () => {
     expect(setCurrentId).not.toHaveBeenCalled()
   })
 
-  // Modo de lote da avaliação (AssessmentFillPage): não existe um único
-  // "aluno atual" pra validar, então a tela desliga a validação em vez de
-  // forçar um id que não faz sentido ali.
   it('does nothing when disabled, even with an invalid current id', () => {
     const setCurrentId = vi.fn()
     render(

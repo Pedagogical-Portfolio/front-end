@@ -51,9 +51,6 @@ describe('useDismissOnOutsideOrEscape', () => {
     expect(onDismiss).not.toHaveBeenCalled()
   })
 
-  // Prova que o callback não fica preso a um closure velho quando o
-  // componente pai re-renderiza com uma nova função inline (o caso comum de
-  // `onDismiss={() => setIsOpen(false)}`) enquanto o popover segue aberto.
   it('always calls the latest onDismiss, even if it changes identity while still open', async () => {
     const firstDismiss = vi.fn()
     const secondDismiss = vi.fn()

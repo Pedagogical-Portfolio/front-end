@@ -1,8 +1,5 @@
 import { useMemo, useState } from 'react'
 
-// Seleção em lote por checkbox (turma/diário: tocar direto age só num item;
-// "Selecionar vários" liga o modo de lote para aplicar uma ação a vários de
-// uma vez) — mesmo padrão repetido em ClassroomStudentsPage e DailyLogPage.
 export function useSelectionMode() {
   const [selectionMode, setSelectionMode] = useState(false)
   const [selected, setSelected] = useState<Set<string>>(new Set())

@@ -7,10 +7,7 @@ import {
 
 export const OFFLINE_QUEUE_KEY = ['offline-record-queue']
 
-// Sincroniza a fila de registros pedagógicos criados offline. Montado uma
-// vez no shell autenticado: sempre que estiver online e houver itens na
-// fila, reenvia cada lote (o backend deduplica por offlineId, então reenvio
-// é seguro) e remove da fila ao concluir.
+// O backend deduplica por offlineId, então reenviar é seguro.
 export function useOfflineRecordSync(): { pendingCount: number } {
   return useOfflineBatchSync({
     queryKey: OFFLINE_QUEUE_KEY,

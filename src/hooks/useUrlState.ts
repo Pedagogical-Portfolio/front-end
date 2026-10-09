@@ -1,12 +1,7 @@
 import { useCallback } from 'react'
 import { useSearchParams } from 'react-router-dom'
 
-// Filtro/paginação de lista persistido na URL, não em `useState` solto —
-// sem isso, filtrar "Ativos" numa lista, abrir um item e voltar apagava o
-// filtro (o `useState` reinicia a cada montagem da página). `replace: true`
-// evita empilhar uma entrada de histórico por tecla digitada ou clique de
-// filtro — só a navegação "de verdade" (trocar de tela) deveria voltar com
-// o botão Voltar do navegador.
+// Na URL para o filtro sobreviver a abrir um item e voltar; replace evita uma entrada de histórico por tecla.
 export function useUrlState(key: string, defaultValue = '') {
   const [searchParams, setSearchParams] = useSearchParams()
   const value = searchParams.get(key) ?? defaultValue

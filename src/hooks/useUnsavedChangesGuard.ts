@@ -1,12 +1,6 @@
 import { useEffect } from 'react'
 
-// Avisa antes de fechar a aba/atualizar a página com alterações não
-// salvas. Não cobre navegação INTERNA: este app usa o roteador clássico
-// (`<BrowserRouter>`), e o bloqueio de navegação do react-router
-// (`useBlocker`) só funciona com o data router — migrar todo o roteamento
-// só por isso seria desproporcional. Os botões "Cancelar"/"Voltar" de cada
-// formulário chamam `confirmDiscard` antes de navegar, cobrindo o caminho
-// mais comum de perda de trabalho sem precisar dessa migração.
+// Só cobre fechar/recarregar a aba: useBlocker exige o data router; os botões de saída chamam confirmDiscard.
 export function useUnsavedChangesGuard(isDirty: boolean) {
   useEffect(() => {
     if (!isDirty) return
@@ -19,8 +13,6 @@ export function useUnsavedChangesGuard(isDirty: boolean) {
   }, [isDirty])
 }
 
-// Chamar antes de qualquer navegação programática (botão "Cancelar",
-// "Voltar", breadcrumb) num formulário com alterações não salvas.
 export function confirmDiscard(isDirty: boolean): boolean {
   return (
     !isDirty ||
