@@ -8,6 +8,7 @@ import { useDismissOnOutsideOrEscape } from '@/hooks/useDismissOnOutsideOrEscape
 export interface MobileHeaderProps {
   sectionLabel: string
   userName?: string
+  roleLabel?: string
   onChangePasswordClick?: () => void
   onLogoutClick?: () => void
 }
@@ -15,6 +16,7 @@ export interface MobileHeaderProps {
 export function MobileHeader({
   sectionLabel,
   userName,
+  roleLabel,
   onChangePasswordClick,
   onLogoutClick,
 }: MobileHeaderProps) {
@@ -54,6 +56,10 @@ export function MobileHeader({
                   transition={{ duration: 0.12, ease: 'easeOut' }}
                   className="absolute top-full right-0 z-40 mt-2 w-48 overflow-hidden rounded-lg border-soft border-chalk-dust bg-white py-1 shadow-soft"
                 >
+                  <div className="border-b border-chalk-dust px-3 pt-1 pb-2">
+                    <p className="truncate text-sm font-medium text-slate-dark">{userName}</p>
+                    {roleLabel && <p className="text-xs text-slate-mid">{roleLabel}</p>}
+                  </div>
                   <button
                     type="button"
                     onClick={() => {

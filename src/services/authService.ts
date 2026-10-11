@@ -9,8 +9,18 @@ export type UserRole =
   | 'principal'
   | 'pedagogue'
 
+export const ROLE_LABELS: Record<UserRole, string> = {
+  teacher: 'Professor',
+  guardian: 'Responsável',
+  coordinator: 'Coordenador',
+  support: 'Suporte',
+  principal: 'Diretor',
+  pedagogue: 'Pedagogo',
+}
+
 export interface AuthenticatedUser {
   userId: string
+  name?: string
   role: UserRole
   schoolId: string | null
   mustChangePassword: boolean

@@ -1,35 +1,66 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { Outlet, useLocation, useNavigate } from 'react-router-dom'
-import { HiAcademicCap, HiArrowRightOnRectangle, HiOutlineKey } from 'react-icons/hi2'
+import {
+  HiAcademicCap,
+  HiArrowRightOnRectangle,
+  HiOutlineEllipsisHorizontalCircle,
+  HiOutlineKey,
+} from 'react-icons/hi2'
 import { Sidebar } from './Sidebar'
 import { BottomNavigation } from './BottomNavigation'
 import { MobileHeader } from './MobileHeader'
+import { MoreNavigationSheet } from './MoreNavigationSheet'
 import { NotificationBell } from './NotificationBell'
 import { Avatar, ConfirmDialog, FontSizeControl } from '@/components/ui'
 import { useAuth } from '@/hooks/useAuth'
+import { ROLE_LABELS } from '@/services/authService'
 import { useOfflineRecordSync } from '@/hooks/useOfflineRecordSync'
 import { useOfflineDailyLogSync } from '@/hooks/useOfflineDailyLogSync'
-import { HOME_ENTRY, NAV_BY_ROLE, activeKeyFor } from './navigation'
+import { HOME_ENTRY, NAV_BY_ROLE, activeKeyFor, splitMobileEntries } from './navigation'
+
+const MORE_KEY = 'more'
 
 export function AppLayout() {
   const { user, logout } = useAuth()
   const location = useLocation()
   const navigate = useNavigate()
   const [confirmingLogout, setConfirmingLogout] = useState(false)
+  const [moreOpen, setMoreOpen] = useState(false)
+  const bottomNavRef = useRef<HTMLDivElement>(null)
   const { pendingCount: pendingRecordCount } = useOfflineRecordSync()
   const { pendingCount: pendingDailyLogCount } = useOfflineDailyLogSync()
   const pendingCount = pendingRecordCount + pendingDailyLogCount
 
   const entries = useMemo(() => (user ? NAV_BY_ROLE[user.role] : [HOME_ENTRY]), [user])
-  // A bottom navigation comporta no máximo 4 itens.
-  const mobileEntries = useMemo(() => entries.slice(0, 4), [entries])
+  const { visible: mobileEntries, overflow: moreEntries } = useMemo(
+    () => splitMobileEntries(entries),
+    [entries],
+  )
   const activeKey = activeKeyFor(location.pathname, entries)
   const activeEntry = entries.find((entry) => entry.key === activeKey)
+  const userName = user?.name ?? (user ? ROLE_LABELS[user.role] : undefined)
+  const roleLabel = user ? ROLE_LABELS[user.role] : undefined
 
   const goTo = (key: string) => {
+    if (key === MORE_KEY) {
+      setMoreOpen((open) => !open)
+      return
+    }
+    setMoreOpen(false)
     const entry = entries.find((item) => item.key === key)
     if (entry) navigate(entry.path)
   }
+
+  const mobileItems =
+    moreEntries.length > 0
+      ? [
+          ...mobileEntries,
+          { key: MORE_KEY, label: 'Mais', icon: <HiOutlineEllipsisHorizontalCircle /> },
+        ]
+      : mobileEntries
+  const mobileActiveKey = moreEntries.some((entry) => entry.key === activeKey)
+    ? MORE_KEY
+    : activeKey
 
   return (
     <div className="lg:flex">
@@ -52,6 +83,13 @@ export function AppLayout() {
         footer={
           user && (
             <div className="flex flex-col gap-2">
+              <div className="flex items-center gap-2.5 px-2 pb-1">
+                <Avatar name={userName ?? ''} size="sm" />
+                <div className="min-w-0">
+                  <p className="truncate text-sm font-medium text-white">{userName}</p>
+                  <p className="text-xs text-white/65">{roleLabel}</p>
+                </div>
+              </div>
               <FontSizeControl variant="dark" className="justify-center" />
               <button
                 type="button"
@@ -66,9 +104,8 @@ export function AppLayout() {
                 onClick={() => setConfirmingLogout(true)}
                 className="flex w-full cursor-pointer items-center gap-2.5 rounded-lg px-2 py-2 text-sm text-white/65 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
               >
-                <Avatar name={user.userId} size="sm" />
+                <HiArrowRightOnRectangle className="h-5 w-5 shrink-0" />
                 <span className="flex-1 text-left">Sair</span>
-                <HiArrowRightOnRectangle className="h-4 w-4" />
               </button>
             </div>
           )
@@ -78,19 +115,31 @@ export function AppLayout() {
       <div className="min-h-screen flex-1 pb-20 lg:pb-0">
         <MobileHeader
           sectionLabel={activeEntry?.label ?? 'Início'}
-          userName={user?.userId}
+          userName={userName}
+          roleLabel={roleLabel}
           onChangePasswordClick={() => navigate('/trocar-senha')}
           onLogoutClick={() => setConfirmingLogout(true)}
         />
         <Outlet />
       </div>
 
-      <BottomNavigation
-        className="lg:hidden"
-        items={mobileEntries}
+      <MoreNavigationSheet
+        isOpen={moreOpen}
+        entries={moreEntries}
         activeKey={activeKey}
-        onChange={goTo}
+        onSelect={goTo}
+        onClose={() => setMoreOpen(false)}
+        toggleRef={bottomNavRef}
       />
+
+      <div ref={bottomNavRef}>
+        <BottomNavigation
+          className="lg:hidden"
+          items={mobileItems}
+          activeKey={moreOpen ? MORE_KEY : mobileActiveKey}
+          onChange={goTo}
+        />
+      </div>
 
       <ConfirmDialog
         isOpen={confirmingLogout}

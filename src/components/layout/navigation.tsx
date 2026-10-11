@@ -20,7 +20,11 @@ import {
   HiOutlineWrenchScrewdriver,
 } from 'react-icons/hi2'
 import type { UserRole } from '@/services/authService'
-import { GUARDIAN_FEATURE_ENABLED, RECORDS_FEATURE_ENABLED } from '@/utils/featureFlags'
+import {
+  COORDINATOR_METRICS_ENABLED,
+  GUARDIAN_FEATURE_ENABLED,
+  RECORDS_FEATURE_ENABLED,
+} from '@/utils/featureFlags'
 
 // Separado do AppLayout: o Fast Refresh do Vite só funciona em arquivo que exporta só componentes.
 
@@ -65,7 +69,9 @@ export const NAV_BY_ROLE: Record<UserRole, NavEntry[]> = {
       icon: <HiOutlineClipboardDocumentCheck />,
       matchPaths: ['/report-cycles'],
     },
-    { key: 'dashboard', label: 'Métricas', path: '/dashboard', icon: <HiOutlineChartBar /> },
+    ...(COORDINATOR_METRICS_ENABLED
+      ? [{ key: 'dashboard', label: 'Métricas', path: '/dashboard', icon: <HiOutlineChartBar /> }]
+      : []),
     {
       key: 'calendar',
       label: 'Calendário',
@@ -169,6 +175,20 @@ export const NAV_BY_ROLE: Record<UserRole, NavEntry[]> = {
       icon: <HiOutlineCalendarDays />,
     },
   ],
+}
+
+// Até 5 itens cabem na barra inferior; acima disso ficam 4 e o resto vai para "Mais".
+const MOBILE_MAX_VISIBLE = 5
+
+export function splitMobileEntries(entries: NavEntry[]): {
+  visible: NavEntry[]
+  overflow: NavEntry[]
+} {
+  if (entries.length <= MOBILE_MAX_VISIBLE) return { visible: entries, overflow: [] }
+  return {
+    visible: entries.slice(0, MOBILE_MAX_VISIBLE - 1),
+    overflow: entries.slice(MOBILE_MAX_VISIBLE - 1),
+  }
 }
 
 function matchesEntry(pathname: string, path: string): boolean {

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { activeKeyFor, NAV_BY_ROLE } from './navigation'
+import { activeKeyFor, NAV_BY_ROLE, splitMobileEntries } from './navigation'
 
 describe('activeKeyFor', () => {
   it('highlights "Turmas" for the official report page (top-level route)', () => {
@@ -41,12 +41,26 @@ describe('activeKeyFor', () => {
       'Usuários',
       'Atribuições',
       'Relatórios',
-      'Métricas',
       'Calendário',
       'Identidade',
       'Comunicados',
     ])
     expect(labelsOf('teacher')).toEqual(['Início', 'Turmas', 'Relatórios', 'Calendário', 'Comunicados'])
     expect(labelsOf('guardian').at(-1)).toBe('Comunicados')
+  })
+})
+
+describe('splitMobileEntries', () => {
+  it('keeps every item in the bottom bar when there are five or fewer', () => {
+    const { visible, overflow } = splitMobileEntries(NAV_BY_ROLE.teacher)
+    expect(visible.map((entry) => entry.label)).toContain('Comunicados')
+    expect(overflow).toEqual([])
+  })
+
+  it('moves the rest of a long menu into "Mais", so nothing becomes unreachable on a phone', () => {
+    const entries = NAV_BY_ROLE.coordinator
+    const { visible, overflow } = splitMobileEntries(entries)
+    expect(visible).toHaveLength(4)
+    expect([...visible, ...overflow]).toEqual(entries)
   })
 })
