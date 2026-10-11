@@ -1,6 +1,12 @@
 import { useEffect, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { HiOutlineArchiveBox, HiOutlineArrowPath, HiOutlineBuildingLibrary, HiOutlinePlus } from 'react-icons/hi2'
+import {
+  HiOutlineArchiveBox,
+  HiOutlineArrowPath,
+  HiOutlineBuildingLibrary,
+  HiOutlinePencilSquare,
+  HiOutlinePlus,
+} from 'react-icons/hi2'
 import { Button, ConfirmDialog, EmptyState, StatusDot } from '@/components/ui'
 import { PageContainer, PageTransition } from '@/components/layout'
 import { DataTable, type DataTableColumn } from '@/components/data/DataTable'
@@ -14,10 +20,11 @@ import {
   createSchool,
   listSchoolsPaginated,
   toggleSchoolStatus,
+  updateSchool,
   type CreateSchoolInput,
   type School,
 } from '@/services/schoolsService'
-import { CreateSchoolModal } from './CreateSchoolModal'
+import { SchoolFormModal } from './SchoolFormModal'
 
 const DEFAULT_PAGE_SIZE = 20
 
@@ -30,6 +37,7 @@ export function SchoolsPage() {
   const { sort, toggleSort } = useTableSort('createdAt')
   const [modalOpen, setModalOpen] = useState(false)
   const [toDeactivate, setToDeactivate] = useState<School | null>(null)
+  const [editing, setEditing] = useState<School | null>(null)
 
   const search = useDebouncedValue(searchInput.trim(), 350)
 
@@ -109,6 +117,14 @@ export function SchoolsPage() {
       render: (item) => (
         <div className="flex justify-end gap-2">
           <Button
+            variant="primary"
+            size="sm"
+            leftIcon={<HiOutlinePencilSquare className="h-4 w-4" />}
+            onClick={() => setEditing(item)}
+          >
+            Editar
+          </Button>
+          <Button
             variant={item.status === 'active' ? 'danger' : 'primary'}
             size="sm"
             leftIcon={
@@ -135,7 +151,7 @@ export function SchoolsPage() {
       <PageContainer width="wide">
         <ListToolbar
           title="Escolas"
-          subtitle="Escolas da rede de ensino."
+          subtitle="Escolas atendidas pelo sistema. Os dados de cada escola ficam separados das outras."
           searchValue={searchInput}
           onSearchChange={setSearchInput}
           searchPlaceholder="Buscar escola…"
@@ -178,10 +194,27 @@ export function SchoolsPage() {
           />
         )}
 
-        <CreateSchoolModal
+        <SchoolFormModal
           isOpen={modalOpen}
           onClose={() => setModalOpen(false)}
           onSubmit={handleCreate}
+        />
+
+        <SchoolFormModal
+          isOpen={editing !== null}
+          onClose={() => setEditing(null)}
+          school={editing}
+          onSubmit={async (values) => {
+            if (!editing) return
+            try {
+              await updateSchool(editing.id, values)
+              showToast({ message: 'Escola atualizada.', variant: 'success' })
+              queryClient.invalidateQueries({ queryKey: ['schools'] })
+            } catch (error) {
+              notifyError(error, 'Não foi possível salvar a escola.')
+              throw error
+            }
+          }}
         />
 
         <ConfirmDialog

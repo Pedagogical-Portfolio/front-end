@@ -40,6 +40,8 @@ export { Modal } from './Modal'
 export type { ModalProps } from './Modal'
 export { FeedbackModal } from './FeedbackModal'
 export type { FeedbackModalProps, FeedbackVariant } from './FeedbackModal'
+export { EditAccountModal } from './EditAccountModal'
+export type { EditAccountModalProps, EditAccountValues } from './EditAccountModal'
 export { CreateAccountModal } from './CreateAccountModal'
 export type {
   CreateAccountModalProps,

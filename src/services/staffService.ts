@@ -34,11 +34,13 @@ export const STAFF_ROLE_DESCRIPTION = Object.fromEntries(
   STAFF_ROLE_OPTIONS.map((option) => [option.value, option.description]),
 ) as Record<StaffRole, string>
 
-export interface UpdateStaffInput {
+export interface UpdateAccountInput {
   name?: string
   email?: string
   phone?: string
 }
+
+export type UpdateStaffInput = UpdateAccountInput
 
 export async function updateStaff(
   id: string,

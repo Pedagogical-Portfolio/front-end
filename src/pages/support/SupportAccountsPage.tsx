@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { HiOutlinePlus, HiOutlineShieldCheck } from 'react-icons/hi2'
+import { HiOutlinePencilSquare, HiOutlinePlus, HiOutlineShieldCheck } from 'react-icons/hi2'
 import {
   Avatar,
   Button,
   CreateAccountModal,
+  EditAccountModal,
   EmptyState,
   StatusDot,
   type CreateAccountResult,
@@ -17,9 +18,11 @@ import { useDebouncedValue } from '@/hooks/useDebouncedValue'
 import { useUrlNumberState, useUrlState } from '@/hooks/useUrlState'
 import { useTableSort } from '@/hooks/useTableSort'
 import { ApiError } from '@/services/apiClient'
+import { useToast } from '@/hooks/useToast'
 import {
   createSupportAccount,
   listSupportAccounts,
+  updateSupportAccount,
   type SupportAccount,
 } from '@/services/supportService'
 
@@ -32,6 +35,8 @@ export function SupportAccountsPage() {
   const [searchInput, setSearchInput] = useUrlState('search')
   const { sort, toggleSort } = useTableSort('createdAt')
   const [modalOpen, setModalOpen] = useState(false)
+  const [editing, setEditing] = useState<SupportAccount | null>(null)
+  const { showToast } = useToast()
 
   const search = useDebouncedValue(searchInput.trim(), 350)
 
@@ -91,6 +96,23 @@ export function SupportAccountsPage() {
         <StatusDot active={item.status === 'active'} activeLabel="Ativo" inactiveLabel="Inativo" />
       ),
     },
+    {
+      key: 'actions',
+      header: '',
+      className: 'text-right',
+      render: (item) => (
+        <div className="flex justify-end gap-2">
+          <Button
+            variant="primary"
+            size="sm"
+            leftIcon={<HiOutlinePencilSquare className="h-4 w-4" />}
+            onClick={() => setEditing(item)}
+          >
+            Editar
+          </Button>
+        </div>
+      ),
+    },
   ]
 
   return (
@@ -98,7 +120,7 @@ export function SupportAccountsPage() {
       <PageContainer width="wide">
         <ListToolbar
           title="Contas de Suporte"
-          subtitle="Nível de gestão do sistema como um todo."
+          subtitle="Contas da equipe técnica: veem todas as escolas, a auditoria e os erros do sistema."
           searchValue={searchInput}
           onSearchChange={setSearchInput}
           searchPlaceholder="Buscar conta de Suporte…"
@@ -146,6 +168,29 @@ export function SupportAccountsPage() {
           onClose={() => setModalOpen(false)}
           title="Criar conta de Suporte"
           onSubmit={handleCreate}
+        />
+
+        <EditAccountModal
+          isOpen={editing !== null}
+          onClose={() => setEditing(null)}
+          title="Editar conta de Suporte"
+          account={editing}
+          onSubmit={async (values) => {
+            if (!editing) return
+            try {
+              await updateSupportAccount(editing.id, values)
+              showToast({ message: 'Dados da conta atualizados.', variant: 'success' })
+              queryClient.invalidateQueries({ queryKey: ['support-accounts'] })
+            } catch (error) {
+              if (!(error instanceof ApiError && error.status === 409)) {
+                showToast({
+                  message: error instanceof ApiError ? error.message : 'Não foi possível salvar.',
+                  variant: 'error',
+                })
+              }
+              throw error
+            }
+          }}
         />
       </PageContainer>
     </PageTransition>

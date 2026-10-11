@@ -62,3 +62,7 @@ export async function toggleSchoolStatus(
     body: { status },
   })
 }
+
+export async function updateSchool(id: string, input: Partial<CreateSchoolInput>): Promise<School> {
+  return apiRequest<School>(`/schools/${id}`, { method: 'PATCH', body: input })
+}

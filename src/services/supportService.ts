@@ -1,4 +1,5 @@
 import { apiRequest, apiRequestPaginated, type PaginationMeta } from './apiClient'
+import type { UpdateAccountInput } from './staffService'
 
 export interface SupportAccount {
   id: string
@@ -51,6 +52,13 @@ export async function createSupportAccount(
   input: CreateSupportAccountInput,
 ): Promise<CreatedSupportAccount> {
   return apiRequest<CreatedSupportAccount>('/support/accounts', { method: 'POST', body: input })
+}
+
+export async function updateSupportAccount(
+  id: string,
+  input: UpdateAccountInput,
+): Promise<SupportAccount> {
+  return apiRequest<SupportAccount>(`/support/accounts/${id}`, { method: 'PATCH', body: input })
 }
 
 export interface AuditLog {

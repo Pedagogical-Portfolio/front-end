@@ -21,11 +21,17 @@ const ENTITY_OPTIONS = [
   { value: 'AcademicYear', label: 'Ano letivo' },
   { value: 'Enrollment', label: 'Matrícula' },
   { value: 'GuardianLink', label: 'Vínculo responsável' },
-  { value: 'TeacherAssignment', label: 'Atribuição' },
+  { value: 'TeacherAssignment', label: 'Professor da turma' },
+  { value: 'User', label: 'Conta' },
+  { value: 'School', label: 'Escola' },
   { value: 'Announcement', label: 'Comunicado' },
   { value: 'Invite', label: 'Convite' },
   { value: 'ErrorLog', label: 'Log de erro' },
 ]
+
+const ENTITY_LABEL = new Map(
+  ENTITY_OPTIONS.filter((option) => option.value).map((option) => [option.value, option.label]),
+)
 
 export function AuditLogsPage() {
   const [page, setPage] = useUrlNumberState('page', 1)
@@ -67,7 +73,11 @@ export function AuditLogsPage() {
     {
       key: 'entity',
       header: 'Entidade',
-      render: (item) => <span className="text-slate-mid">{item.affectedEntity}</span>,
+      render: (item) => (
+        <span className="text-slate-mid">
+          {ENTITY_LABEL.get(item.affectedEntity) ?? item.affectedEntity}
+        </span>
+      ),
     },
     {
       key: 'summary',
@@ -82,7 +92,7 @@ export function AuditLogsPage() {
     },
     {
       key: 'requestId',
-      header: 'Request',
+      header: 'Código',
       render: (item) => (
         <span className="font-mono text-xs text-slate-muted">{item.requestId.slice(0, 8)}</span>
       ),

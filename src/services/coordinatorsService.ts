@@ -1,4 +1,5 @@
 import { apiRequest, apiRequestPaginated, type PaginationMeta } from './apiClient'
+import type { UpdateAccountInput } from './staffService'
 
 export interface Coordinator {
   id: string
@@ -63,4 +64,8 @@ export async function toggleCoordinatorStatus(
     method: 'PATCH',
     body: { status },
   })
+}
+
+export async function updateCoordinator(id: string, input: UpdateAccountInput): Promise<Coordinator> {
+  return apiRequest<Coordinator>(`/coordinators/${id}`, { method: 'PATCH', body: input })
 }

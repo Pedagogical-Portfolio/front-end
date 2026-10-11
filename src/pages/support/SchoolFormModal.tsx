@@ -18,13 +18,15 @@ const schema = z.object({
 
 type FormValues = z.infer<typeof schema>
 
-export interface CreateSchoolModalProps {
+export interface SchoolFormModalProps {
   isOpen: boolean
   onClose: () => void
-  onSubmit: (values: CreateSchoolInput) => Promise<School>
+  onSubmit: (values: CreateSchoolInput) => Promise<unknown>
+  school?: School | null
 }
 
-export function CreateSchoolModal({ isOpen, onClose, onSubmit }: CreateSchoolModalProps) {
+export function SchoolFormModal({ isOpen, onClose, onSubmit, school }: SchoolFormModalProps) {
+  const isEditing = Boolean(school)
   const {
     register,
     handleSubmit,
@@ -37,16 +39,20 @@ export function CreateSchoolModal({ isOpen, onClose, onSubmit }: CreateSchoolMod
 
   useEffect(() => {
     if (!isOpen) return
-    reset({ name: '', cnpj: '' })
-  }, [isOpen, reset])
+    reset({ name: school?.name ?? '', cnpj: school?.cnpj ?? '' })
+  }, [isOpen, school, reset])
 
   const submit = handleSubmit(async (values) => {
-    await onSubmit(values)
-    onClose()
+    try {
+      await onSubmit(values)
+      onClose()
+    } catch {
+      // O erro já virou aviso na tela; o formulário fica aberto para corrigir.
+    }
   })
 
   return (
-    <Modal isOpen={isOpen} onClose={onClose} title="Criar escola" icon={<HiOutlineBuildingLibrary />}>
+    <Modal isOpen={isOpen} onClose={onClose} title={isEditing ? 'Editar escola' : 'Criar escola'} icon={<HiOutlineBuildingLibrary />}>
       <form onSubmit={submit} noValidate className="flex flex-col gap-1">
         <Input
           label="Nome"
@@ -65,7 +71,7 @@ export function CreateSchoolModal({ isOpen, onClose, onSubmit }: CreateSchoolMod
             Cancelar
           </Button>
           <Button type="submit" isLoading={isSubmitting}>
-            Criar escola
+            {isEditing ? 'Salvar' : 'Criar escola'}
           </Button>
         </div>
       </form>

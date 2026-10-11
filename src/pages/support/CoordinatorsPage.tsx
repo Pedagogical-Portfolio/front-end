@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
   HiOutlineArchiveBox,
   HiOutlineArrowPath,
+  HiOutlinePencilSquare,
   HiOutlinePlus,
   HiOutlineUserGroup,
 } from 'react-icons/hi2'
@@ -11,6 +12,7 @@ import {
   Button,
   ConfirmDialog,
   CreateAccountModal,
+  EditAccountModal,
   EmptyState,
   StatusDot,
   type CreateAccountResult,
@@ -28,6 +30,7 @@ import {
   createCoordinator,
   listCoordinators,
   toggleCoordinatorStatus,
+  updateCoordinator,
   type Coordinator,
 } from '@/services/coordinatorsService'
 import { listSchools } from '@/services/schoolsService'
@@ -44,6 +47,7 @@ export function CoordinatorsPage() {
   const { sort, toggleSort } = useTableSort('createdAt')
   const [modalOpen, setModalOpen] = useState(false)
   const [toDeactivate, setToDeactivate] = useState<Coordinator | null>(null)
+  const [editing, setEditing] = useState<Coordinator | null>(null)
 
   const search = useDebouncedValue(searchInput.trim(), 350)
 
@@ -149,6 +153,14 @@ export function CoordinatorsPage() {
       render: (item) => (
         <div className="flex justify-end gap-2">
           <Button
+            variant="primary"
+            size="sm"
+            leftIcon={<HiOutlinePencilSquare className="h-4 w-4" />}
+            onClick={() => setEditing(item)}
+          >
+            Editar
+          </Button>
+          <Button
             variant={item.status === 'active' ? 'danger' : 'primary'}
             size="sm"
             leftIcon={
@@ -228,6 +240,27 @@ export function CoordinatorsPage() {
           title="Criar conta de Coordenador"
           showSchoolSelect
           onSubmit={handleCreate}
+        />
+
+        <EditAccountModal
+          isOpen={editing !== null}
+          onClose={() => setEditing(null)}
+          title="Editar coordenador"
+          account={editing}
+          onSubmit={async (values) => {
+            if (!editing) return
+            try {
+              await updateCoordinator(editing.id, values)
+              showToast({ message: 'Dados do coordenador atualizados.', variant: 'success' })
+              queryClient.invalidateQueries({ queryKey: ['coordinators'] })
+            } catch (error) {
+              // E-mail repetido já aparece embaixo do campo; o aviso fica para os outros erros.
+              if (!(error instanceof ApiError && error.status === 409)) {
+                notifyError(error, 'Não foi possível salvar as alterações.')
+              }
+              throw error
+            }
+          }}
         />
 
         <ConfirmDialog
