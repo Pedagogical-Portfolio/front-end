@@ -1,10 +1,10 @@
-import { useParams } from 'react-router-dom'
+import { Link, useParams } from 'react-router-dom'
 import {
   HiOutlineAcademicCap,
   HiOutlineClipboardDocumentCheck,
   HiOutlinePencilSquare,
 } from 'react-icons/hi2'
-import { NavCard } from '@/components/ui'
+import { Avatar, Card, NavCard, PencilLoader } from '@/components/ui'
 import { Breadcrumb, PageContainer, PageTransition } from '@/components/layout'
 import { CardGrid } from '@/components/data/CardGrid'
 import { CLASSROOM_WORKSPACE_LEGACY_TABS } from '@/components/layout/classroomWorkspaceTabs'
@@ -16,8 +16,9 @@ import {
 // "Avaliação BNCC" fica fora do modo leitura: AssessmentFillPage ainda não tem modo leitura.
 export function ClassroomWorkspacePage() {
   const { classroomId = '' } = useParams()
-  const { classroomName, teacherName, academicYearId, isReadOnly } =
+  const { classroomName, teacherName, students, isReadOnly, isLoading } =
     useClassroomWorkspaceContext(classroomId)
+  const sortedStudents = [...students].sort((a, b) => a.name.localeCompare(b.name, 'pt-BR'))
   const basePath = classroomWorkspaceBasePath(isReadOnly, classroomId)
 
   const visibleLegacyTabs = CLASSROOM_WORKSPACE_LEGACY_TABS.filter((tab) => tab.visible)
@@ -36,16 +37,11 @@ export function ClassroomWorkspacePage() {
           <h1 className="text-title font-medium text-slate-dark">
             {classroomName ?? 'Turma'}
           </h1>
-          {isReadOnly ? (
-            <p className="text-sm text-slate-mid">
-              Professor(a) responsável: {teacherName ?? '—'} · Turma: {classroomName ?? '—'}
-              {academicYearId ? ` · Ano letivo` : ''}
-            </p>
-          ) : (
-            <p className="text-sm text-slate-mid">
-              Avaliação, frequência e conteúdo diário desta turma.
-            </p>
-          )}
+          <p className="text-sm text-slate-mid">
+            {isReadOnly
+              ? `Professor(a) responsável: ${teacherName ?? 'nenhum professor atribuído'}`
+              : 'Avaliação, frequência e conteúdo diário desta turma.'}
+          </p>
         </header>
 
         <CardGrid columns={2}>
@@ -74,6 +70,39 @@ export function ClassroomWorkspacePage() {
             }
           />
         </CardGrid>
+
+        <section className="mt-8">
+          <h2 className="mb-3 text-sm font-medium text-slate-mid">
+            Alunos matriculados{isLoading ? '' : ` (${sortedStudents.length})`}
+          </h2>
+          <Card padding="none">
+            {isLoading ? (
+              <div className="flex justify-center py-6">
+                <PencilLoader label="Carregando alunos" />
+              </div>
+            ) : sortedStudents.length === 0 ? (
+              <p className="px-4 py-4 text-sm text-slate-mid">Nenhum aluno matriculado nesta turma.</p>
+            ) : (
+              <ul className="divide-y divide-chalk-dust">
+                {sortedStudents.map((student) => (
+                  <li key={student.id} className="flex items-center gap-3 px-4 py-2.5">
+                    <Avatar name={student.name} size="sm" />
+                    {isReadOnly ? (
+                      <Link
+                        to={`/alunos/${student.id}`}
+                        className="text-sm font-medium text-chalkboard underline-offset-2 hover:underline"
+                      >
+                        {student.name}
+                      </Link>
+                    ) : (
+                      <span className="text-sm font-medium text-slate-dark">{student.name}</span>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </Card>
+        </section>
 
         {!isReadOnly && visibleLegacyTabs.length > 0 && (
           <section className="mt-8">

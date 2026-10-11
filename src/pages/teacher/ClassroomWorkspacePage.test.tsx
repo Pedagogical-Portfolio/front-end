@@ -101,7 +101,7 @@ describe('ClassroomWorkspacePage', () => {
     expect(screen.queryByText('Avaliação por situação (matriz)')).not.toBeInTheDocument()
   })
 
-  it('omits the "Avaliação BNCC" card and shows the teacher name for a read-only coordinator', async () => {
+  it('omits the "Avaliação BNCC" card and shows the teacher and enrolled students for a read-only coordinator', async () => {
     vi.mocked(useAuth).mockReturnValue({
       status: 'authenticated',
       user: { userId: 'u-2', role: 'coordinator', schoolId: 'school-1', mustChangePassword: false },
@@ -115,6 +115,14 @@ describe('ClassroomWorkspacePage', () => {
     })
     vi.mocked(teacherAssignmentsService.listTeacherAssignments).mockResolvedValue({
       data: [
+        {
+          id: 'ta-0',
+          teacherId: 't-0',
+          classroomId: 'c-1',
+          schoolId: 'school-1',
+          status: 'inactive',
+          createdAt: '2025-01-01T00:00:00.000Z',
+        },
         {
           id: 'ta-1',
           teacherId: 't-1',
@@ -141,12 +149,46 @@ describe('ClassroomWorkspacePage', () => {
       meta: { page: 1, pageSize: 100, total: 1 },
     })
     vi.mocked(enrollmentsService.listEnrollments).mockResolvedValue({
-      data: [],
-      meta: { page: 1, pageSize: 100, total: 0 },
+      data: [
+        {
+          id: 'e-1',
+          studentId: 's-1',
+          classroomId: 'c-1',
+          schoolId: 'school-1',
+          startDate: '2026-02-01T00:00:00.000Z',
+          endDate: null,
+          status: 'active',
+          createdAt: '2026-02-01T00:00:00.000Z',
+        },
+      ],
+      meta: { page: 1, pageSize: 100, total: 1 },
     })
     vi.mocked(studentsService.listStudents).mockResolvedValue({
-      data: [],
-      meta: { page: 1, pageSize: 100, total: 0 },
+      data: [
+        {
+          id: 's-1',
+          name: 'Bia Souza',
+          dateOfBirth: '2021-05-01',
+          registrationNumber: null,
+          imageConsentGiven: true,
+          imageConsentDate: null,
+          schoolId: 'school-1',
+          status: 'active',
+          createdAt: '2026-02-01T00:00:00.000Z',
+        },
+        {
+          id: 's-2',
+          name: 'Caio Lima',
+          dateOfBirth: '2021-06-01',
+          registrationNumber: null,
+          imageConsentGiven: true,
+          imageConsentDate: null,
+          schoolId: 'school-1',
+          status: 'active',
+          createdAt: '2026-02-01T00:00:00.000Z',
+        },
+      ],
+      meta: { page: 1, pageSize: 100, total: 2 },
     })
 
     renderAsCoordinator()
@@ -154,6 +196,12 @@ describe('ClassroomWorkspacePage', () => {
     expect(await screen.findByRole('heading', { name: 'Maternal II' })).toBeInTheDocument()
     expect(screen.queryByText('Avaliação BNCC')).not.toBeInTheDocument()
     expect(screen.getByText(/Profa\. Ana/)).toBeInTheDocument()
+    expect(await screen.findByRole('link', { name: 'Bia Souza' })).toHaveAttribute(
+      'href',
+      '/alunos/s-1',
+    )
+    expect(screen.queryByText('Caio Lima')).not.toBeInTheDocument()
+    expect(screen.getByText('Alunos matriculados (1)')).toBeInTheDocument()
     expect(screen.getByText('Frequência').closest('a')).toHaveAttribute(
       'href',
       '/turmas/c-1/frequencia',

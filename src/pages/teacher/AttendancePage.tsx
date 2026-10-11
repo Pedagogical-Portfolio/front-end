@@ -21,7 +21,10 @@ import { Breadcrumb, PageContainer, PageTransition } from '@/components/layout'
 import { TablePagination } from '@/components/data/TablePagination'
 import { useToast } from '@/hooks/useToast'
 import { ApiError } from '@/services/apiClient'
-import { useClassroomWorkspaceContext } from '@/hooks/useClassroomWorkspaceContext'
+import {
+  classroomWorkspaceBasePath,
+  useClassroomWorkspaceContext,
+} from '@/hooks/useClassroomWorkspaceContext'
 import type { Student } from '@/services/studentsService'
 import {
   getDailyAttendance,
@@ -424,8 +427,14 @@ export function AttendancePage() {
       <PageContainer width="wide" className="pb-28 lg:pb-8">
         <Breadcrumb
           items={[
-            { label: 'Minhas turmas', to: '/my-classrooms' },
-            { label: classroomName ?? 'Turma', to: `/my-classrooms/${classroomId}` },
+            {
+              label: isReadOnly ? 'Turmas' : 'Minhas turmas',
+              to: isReadOnly ? '/classrooms' : '/my-classrooms',
+            },
+            {
+              label: classroomName ?? 'Turma',
+              to: classroomWorkspaceBasePath(isReadOnly, classroomId),
+            },
             { label: 'Frequência' },
           ]}
         />

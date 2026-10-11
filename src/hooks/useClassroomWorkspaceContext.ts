@@ -76,7 +76,9 @@ export function useClassroomWorkspaceContext(classroomId: string): ClassroomWork
   }
 
   const classroom = classroomsQuery.data?.data.find((item) => item.id === classroomId)
-  const assignment = assignmentsQuery.data?.data.find((item) => item.classroomId === classroomId)
+  const assignment = assignmentsQuery.data?.data.find(
+    (item) => item.classroomId === classroomId && item.status === 'active',
+  )
   const teacher = assignment
     ? teachersQuery.data?.data.find((item) => item.id === assignment.teacherId)
     : undefined
