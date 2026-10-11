@@ -115,9 +115,10 @@ beforeEach(() => {
 })
 
 describe('ClassroomStudentsPage', () => {
-  it('lists the classroom students under the classroom name', async () => {
+  it('lists the classroom students under the Avaliação BNCC title, naming the classroom', async () => {
     renderPage()
-    expect(await screen.findByRole('heading', { name: 'Maternal II' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Avaliação BNCC' })).toBeInTheDocument()
+    expect(await screen.findByText(/Maternal II ·/)).toBeInTheDocument()
     expect(await screen.findByText('Maria Silva')).toBeInTheDocument()
     expect(screen.getByText('Bruno Souza')).toBeInTheDocument()
   })
@@ -270,7 +271,7 @@ describe('ClassroomStudentsPage', () => {
       screen.queryByRole('button', { name: 'Mapa de crescimento' }),
     ).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Ficha da turma' })).not.toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Avaliação' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Preencher avaliação' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Selecionar vários' })).toBeInTheDocument()
   })
 

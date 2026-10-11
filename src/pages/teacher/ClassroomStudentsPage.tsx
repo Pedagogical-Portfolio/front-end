@@ -330,11 +330,12 @@ export function ClassroomStudentsPage() {
         <header className="mb-6 flex flex-col gap-4">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
             <div>
-              <h1 className="text-title font-medium text-slate-dark">{classroomName ?? 'Turma'}</h1>
+              <h1 className="text-title font-medium text-slate-dark">Avaliação BNCC</h1>
               <p className="text-sm text-slate-mid">
+                {classroomName ?? 'Turma'} ·{' '}
                 {selectionMode
-                  ? 'Selecione os alunos para avaliar em lote.'
-                  : 'Acompanhe o progresso da avaliação por etapa e toque num aluno para avaliar.'}
+                  ? 'Marque os alunos e escolha: avaliar todos de uma vez ou baixar os relatórios oficiais deles em um único PDF.'
+                  : 'Veja como está a avaliação de cada aluno, etapa por etapa, e toque num aluno para avaliar.'}
               </p>
             </div>
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
@@ -360,11 +361,10 @@ export function ClassroomStudentsPage() {
             <Button
               variant={selectionMode ? 'secondary' : 'primary'}
               size="sm"
-              title="Preencher a avaliação oficial por Campo de Experiência (BNCC) e gerar o relatório"
               leftIcon={<HiOutlineClipboardDocumentCheck className="h-4 w-4" />}
               onClick={() => navigate(`/my-classrooms/${classroomId}/avaliacao/preencher`)}
             >
-              Avaliação
+              Preencher avaliação
             </Button>
             <Button
               variant={selectionMode ? 'primary' : 'secondary'}
@@ -606,18 +606,16 @@ export function ClassroomStudentsPage() {
                 <Button
                   variant="ghost"
                   leftIcon={<HiOutlineClipboardDocumentCheck className="h-4 w-4" />}
-                  title="Gera um único PDF com o relatório oficial de todos os alunos selecionados"
                   onClick={() =>
                     navigate(
                       `/my-classrooms/${classroomId}/avaliacao/relatorios?studentIds=${selectedIds.join(',')}`,
                     )
                   }
                 >
-                  Relatórios oficiais
+                  Relatórios oficiais (PDF)
                 </Button>
                 <Button
                   leftIcon={<HiOutlineClipboardDocumentCheck className="h-4 w-4" />}
-                  title="Marcar a situação de cada ação do catálogo BNCC, aplicando aos alunos selecionados de uma vez"
                   onClick={goToBatchAssessment}
                 >
                   Avaliar selecionados
