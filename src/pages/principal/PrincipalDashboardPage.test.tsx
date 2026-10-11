@@ -9,6 +9,14 @@ import * as classroomsService from '@/services/classroomsService'
 import * as teachersService from '@/services/teachersService'
 import * as academicYearsService from '@/services/academicYearsService'
 
+const featureFlags = vi.hoisted(() => ({ records: true }))
+
+vi.mock('@/utils/featureFlags', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/utils/featureFlags')>()),
+  get RECORDS_FEATURE_ENABLED() {
+    return featureFlags.records
+  },
+}))
 vi.mock('@/services/metricsService')
 vi.mock('@/services/reportCyclesService')
 vi.mock('@/services/classroomsService')
@@ -57,6 +65,7 @@ function renderPage() {
 
 beforeEach(() => {
   vi.clearAllMocks()
+  featureFlags.records = true
 })
 
 describe('PrincipalDashboardPage', () => {
@@ -109,5 +118,17 @@ describe('PrincipalDashboardPage', () => {
     await waitFor(() => {
       expect(metricsService.fetchReportDelivery).toHaveBeenCalledWith('cycle-1', 'classroom')
     })
+  })
+
+  it('shows only the report delivery card while pedagogical records are hidden', async () => {
+    featureFlags.records = false
+    vi.mocked(metricsService.fetchReportDelivery).mockResolvedValue([])
+
+    renderPage()
+
+    expect(await screen.findByText('Entrega de relatórios')).toBeInTheDocument()
+    expect(screen.queryByText('Evolução de registros')).not.toBeInTheDocument()
+    expect(screen.queryByText('Alunos sem registro')).not.toBeInTheDocument()
+    expect(metricsService.fetchRecordsOverTime).not.toHaveBeenCalled()
   })
 })

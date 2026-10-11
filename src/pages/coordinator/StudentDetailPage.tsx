@@ -38,7 +38,7 @@ import {
   type Enrollment,
 } from '@/services/enrollmentsService'
 import { listGuardianLinks } from '@/services/guardianLinksService'
-import { GUARDIAN_FEATURE_ENABLED } from '@/utils/featureFlags'
+import { GUARDIAN_FEATURE_ENABLED, RECORDS_FEATURE_ENABLED } from '@/utils/featureFlags'
 import { cn } from '@/utils/cn'
 import { listClassrooms } from '@/services/classroomsService'
 import { formatDate, formatDateOfBirth } from '@/utils/format'
@@ -201,14 +201,16 @@ export function StudentDetailPage() {
             </div>
           </div>
           <div className="flex gap-2">
-            <Button
-              variant="secondary"
-              size="sm"
-              leftIcon={<HiOutlineDocumentText className="h-4 w-4" />}
-              onClick={() => navigate(`/relatorio/${student.id}`)}
-            >
-              Portfólio pedagógico
-            </Button>
+            {RECORDS_FEATURE_ENABLED && (
+              <Button
+                variant="secondary"
+                size="sm"
+                leftIcon={<HiOutlineDocumentText className="h-4 w-4" />}
+                onClick={() => navigate(`/relatorio/${student.id}`)}
+              >
+                Portfólio pedagógico
+              </Button>
+            )}
             <Button
               variant="secondary"
               size="sm"

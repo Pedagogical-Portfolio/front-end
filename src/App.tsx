@@ -193,9 +193,9 @@ function App() {
                     <Route path="/records" element={<MyRecordsPage />} />
                     <Route path="/registros/novo" element={<NewRecordPage />} />
                     <Route path="/registros/:recordId/editar" element={<EditRecordPage />} />
+                    <Route path="/relatorio/:studentId" element={<StudentReportPage />} />
                   </>
                 )}
-                <Route path="/relatorio/:studentId" element={<StudentReportPage />} />
                 <Route
                   path="/avaliacao/:studentId/relatorio"
                   element={<OfficialReportPage />}

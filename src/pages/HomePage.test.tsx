@@ -207,8 +207,8 @@ describe('HomePage', () => {
     expect(await screen.findByText('42 alunos')).toBeInTheDocument()
     expect(await screen.findByText('7')).toBeInTheDocument()
     expect(await screen.findByText('3')).toBeInTheDocument()
-    const metricsLink = screen.getByText('Métricas').closest('a')
-    expect(metricsLink).toHaveAttribute('href', '/dashboard')
+    // Sem Registros nem Responsáveis, as Métricas não têm indicador nenhum para mostrar.
+    expect(screen.queryByText('Métricas')).not.toBeInTheDocument()
   })
 
   it('shows the principal delivery-rate badge on Painel de relatórios', async () => {

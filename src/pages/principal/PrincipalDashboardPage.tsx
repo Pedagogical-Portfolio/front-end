@@ -22,6 +22,7 @@ import {
 import { Badge, Button, Select } from '@/components/ui'
 import { PageContainer, PageTransition } from '@/components/layout'
 import { MetricCard } from '@/components/data/MetricCard'
+import { RECORDS_FEATURE_ENABLED } from '@/utils/featureFlags'
 import { ChartTooltip } from '@/components/data/ChartTooltip'
 import { ChartInsight } from '@/components/data/ChartInsight'
 import { DashboardFilters, type DashboardFilterState } from '@/components/data/DashboardFilters'
@@ -110,14 +111,17 @@ export function PrincipalDashboardPage() {
   const overTimeQuery = useQuery({
     queryKey: ['metrics', 'records-over-time', metricsFilters],
     queryFn: () => fetchRecordsOverTime(metricsFilters),
+    enabled: RECORDS_FEATURE_ENABLED,
   })
   const activityQuery = useQuery({
     queryKey: ['metrics', 'classroom-activity', metricsFilters],
     queryFn: () => fetchClassroomActivity(metricsFilters),
+    enabled: RECORDS_FEATURE_ENABLED,
   })
   const withoutRecordsQuery = useQuery({
     queryKey: ['metrics', 'classrooms-without-records', metricsFilters, days],
     queryFn: () => fetchClassroomsWithoutRecords({ ...metricsFilters, days }),
+    enabled: RECORDS_FEATURE_ENABLED,
   })
 
   const deliveryAll = deliveryQuery.data ?? []
@@ -213,150 +217,158 @@ export function PrincipalDashboardPage() {
             )}
           </MetricCard>
 
-          <MetricCard
-            title="Evolução de registros"
-            subtitle="Total de registros pedagógicos por mês"
-            isLoading={overTimeQuery.isLoading}
-            isError={overTimeQuery.isError}
-            errorMessage={errorMessageOf(overTimeQuery.error)}
-            isEmpty={overTime.length === 0}
-            icon={<HiOutlinePresentationChartLine />}
-          >
-            <div className="h-64 w-full overflow-x-auto">
-              <ResponsiveContainer width="100%" height="100%" minWidth={280}>
-                <LineChart data={overTime} margin={{ left: 8 }}>
-                  <CartesianGrid stroke={CHART_GRID_COLOR} />
-                  <XAxis dataKey="month" tick={{ fill: CHART_TEXT_COLOR, fontSize: 12 }} />
-                  <YAxis allowDecimals={false} tick={{ fill: CHART_TEXT_COLOR, fontSize: 12 }} />
-                  <Tooltip content={<ChartTooltip formatEntry={(entry) => `${entry.value} registro(s)`} />} />
-                  <Line
-                    type="monotone"
-                    dataKey="count"
-                    stroke={chartColorAt(0)}
-                    strokeWidth={2}
-                    dot={{ fill: chartColorAt(0) }}
-                  />
-                </LineChart>
-              </ResponsiveContainer>
-            </div>
-          </MetricCard>
+          {RECORDS_FEATURE_ENABLED && (
+            <MetricCard
+              title="Evolução de registros"
+              subtitle="Total de registros pedagógicos por mês"
+              isLoading={overTimeQuery.isLoading}
+              isError={overTimeQuery.isError}
+              errorMessage={errorMessageOf(overTimeQuery.error)}
+              isEmpty={overTime.length === 0}
+              icon={<HiOutlinePresentationChartLine />}
+            >
+              <div className="h-64 w-full overflow-x-auto">
+                <ResponsiveContainer width="100%" height="100%" minWidth={280}>
+                  <LineChart data={overTime} margin={{ left: 8 }}>
+                    <CartesianGrid stroke={CHART_GRID_COLOR} />
+                    <XAxis dataKey="month" tick={{ fill: CHART_TEXT_COLOR, fontSize: 12 }} />
+                    <YAxis allowDecimals={false} tick={{ fill: CHART_TEXT_COLOR, fontSize: 12 }} />
+                    <Tooltip content={<ChartTooltip formatEntry={(entry) => `${entry.value} registro(s)`} />} />
+                    <Line
+                      type="monotone"
+                      dataKey="count"
+                      stroke={chartColorAt(0)}
+                      strokeWidth={2}
+                      dot={{ fill: chartColorAt(0) }}
+                    />
+                  </LineChart>
+                </ResponsiveContainer>
+              </div>
+            </MetricCard>
+          )}
 
-          <MetricCard
-            title="Turmas com baixa atividade"
-            subtitle="Menos registros que o limiar no período"
-            isLoading={activityQuery.isLoading}
-            isError={activityQuery.isError}
-            errorMessage={errorMessageOf(activityQuery.error)}
-            isEmpty={lowActivityAll.length === 0}
-            emptyMessage="Nenhuma turma abaixo do limiar configurado."
-            icon={<HiOutlineExclamationTriangle />}
-          >
-            <ul className="flex flex-col gap-2">
-              {lowActivity.map((item) => (
-                <li
-                  key={item.classroomId}
-                  className="flex items-center justify-between gap-2 rounded-lg border-soft border-crayon-red-bg bg-crayon-red-bg px-3 py-2"
+          {RECORDS_FEATURE_ENABLED && (
+            <MetricCard
+              title="Turmas com baixa atividade"
+              subtitle="Menos registros que o limiar no período"
+              isLoading={activityQuery.isLoading}
+              isError={activityQuery.isError}
+              errorMessage={errorMessageOf(activityQuery.error)}
+              isEmpty={lowActivityAll.length === 0}
+              emptyMessage="Nenhuma turma abaixo do limiar configurado."
+              icon={<HiOutlineExclamationTriangle />}
+            >
+              <ul className="flex flex-col gap-2">
+                {lowActivity.map((item) => (
+                  <li
+                    key={item.classroomId}
+                    className="flex items-center justify-between gap-2 rounded-lg border-soft border-crayon-red-bg bg-crayon-red-bg px-3 py-2"
+                  >
+                    <span className="text-sm font-medium text-slate-dark">{item.classroomName}</span>
+                    <Badge variant="danger">{item.count} registro(s)</Badge>
+                  </li>
+                ))}
+              </ul>
+              {lowActivityAll.length > lowActivity.length && (
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="mt-2 w-full"
+                  onClick={() => setVisibleLowActivity((current) => current + LOW_ACTIVITY_PAGE_SIZE)}
                 >
-                  <span className="text-sm font-medium text-slate-dark">{item.classroomName}</span>
-                  <Badge variant="danger">{item.count} registro(s)</Badge>
-                </li>
-              ))}
-            </ul>
-            {lowActivityAll.length > lowActivity.length && (
-              <Button
-                variant="ghost"
-                size="sm"
-                className="mt-2 w-full"
-                onClick={() => setVisibleLowActivity((current) => current + LOW_ACTIVITY_PAGE_SIZE)}
-              >
-                Carregar mais ({lowActivityAll.length - lowActivity.length} restantes)
-              </Button>
-            )}
-          </MetricCard>
+                  Carregar mais ({lowActivityAll.length - lowActivity.length} restantes)
+                </Button>
+              )}
+            </MetricCard>
+          )}
 
-          <MetricCard
-            title="Comparativo entre turmas"
-            subtitle="Registros por aluno matriculado (per capita)"
-            isLoading={activityQuery.isLoading}
-            isError={activityQuery.isError}
-            errorMessage={errorMessageOf(activityQuery.error)}
-            isEmpty={activity.length === 0}
-            icon={<HiOutlineScale />}
-          >
-            <div className="w-full" style={{ height: barChartHeight(activity.length) }}>
-              <ResponsiveContainer width="100%" height="100%" minWidth={280}>
-                <BarChart data={activity} layout="vertical" margin={{ left: 16 }}>
-                  <CartesianGrid horizontal={false} stroke={CHART_GRID_COLOR} />
-                  <XAxis type="number" tick={{ fill: CHART_TEXT_COLOR, fontSize: 12 }} />
-                  <YAxis
-                    type="category"
-                    dataKey="classroomName"
-                    width={140}
-                    tick={<CategoryTick />}
-                  />
-                  <Tooltip
-                    cursor={{ fill: CHART_GRID_COLOR }}
-                    content={<ChartTooltip formatEntry={(entry) => `${entry.value} por aluno`} />}
-                  />
-                  <Bar dataKey="perCapita" fill={CHART_WOOD} radius={[0, 4, 4, 0]} barSize={36} />
-                </BarChart>
-              </ResponsiveContainer>
-            </div>
-            <TopNCaption shown={activity.length} total={activityAll.length} noun="turmas" />
-            {activityAll.length > 0 && (
-              <ChartInsight>
-                <strong className="font-medium text-slate-dark">
-                  {activityAll[0].classroomName}
-                </strong>{' '}
-                tem o maior número de registros por aluno no período.
-              </ChartInsight>
-            )}
-          </MetricCard>
+          {RECORDS_FEATURE_ENABLED && (
+            <MetricCard
+              title="Comparativo entre turmas"
+              subtitle="Registros por aluno matriculado (per capita)"
+              isLoading={activityQuery.isLoading}
+              isError={activityQuery.isError}
+              errorMessage={errorMessageOf(activityQuery.error)}
+              isEmpty={activity.length === 0}
+              icon={<HiOutlineScale />}
+            >
+              <div className="w-full" style={{ height: barChartHeight(activity.length) }}>
+                <ResponsiveContainer width="100%" height="100%" minWidth={280}>
+                  <BarChart data={activity} layout="vertical" margin={{ left: 16 }}>
+                    <CartesianGrid horizontal={false} stroke={CHART_GRID_COLOR} />
+                    <XAxis type="number" tick={{ fill: CHART_TEXT_COLOR, fontSize: 12 }} />
+                    <YAxis
+                      type="category"
+                      dataKey="classroomName"
+                      width={140}
+                      tick={<CategoryTick />}
+                    />
+                    <Tooltip
+                      cursor={{ fill: CHART_GRID_COLOR }}
+                      content={<ChartTooltip formatEntry={(entry) => `${entry.value} por aluno`} />}
+                    />
+                    <Bar dataKey="perCapita" fill={CHART_WOOD} radius={[0, 4, 4, 0]} barSize={36} />
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
+              <TopNCaption shown={activity.length} total={activityAll.length} noun="turmas" />
+              {activityAll.length > 0 && (
+                <ChartInsight>
+                  <strong className="font-medium text-slate-dark">
+                    {activityAll[0].classroomName}
+                  </strong>{' '}
+                  tem o maior número de registros por aluno no período.
+                </ChartInsight>
+              )}
+            </MetricCard>
+          )}
 
-          <MetricCard
-            title="Alunos sem registro"
-            subtitle="Contagem por turma — o Diretor não vê nome de aluno"
-            isLoading={withoutRecordsQuery.isLoading}
-            isError={withoutRecordsQuery.isError}
-            errorMessage={errorMessageOf(withoutRecordsQuery.error)}
-            isEmpty={withoutRecords.length === 0}
-            emptyMessage="Nenhuma turma com alunos sem registro recente."
-            icon={<HiOutlineChartBar />}
-            headerExtra={
-              <Select
-                bare
-                size="sm"
-                aria-label="Período sem registro"
-                className="w-auto"
-                options={DAYS_OPTIONS}
-                value={String(days)}
-                onChange={(event) =>
-                  setDays(Number(event.target.value) as StudentsWithoutRecordsDays)
-                }
-              />
-            }
-          >
-            <div className="w-full" style={{ height: barChartHeight(withoutRecords.length) }}>
-              <ResponsiveContainer width="100%" height="100%" minWidth={280}>
-                <BarChart data={withoutRecords} layout="vertical" margin={{ left: 16 }}>
-                  <CartesianGrid horizontal={false} stroke={CHART_GRID_COLOR} />
-                  <XAxis type="number" allowDecimals={false} tick={{ fill: CHART_TEXT_COLOR, fontSize: 12 }} />
-                  <YAxis
-                    type="category"
-                    dataKey="classroomName"
-                    width={140}
-                    tick={<CategoryTick />}
-                  />
-                  <Tooltip
-                    cursor={{ fill: CHART_GRID_COLOR }}
-                    content={<ChartTooltip formatEntry={(entry) => `${entry.value} aluno(s)`} />}
-                  />
-                  <Bar dataKey="count" fill={chartColorAt(4)} radius={[0, 4, 4, 0]} barSize={36} />
-                </BarChart>
-              </ResponsiveContainer>
-            </div>
-            <TopNCaption shown={withoutRecords.length} total={withoutRecordsAll.length} noun="turmas" />
-          </MetricCard>
+          {RECORDS_FEATURE_ENABLED && (
+            <MetricCard
+              title="Alunos sem registro"
+              subtitle="Contagem por turma — o Diretor não vê nome de aluno"
+              isLoading={withoutRecordsQuery.isLoading}
+              isError={withoutRecordsQuery.isError}
+              errorMessage={errorMessageOf(withoutRecordsQuery.error)}
+              isEmpty={withoutRecords.length === 0}
+              emptyMessage="Nenhuma turma com alunos sem registro recente."
+              icon={<HiOutlineChartBar />}
+              headerExtra={
+                <Select
+                  bare
+                  size="sm"
+                  aria-label="Período sem registro"
+                  className="w-auto"
+                  options={DAYS_OPTIONS}
+                  value={String(days)}
+                  onChange={(event) =>
+                    setDays(Number(event.target.value) as StudentsWithoutRecordsDays)
+                  }
+                />
+              }
+            >
+              <div className="w-full" style={{ height: barChartHeight(withoutRecords.length) }}>
+                <ResponsiveContainer width="100%" height="100%" minWidth={280}>
+                  <BarChart data={withoutRecords} layout="vertical" margin={{ left: 16 }}>
+                    <CartesianGrid horizontal={false} stroke={CHART_GRID_COLOR} />
+                    <XAxis type="number" allowDecimals={false} tick={{ fill: CHART_TEXT_COLOR, fontSize: 12 }} />
+                    <YAxis
+                      type="category"
+                      dataKey="classroomName"
+                      width={140}
+                      tick={<CategoryTick />}
+                    />
+                    <Tooltip
+                      cursor={{ fill: CHART_GRID_COLOR }}
+                      content={<ChartTooltip formatEntry={(entry) => `${entry.value} aluno(s)`} />}
+                    />
+                    <Bar dataKey="count" fill={chartColorAt(4)} radius={[0, 4, 4, 0]} barSize={36} />
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
+              <TopNCaption shown={withoutRecords.length} total={withoutRecordsAll.length} noun="turmas" />
+            </MetricCard>
+          )}
         </div>
       </PageContainer>
     </PageTransition>

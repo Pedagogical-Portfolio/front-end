@@ -135,7 +135,7 @@ export function ClassroomReportsPage() {
           <EmptyState
             icon={<HiOutlineRectangleStack />}
             title="Nenhum relatório ainda"
-            description="Quando o Diretor abrir um ciclo de relatório, as entregas de cada turma aparecem aqui."
+            description="Os relatórios de cada turma aparecem aqui quando as etapas do ano letivo estiverem cadastradas."
           />
         ) : (
           <div className="flex flex-col gap-4">

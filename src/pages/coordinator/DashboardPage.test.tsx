@@ -8,6 +8,11 @@ import * as classroomsService from '@/services/classroomsService'
 import * as teachersService from '@/services/teachersService'
 import * as academicYearsService from '@/services/academicYearsService'
 
+vi.mock('@/utils/featureFlags', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/utils/featureFlags')>()),
+  RECORDS_FEATURE_ENABLED: true,
+  GUARDIAN_FEATURE_ENABLED: true,
+}))
 vi.mock('@/services/metricsService')
 vi.mock('@/services/classroomsService')
 vi.mock('@/services/teachersService')

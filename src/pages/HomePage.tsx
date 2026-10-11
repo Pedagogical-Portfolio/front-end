@@ -33,7 +33,7 @@ import { listEnrollments } from '@/services/enrollmentsService'
 import { fetchReportSubmissionStats } from '@/services/reportSubmissionsService'
 import { listMyReportSubmissions, type MyReportSubmission } from '@/services/myReportSubmissionsService'
 import { findBirthdaysThisWeek, findBirthdaysToday } from '@/utils/birthdays'
-import { RECORDS_FEATURE_ENABLED } from '@/utils/featureFlags'
+import { COORDINATOR_METRICS_ENABLED, RECORDS_FEATURE_ENABLED } from '@/utils/featureFlags'
 
 const SETUP_CHECKLIST_DISMISSED_KEY = 'pp.setup-checklist-dismissed'
 
@@ -440,12 +440,14 @@ function CoordinatorHome() {
           ) : undefined
         }
       />
-      <NavCard
-        to="/dashboard"
-        icon={<HiOutlineChartBar />}
-        title="Métricas"
-        description="Painel consolidado da escola"
-      />
+      {COORDINATOR_METRICS_ENABLED && (
+        <NavCard
+          to="/dashboard"
+          icon={<HiOutlineChartBar />}
+          title="Métricas"
+          description="Painel consolidado da escola"
+        />
+      )}
       </div>
     </>
   )
@@ -483,15 +485,6 @@ function PrincipalHome() {
   // Sem aniversariantes para o Diretor: GET /students é só do Coordenador, e o Diretor não vê aluno individual.
   return (
     <>
-      <QuickActions
-        actions={[
-          {
-            label: 'Novo ciclo de relatório',
-            to: '/report-cycles/novo',
-            icon: <HiOutlinePlus />,
-          },
-        ]}
-      />
       <div className={GRID_CLASSES}>
         <NavCard
           to="/report-cycles"

@@ -238,7 +238,7 @@ export function MyReportSubmissionsPage() {
           <EmptyState
             icon={<HiOutlineClipboardDocumentCheck />}
             title="Nenhum relatório para entregar"
-            description="Quando a coordenação abrir um ciclo de relatório para sua turma, a entrega aparece aqui."
+            description="As entregas da sua turma aparecem aqui quando a coordenação cadastrar as etapas do ano letivo."
           />
         ) : selectedCycleSubmissions.length > 0 ? (
           <>
