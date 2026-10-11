@@ -13,6 +13,7 @@ import {
 } from 'react-icons/hi2'
 import {
   Avatar,
+  Badge,
   Button,
   Card,
   ConfirmDialog,
@@ -22,18 +23,24 @@ import {
   PencilLoader,
   Select,
   StatusDot,
-  Tabs,
 } from '@/components/ui'
 import { Breadcrumb, PageContainer, PageTransition } from '@/components/layout'
 import { DataTable, type DataTableColumn } from '@/components/data/DataTable'
 import { ListToolbar } from '@/components/data/ListToolbar'
 import { useToast } from '@/hooks/useToast'
 import { useDebouncedValue } from '@/hooks/useDebouncedValue'
+import { useSchoolStaff } from '@/hooks/useSchoolStaff'
 import { ApiError } from '@/services/apiClient'
 import { formatPhoneInput, PHONE_FORMAT_REGEX } from '@/utils/formatPhone'
-import { listTeachers, toggleTeacherStatus, type Teacher } from '@/services/teachersService'
-import { listPedagogues, togglePedagogueStatus, type Pedagogue } from '@/services/pedagoguesService'
-import { updateStaff, updateStaffRole, type StaffRole } from '@/services/staffService'
+import {
+  STAFF_ROLE_DESCRIPTION,
+  STAFF_ROLE_LABEL,
+  STAFF_ROLE_OPTIONS,
+  toggleStaffStatus,
+  updateStaff,
+  updateStaffRole,
+  type StaffRole,
+} from '@/services/staffService'
 import {
   listTeacherAssignments,
   createTeacherAssignment,
@@ -46,63 +53,29 @@ import { TeacherAssignmentFormModal } from './TeacherAssignmentFormModal'
 
 const LOOKUP_SIZE = 100
 
-type StaffRow = (Teacher | Pedagogue) & { role: StaffRole }
-
-const ROLE_LABEL: Record<StaffRole, string> = {
-  teacher: 'Professor',
-  pedagogue: 'Pedagogo',
-}
-
-const ROLE_OPTIONS = [
-  { value: 'teacher', label: 'Professor' },
-  { value: 'pedagogue', label: 'Pedagogo' },
-]
-
-const basicInfoSchema = z.object({
+const accountSchema = z.object({
   name: z.string().min(1, 'Informe o nome'),
   email: z.string().min(1, 'Informe o e-mail').email('E-mail inválido'),
   phone: z
     .string()
     .min(1, 'Informe o telefone')
     .refine((value) => PHONE_FORMAT_REGEX.test(value), 'Telefone incompleto'),
-  role: z.enum(['teacher', 'pedagogue']),
 })
 
-type BasicInfoValues = z.infer<typeof basicInfoSchema>
+type AccountValues = z.infer<typeof accountSchema>
 
+// Mesma estrutura para todo perfil: dados da conta, perfil de acesso e o quadro próprio do perfil.
 export function UserDetailPage() {
   const { userId = '' } = useParams()
   const navigate = useNavigate()
   const { showToast } = useToast()
   const queryClient = useQueryClient()
-  const [activeTab, setActiveTab] = useState<'basic' | 'classrooms'>('basic')
   const [toDeactivate, setToDeactivate] = useState(false)
+  const [selectedRole, setSelectedRole] = useState<StaffRole>('teacher')
   const [roleBlockError, setRoleBlockError] = useState<string | null>(null)
 
-  const teachersQuery = useQuery({
-    queryKey: ['teachers', 'lookup'],
-    queryFn: () => listTeachers({ pageSize: LOOKUP_SIZE }),
-  })
-  const pedagoguesQuery = useQuery({
-    queryKey: ['pedagogues', 'lookup'],
-    queryFn: () => listPedagogues({ pageSize: LOOKUP_SIZE }),
-  })
-
-  const user = useMemo<StaffRow | undefined>(() => {
-    const teacher = teachersQuery.data?.data.find((item) => item.id === userId)
-    if (teacher) return { ...teacher, role: 'teacher' as const }
-    const pedagogue = pedagoguesQuery.data?.data.find((item) => item.id === userId)
-    if (pedagogue) return { ...pedagogue, role: 'pedagogue' as const }
-    return undefined
-  }, [teachersQuery.data, pedagoguesQuery.data, userId])
-
-  const isLoading = teachersQuery.isLoading || pedagoguesQuery.isLoading
-
-  useEffect(() => {
-    if (user && user.role !== 'teacher' && activeTab === 'classrooms') {
-      setActiveTab('basic')
-    }
-  }, [user, activeTab])
+  const { members, isLoading } = useSchoolStaff()
+  const user = useMemo(() => members.find((member) => member.id === userId), [members, userId])
 
   const {
     register,
@@ -110,42 +83,32 @@ export function UserDetailPage() {
     reset,
     setError,
     formState: { errors, isSubmitting },
-  } = useForm<BasicInfoValues>({
-    resolver: zodResolver(basicInfoSchema),
-    defaultValues: { name: '', email: '', phone: '', role: 'teacher' },
+  } = useForm<AccountValues>({
+    resolver: zodResolver(accountSchema),
+    defaultValues: { name: '', email: '', phone: '' },
   })
 
   useEffect(() => {
     if (!user) return
-    reset({ name: user.name, email: user.email, phone: user.phone ?? '', role: user.role })
+    reset({ name: user.name, email: user.email, phone: user.phone ?? '' })
+    setSelectedRole(user.role)
+    setRoleBlockError(null)
   }, [user, reset])
 
   const invalidateLists = () => {
     queryClient.invalidateQueries({ queryKey: ['teachers'] })
     queryClient.invalidateQueries({ queryKey: ['pedagogues'] })
+    queryClient.invalidateQueries({ queryKey: ['principals'] })
   }
 
   const notifyError = (error: unknown, fallback: string) =>
     showToast({ message: error instanceof ApiError ? error.message : fallback, variant: 'error' })
 
-  const submitBasicInfo = handleSubmit(async (values) => {
+  const submitAccount = handleSubmit(async (values) => {
     if (!user) return
-    setRoleBlockError(null)
     try {
-      if (values.role !== user.role) {
-        try {
-          await updateStaffRole(user.id, values.role)
-        } catch (error) {
-          if (error instanceof ApiError) {
-            setRoleBlockError(error.message)
-          } else {
-            notifyError(error, 'Não foi possível trocar o perfil de acesso.')
-          }
-          return
-        }
-      }
-      await updateStaff(user.id, { name: values.name, email: values.email, phone: values.phone })
-      showToast({ message: 'Dados atualizados.', variant: 'success' })
+      await updateStaff(user.id, values)
+      showToast({ message: 'Dados da conta atualizados.', variant: 'success' })
       invalidateLists()
     } catch (error) {
       if (error instanceof ApiError && error.status === 409) {
@@ -156,17 +119,26 @@ export function UserDetailPage() {
     }
   })
 
+  const roleMutation = useMutation({
+    mutationFn: (role: StaffRole) => updateStaffRole(userId, role),
+    onSuccess: (_data, role) => {
+      showToast({ message: `Perfil trocado para ${STAFF_ROLE_LABEL[role]}.`, variant: 'success' })
+      invalidateLists()
+    },
+    onError: (error) => {
+      if (error instanceof ApiError) setRoleBlockError(error.message)
+      else notifyError(error, 'Não foi possível trocar o perfil de acesso.')
+    },
+  })
+
   const statusMutation = useMutation({
     mutationFn: () => {
-      if (!user) throw new Error('Usuário não carregado')
-      const nextStatus = user.status === 'active' ? 'inactive' : 'active'
-      return user.role === 'teacher'
-        ? toggleTeacherStatus(user.id, nextStatus)
-        : togglePedagogueStatus(user.id, nextStatus)
+      if (!user) throw new Error('Conta não carregada')
+      return toggleStaffStatus(user)
     },
     onSuccess: () => {
       showToast({
-        message: user?.status === 'active' ? 'Usuário inativado.' : 'Usuário reativado.',
+        message: user?.status === 'active' ? 'Conta inativada.' : 'Conta reativada.',
         variant: 'success',
       })
       setToDeactivate(false)
@@ -179,7 +151,7 @@ export function UserDetailPage() {
     return (
       <PageContainer width="wide">
         <div className="flex justify-center py-10">
-          <PencilLoader label="Carregando usuário" />
+          <PencilLoader label="Carregando conta" />
         </div>
       </PageContainer>
     )
@@ -190,10 +162,10 @@ export function UserDetailPage() {
       <PageContainer width="wide">
         <EmptyState
           icon={<HiOutlineUserGroup />}
-          title="Usuário não encontrado"
+          title="Conta não encontrada"
           action={
             <Button size="sm" onClick={() => navigate('/team')}>
-              Voltar
+              Voltar para a equipe
             </Button>
           }
         />
@@ -204,7 +176,7 @@ export function UserDetailPage() {
   return (
     <PageTransition>
       <PageContainer width="wide">
-        <Breadcrumb items={[{ label: 'Usuários', to: '/team' }, { label: user.name }]} />
+        <Breadcrumb items={[{ label: 'Equipe', to: '/team' }, { label: user.name }]} />
 
         <header className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
           <div className="flex items-center gap-3">
@@ -212,7 +184,7 @@ export function UserDetailPage() {
             <div>
               <h1 className="text-title font-medium text-slate-dark">{user.name}</h1>
               <div className="mt-1 flex flex-wrap items-center gap-2 text-sm text-slate-mid">
-                <span>{ROLE_LABEL[user.role]}</span>
+                <Badge variant="tag">{STAFF_ROLE_LABEL[user.role]}</Badge>
                 <StatusDot
                   active={user.status === 'active'}
                   activeLabel="Ativo"
@@ -245,33 +217,15 @@ export function UserDetailPage() {
           </div>
         </header>
 
-        <div className="mb-5">
-          <Tabs
-            tabs={[
-              { key: 'basic', label: 'Dados básicos' },
-              ...(user.role === 'teacher' ? [{ key: 'classrooms', label: 'Turmas' }] : []),
-            ]}
-            activeKey={activeTab}
-            onChange={(key) => setActiveTab(key as 'basic' | 'classrooms')}
-          />
-        </div>
-
-        {activeTab === 'basic' && (
-          <Card className="max-w-xl">
-            <form onSubmit={submitBasicInfo} noValidate className="flex flex-col gap-1">
-              <Select
-                label="Perfil de acesso"
-                options={ROLE_OPTIONS}
-                error={errors.role?.message}
-                {...register('role', {
-                  onChange: () => setRoleBlockError(null),
-                })}
-              />
-              <FormError message={roleBlockError} />
+        <div className="mb-6 grid gap-4 lg:grid-cols-2">
+          <Card>
+            <h2 className="mb-3 text-base font-medium text-slate-dark">Dados da conta</h2>
+            <form onSubmit={submitAccount} noValidate className="flex flex-col gap-1">
               <Input label="Nome" error={errors.name?.message} {...register('name')} />
               <Input
                 label="E-mail"
                 type="email"
+                helperText="É o e-mail que a pessoa usa para entrar no sistema."
                 error={errors.email?.message}
                 {...register('email')}
               />
@@ -287,20 +241,57 @@ export function UserDetailPage() {
               />
               <div className="mt-3 flex justify-end">
                 <Button type="submit" isLoading={isSubmitting}>
-                  Salvar alterações
+                  Salvar dados
                 </Button>
               </div>
             </form>
           </Card>
-        )}
 
-        {activeTab === 'classrooms' && user.role === 'teacher' && (
+          <Card>
+            <h2 className="mb-3 text-base font-medium text-slate-dark">Perfil de acesso</h2>
+            <div className="flex flex-col gap-1">
+              <Select
+                label="Perfil"
+                options={STAFF_ROLE_OPTIONS.map(({ value, label }) => ({ value, label }))}
+                helperText={STAFF_ROLE_DESCRIPTION[selectedRole]}
+                value={selectedRole}
+                onChange={(event) => {
+                  setSelectedRole(event.target.value as StaffRole)
+                  setRoleBlockError(null)
+                }}
+              />
+              <FormError message={roleBlockError} />
+              <div className="mt-3 flex justify-end">
+                <Button
+                  variant="secondary"
+                  disabled={selectedRole === user.role}
+                  isLoading={roleMutation.isPending}
+                  onClick={() => roleMutation.mutate(selectedRole)}
+                >
+                  Trocar perfil
+                </Button>
+              </div>
+            </div>
+          </Card>
+        </div>
+
+        {user.role === 'teacher' ? (
           <ClassroomsTab teacherId={user.id} teacherName={user.name} />
+        ) : (
+          <Card>
+            <h2 className="mb-1 text-base font-medium text-slate-dark">
+              O que o {STAFF_ROLE_LABEL[user.role]} acompanha
+            </h2>
+            <p className="text-sm text-slate-mid">
+              {STAFF_ROLE_DESCRIPTION[user.role]} Não recebe turmas: só o perfil Professor tem
+              turmas atribuídas.
+            </p>
+          </Card>
         )}
 
         <ConfirmDialog
           isOpen={toDeactivate}
-          title="Inativar usuário"
+          title="Inativar conta"
           description={
             <>
               <strong className="text-slate-dark">{user.name}</strong> perde acesso ao sistema
@@ -473,8 +464,8 @@ function ClassroomsTab({ teacherId, teacherName }: { teacherId: string; teacherN
   return (
     <div>
       <ListToolbar
-        title="Turmas"
-        subtitle={`Turmas atribuídas a ${teacherName}.`}
+        title="Turmas do professor"
+        subtitle={`Turmas em que ${teacherName} faz a chamada, a avaliação e o conteúdo diário.`}
         searchValue={searchInput}
         onSearchChange={setSearchInput}
         searchPlaceholder="Buscar turma…"

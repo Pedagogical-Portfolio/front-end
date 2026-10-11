@@ -7,6 +7,7 @@ import { ToastProvider } from '@/contexts/ToastContext'
 import { UserDetailPage } from './UserDetailPage'
 import * as teachersService from '@/services/teachersService'
 import * as pedagoguesService from '@/services/pedagoguesService'
+import * as principalsService from '@/services/principalsService'
 import * as staffService from '@/services/staffService'
 import * as teacherAssignmentsService from '@/services/teacherAssignmentsService'
 import * as classroomsService from '@/services/classroomsService'
@@ -15,7 +16,16 @@ import { ApiError } from '@/services/apiClient'
 
 vi.mock('@/services/teachersService')
 vi.mock('@/services/pedagoguesService')
-vi.mock('@/services/staffService')
+vi.mock('@/services/principalsService')
+vi.mock('@/services/staffService', async (importOriginal) => {
+  const original = await importOriginal<typeof import('@/services/staffService')>()
+  return {
+    ...original,
+    updateStaff: vi.fn(),
+    updateStaffRole: vi.fn(),
+    toggleStaffStatus: vi.fn(),
+  }
+})
 vi.mock('@/services/teacherAssignmentsService')
 vi.mock('@/services/classroomsService')
 vi.mock('@/services/academicYearsService')
@@ -47,6 +57,10 @@ function renderAt(userId = 't-1') {
 
 beforeEach(() => {
   vi.clearAllMocks()
+  vi.mocked(principalsService.listPrincipals).mockResolvedValue({
+    data: [],
+    meta: { page: 1, pageSize: 100, total: 0 },
+  })
   vi.mocked(teacherAssignmentsService.listTeacherAssignments).mockResolvedValue({
     data: [],
     meta: { page: 1, pageSize: 100, total: 0 },
@@ -62,7 +76,7 @@ beforeEach(() => {
 })
 
 describe('UserDetailPage', () => {
-  it('shows Dados básicos and saves changes to name/email/phone', async () => {
+  it('saves the account data on its own, without touching the access profile', async () => {
     vi.mocked(teachersService.listTeachers).mockResolvedValue({
       data: [TEACHER],
       meta: { page: 1, pageSize: 100, total: 1 },
@@ -80,7 +94,7 @@ describe('UserDetailPage', () => {
     await userEvent.clear(nameInput)
     await userEvent.type(nameInput, 'Prof. Ana Silva')
 
-    await userEvent.click(screen.getByRole('button', { name: 'Salvar alterações' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Salvar dados' }))
 
     expect(staffService.updateStaff).toHaveBeenCalledWith('t-1', {
       name: 'Prof. Ana Silva',
@@ -109,8 +123,8 @@ describe('UserDetailPage', () => {
     renderAt()
     await screen.findByRole('heading', { name: 'Prof. Ana' })
 
-    await userEvent.selectOptions(screen.getByLabelText('Perfil de acesso'), 'pedagogue')
-    await userEvent.click(screen.getByRole('button', { name: 'Salvar alterações' }))
+    await userEvent.selectOptions(screen.getByLabelText('Perfil'), 'pedagogue')
+    await userEvent.click(screen.getByRole('button', { name: 'Trocar perfil' }))
 
     expect(
       await screen.findByText('Remova as atribuições de turma antes de trocar o perfil de acesso'),
@@ -133,15 +147,19 @@ describe('UserDetailPage', () => {
     renderAt()
     await screen.findByRole('heading', { name: 'Prof. Ana' })
 
-    await userEvent.selectOptions(screen.getByLabelText('Perfil de acesso'), 'pedagogue')
-    await userEvent.click(screen.getByRole('button', { name: 'Salvar alterações' }))
+    expect(screen.getByRole('button', { name: 'Trocar perfil' })).toBeDisabled()
+    await userEvent.selectOptions(screen.getByLabelText('Perfil'), 'pedagogue')
+    expect(
+      screen.getByText('Acompanha e revisa os relatórios de todas as turmas da escola.'),
+    ).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Trocar perfil' }))
 
-    expect(await screen.findByText('Dados atualizados.')).toBeInTheDocument()
+    expect(await screen.findByText('Perfil trocado para Pedagogo.')).toBeInTheDocument()
     expect(staffService.updateStaffRole).toHaveBeenCalledWith('t-1', 'pedagogue')
-    expect(staffService.updateStaff).toHaveBeenCalled()
+    expect(staffService.updateStaff).not.toHaveBeenCalled()
   })
 
-  it('shows the Turmas tab for a teacher, scoped to that teacher, and allows assigning a new classroom', async () => {
+  it('shows the classrooms section for a teacher, scoped to that teacher, and allows assigning a new classroom', async () => {
     vi.mocked(teachersService.listTeachers).mockResolvedValue({
       data: [TEACHER],
       meta: { page: 1, pageSize: 100, total: 1 },
@@ -211,7 +229,7 @@ describe('UserDetailPage', () => {
     renderAt()
     await screen.findByRole('heading', { name: 'Prof. Ana' })
 
-    await userEvent.click(screen.getByRole('tab', { name: 'Turmas' }))
+    expect(screen.getByText('Turmas do professor')).toBeInTheDocument()
 
     expect(await screen.findByText('Jardim I')).toBeInTheDocument()
     expect(screen.getByText('2026')).toBeInTheDocument()
@@ -226,5 +244,28 @@ describe('UserDetailPage', () => {
       teacherId: 't-1',
       classroomId: 'c-1',
     })
+  })
+
+  it('shows the same account structure for a principal, explaining there are no classrooms', async () => {
+    vi.mocked(teachersService.listTeachers).mockResolvedValue({
+      data: [],
+      meta: { page: 1, pageSize: 100, total: 0 },
+    })
+    vi.mocked(pedagoguesService.listPedagogues).mockResolvedValue({
+      data: [],
+      meta: { page: 1, pageSize: 100, total: 0 },
+    })
+    vi.mocked(principalsService.listPrincipals).mockResolvedValue({
+      data: [{ ...TEACHER, id: 'd-1', name: 'Diretora Carla' }],
+      meta: { page: 1, pageSize: 100, total: 1 },
+    })
+
+    renderAt('d-1')
+
+    expect(await screen.findByRole('heading', { name: 'Diretora Carla' })).toBeInTheDocument()
+    expect(screen.getByText('Dados da conta')).toBeInTheDocument()
+    expect(screen.getByText('Perfil de acesso')).toBeInTheDocument()
+    expect(screen.getByText('O que o Diretor acompanha')).toBeInTheDocument()
+    expect(screen.queryByText('Turmas do professor')).not.toBeInTheDocument()
   })
 })

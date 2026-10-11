@@ -25,6 +25,7 @@ import { getPendingConfirmationCount } from '@/services/myAnnouncementsService'
 import { listStudents } from '@/services/studentsService'
 import { listTeachers } from '@/services/teachersService'
 import { listPedagogues } from '@/services/pedagoguesService'
+import { listPrincipals } from '@/services/principalsService'
 import { listAllMyStudents } from '@/services/myClassroomsService'
 import { listAnnouncements, type Announcement } from '@/services/announcementsService'
 import { listAcademicYears } from '@/services/academicYearsService'
@@ -322,6 +323,10 @@ function CoordinatorHome() {
     queryKey: ['pedagogues', 'count'],
     queryFn: () => listPedagogues({ pageSize: 1 }),
   })
+  const principalsCountQuery = useQuery({
+    queryKey: ['principals', 'count'],
+    queryFn: () => listPrincipals({ pageSize: 1 }),
+  })
   const statsQuery = useQuery({
     queryKey: ['report-submissions', 'stats'],
     queryFn: () => fetchReportSubmissionStats(),
@@ -370,7 +375,7 @@ function CoordinatorHome() {
       to: '/students',
     },
     {
-      label: 'Convidar um professor',
+      label: 'Criar a conta de um professor',
       done: (teachersQuery.data?.meta.total ?? 0) > 0,
       to: '/team',
     },
@@ -419,12 +424,14 @@ function CoordinatorHome() {
       <NavCard
         to="/team"
         icon={<HiOutlineUserPlus />}
-        title="Usuários"
-        description="Professores e pedagogos da escola"
+        title="Equipe"
+        description="Contas de professores, pedagogos e diretores"
         badge={
-          teachersQuery.data && pedagoguesCountQuery.data ? (
+          teachersQuery.data && pedagoguesCountQuery.data && principalsCountQuery.data ? (
             <Badge variant="tag">
-              {teachersQuery.data.meta.total + pedagoguesCountQuery.data.meta.total}
+              {teachersQuery.data.meta.total +
+                pedagoguesCountQuery.data.meta.total +
+                principalsCountQuery.data.meta.total}
             </Badge>
           ) : undefined
         }

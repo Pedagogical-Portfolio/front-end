@@ -38,7 +38,7 @@ describe('activeKeyFor', () => {
       'Ciclos',
       'Turmas',
       'Alunos',
-      'Usuários',
+      'Equipe',
       'Atribuições',
       'Relatórios',
       'Calendário',

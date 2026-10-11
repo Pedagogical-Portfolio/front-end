@@ -1,7 +1,12 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { HiOutlineArchiveBox, HiOutlineArrowPath, HiOutlinePlus } from 'react-icons/hi2'
+import { useMutation, useQueryClient } from '@tanstack/react-query'
+import {
+  HiOutlineArchiveBox,
+  HiOutlineArrowPath,
+  HiOutlinePencilSquare,
+  HiOutlinePlus,
+} from 'react-icons/hi2'
 import {
   Avatar,
   Badge,
@@ -21,37 +26,23 @@ import { useDebouncedValue } from '@/hooks/useDebouncedValue'
 import { useUrlNumberState, useUrlState } from '@/hooks/useUrlState'
 import { useTableSort } from '@/hooks/useTableSort'
 import { ApiError } from '@/services/apiClient'
-import { createTeacher, listTeachers, toggleTeacherStatus, type Teacher } from '@/services/teachersService'
+import { createTeacher } from '@/services/teachersService'
+import { createPedagogue } from '@/services/pedagoguesService'
+import { createPrincipal } from '@/services/principalsService'
 import {
-  createPedagogue,
-  listPedagogues,
-  togglePedagogueStatus,
-  type Pedagogue,
-} from '@/services/pedagoguesService'
-import type { StaffRole } from '@/services/staffService'
+  STAFF_ROLE_LABEL,
+  STAFF_ROLE_OPTIONS,
+  toggleStaffStatus,
+  type StaffMember,
+} from '@/services/staffService'
+import { useSchoolStaff } from '@/hooks/useSchoolStaff'
 
 const DEFAULT_PAGE_SIZE = 20
-const LOOKUP_SIZE = 100
-
-type StaffRow = (Teacher | Pedagogue) & { role: StaffRole }
-
-const ROLE_LABEL: Record<StaffRole, string> = {
-  teacher: 'Professor',
-  pedagogue: 'Pedagogo',
-}
-
 const ROLE_FILTER_OPTIONS = [
   { value: '', label: 'Todos os perfis' },
-  { value: 'teacher', label: 'Professor' },
-  { value: 'pedagogue', label: 'Pedagogo' },
+  ...STAFF_ROLE_OPTIONS.map(({ value, label }) => ({ value, label })),
 ]
 
-const CREATE_ROLE_OPTIONS = [
-  { value: 'teacher', label: 'Professor' },
-  { value: 'pedagogue', label: 'Pedagogo' },
-]
-
-// Junta as duas listas no cliente: um endpoint cross-role só para isso seria risco desnecessário.
 export function UsersPage() {
   const { showToast } = useToast()
   const queryClient = useQueryClient()
@@ -63,7 +54,7 @@ export function UsersPage() {
   const [status, setStatus] = useUrlState('status')
   const { sort, toggleSort } = useTableSort('name')
   const [modalOpen, setModalOpen] = useState(false)
-  const [toDeactivate, setToDeactivate] = useState<StaffRow | null>(null)
+  const [toDeactivate, setToDeactivate] = useState<StaffMember | null>(null)
 
   const search = useDebouncedValue(searchInput.trim(), 350)
 
@@ -71,28 +62,7 @@ export function UsersPage() {
     setPage(1)
   }, [search, role, status, sort.key, sort.direction, pageSize, setPage])
 
-  const teachersQuery = useQuery({
-    queryKey: ['teachers', 'lookup'],
-    queryFn: () => listTeachers({ pageSize: LOOKUP_SIZE }),
-  })
-  const pedagoguesQuery = useQuery({
-    queryKey: ['pedagogues', 'lookup'],
-    queryFn: () => listPedagogues({ pageSize: LOOKUP_SIZE }),
-  })
-
-  const isLoading = teachersQuery.isLoading || pedagoguesQuery.isLoading
-
-  const allUsers = useMemo<StaffRow[]>(() => {
-    const teachers = (teachersQuery.data?.data ?? []).map((teacher) => ({
-      ...teacher,
-      role: 'teacher' as const,
-    }))
-    const pedagogues = (pedagoguesQuery.data?.data ?? []).map((pedagogue) => ({
-      ...pedagogue,
-      role: 'pedagogue' as const,
-    }))
-    return [...teachers, ...pedagogues]
-  }, [teachersQuery.data, pedagoguesQuery.data])
+  const { members: allUsers, isLoading } = useSchoolStaff()
 
   const filtered = useMemo(() => {
     const term = search.toLowerCase()
@@ -106,8 +76,8 @@ export function UsersPage() {
 
   const sorted = useMemo(() => {
     const direction = sort.direction === 'desc' ? -1 : 1
-    const valueOf = (user: StaffRow) => {
-      if (sort.key === 'role') return ROLE_LABEL[user.role]
+    const valueOf = (user: StaffMember) => {
+      if (sort.key === 'role') return STAFF_ROLE_LABEL[user.role]
       if (sort.key === 'status') return user.status
       return user.name
     }
@@ -123,27 +93,27 @@ export function UsersPage() {
   const invalidateLists = () => {
     queryClient.invalidateQueries({ queryKey: ['teachers'] })
     queryClient.invalidateQueries({ queryKey: ['pedagogues'] })
+    queryClient.invalidateQueries({ queryKey: ['principals'] })
   }
 
   // Sem toast: o CreateAccountModal já mostra o resultado.
   const handleCreate = async (values: CreateAccountValues): Promise<CreateAccountResult> => {
     const input = { name: values.name, email: values.email, phone: values.phone }
     const created =
-      values.role === 'pedagogue' ? await createPedagogue(input) : await createTeacher(input)
+      values.role === 'pedagogue'
+        ? await createPedagogue(input)
+        : values.role === 'principal'
+          ? await createPrincipal(input)
+          : await createTeacher(input)
     invalidateLists()
     return created
   }
 
   const statusMutation = useMutation({
-    mutationFn: (user: StaffRow) => {
-      const nextStatus = user.status === 'active' ? 'inactive' : 'active'
-      return user.role === 'teacher'
-        ? toggleTeacherStatus(user.id, nextStatus)
-        : togglePedagogueStatus(user.id, nextStatus)
-    },
+    mutationFn: (user: StaffMember) => toggleStaffStatus(user),
     onSuccess: (_data, user) => {
       showToast({
-        message: user.status === 'active' ? 'Usuário inativado.' : 'Usuário reativado.',
+        message: user.status === 'active' ? 'Conta inativada.' : 'Conta reativada.',
         variant: 'success',
       })
       setToDeactivate(null)
@@ -152,7 +122,7 @@ export function UsersPage() {
     onError: (error) => notifyError(error, 'Não foi possível alterar o status.'),
   })
 
-  const columns: DataTableColumn<StaffRow>[] = [
+  const columns: DataTableColumn<StaffMember>[] = [
     {
       key: 'name',
       header: 'Nome',
@@ -172,7 +142,7 @@ export function UsersPage() {
       key: 'role',
       header: 'Perfil de acesso',
       sortKey: 'role',
-      render: (item) => <Badge variant="tag">{ROLE_LABEL[item.role]}</Badge>,
+      render: (item) => <Badge variant="tag">{STAFF_ROLE_LABEL[item.role]}</Badge>,
     },
     {
       key: 'contact',
@@ -198,6 +168,14 @@ export function UsersPage() {
       className: 'text-right',
       render: (item) => (
         <div className="flex justify-end gap-2">
+          <Button
+            variant="primary"
+            size="sm"
+            leftIcon={<HiOutlinePencilSquare className="h-4 w-4" />}
+            onClick={() => navigate(`/team/${item.id}`)}
+          >
+            Editar
+          </Button>
           <Button
             variant={item.status === 'active' ? 'danger' : 'primary'}
             size="sm"
@@ -226,11 +204,11 @@ export function UsersPage() {
     <PageTransition>
       <PageContainer width="wide">
         <ListToolbar
-          title="Usuários"
-          subtitle="Contas de Professor e Pedagogo da escola."
+          title="Equipe da escola"
+          subtitle="Crie aqui as contas de Professor, Pedagogo e Diretor. Cada perfil vê partes diferentes do sistema."
           searchValue={searchInput}
           onSearchChange={setSearchInput}
-          searchPlaceholder="Buscar usuário…"
+          searchPlaceholder="Buscar pelo nome…"
           statusValue={status}
           onStatusChange={setStatus}
           extraFilter={
@@ -246,7 +224,7 @@ export function UsersPage() {
           }
           action={
             <Button leftIcon={<HiOutlinePlus className="h-4 w-4" />} onClick={() => setModalOpen(true)}>
-              Novo usuário
+              Nova conta
             </Button>
           }
         />
@@ -256,13 +234,13 @@ export function UsersPage() {
           items={paginated}
           getRowKey={(item) => item.id}
           isLoading={isLoading}
-          itemNoun="usuário(s)"
+          itemNoun="conta(s)"
           isFiltered={isFiltered}
           emptyState={
             <div className="text-center text-sm text-slate-mid">
               {isFiltered
-                ? 'Nenhum usuário encontrado.'
-                : 'Nenhum usuário ativo. Crie a primeira conta.'}
+                ? 'Nenhuma conta encontrada.'
+                : 'Nenhuma conta ainda. Use "Nova conta" para criar a primeira.'}
             </div>
           }
           page={page}
@@ -277,15 +255,15 @@ export function UsersPage() {
         <CreateAccountModal
           isOpen={modalOpen}
           onClose={() => setModalOpen(false)}
-          title="Criar novo usuário"
+          title="Nova conta da equipe"
           showRoleSelect
-          roleOptions={CREATE_ROLE_OPTIONS}
+          roleOptions={STAFF_ROLE_OPTIONS}
           onSubmit={handleCreate}
         />
 
         <ConfirmDialog
           isOpen={toDeactivate !== null}
-          title="Inativar usuário"
+          title="Inativar conta"
           description={
             <>
               <strong className="text-slate-dark">{toDeactivate?.name}</strong> perde acesso ao

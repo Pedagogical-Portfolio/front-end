@@ -44,7 +44,7 @@ export const HOME_ENTRY: NavEntry = {
   icon: <HiOutlineHome />,
 }
 
-// Ordem única entre perfis: Início → Ciclos → Turmas → Alunos → Usuários → Atribuições → Relatórios → Métricas → Calendário → Identidade → Comunicados.
+// Ordem única entre perfis: Início → Ciclos → Turmas → Alunos → Equipe → Atribuições → Relatórios → Métricas → Calendário → Identidade → Comunicados.
 export const NAV_BY_ROLE: Record<UserRole, NavEntry[]> = {
   coordinator: [
     HOME_ENTRY,
@@ -60,7 +60,7 @@ export const NAV_BY_ROLE: Record<UserRole, NavEntry[]> = {
     ...(GUARDIAN_FEATURE_ENABLED
       ? [{ key: 'guardian-links', label: 'Responsáveis', path: '/guardian-links', icon: <HiOutlineUsers /> }]
       : []),
-    { key: 'team', label: 'Usuários', path: '/team', icon: <HiOutlineUserPlus /> },
+    { key: 'team', label: 'Equipe', path: '/team', icon: <HiOutlineUserPlus /> },
     { key: 'teacher-assignments', label: 'Atribuições', path: '/teacher-assignments', icon: <HiOutlineLink /> },
     {
       key: 'report-cycles',

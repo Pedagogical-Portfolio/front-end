@@ -10,6 +10,7 @@ import * as myAnnouncementsService from '@/services/myAnnouncementsService'
 import * as studentsService from '@/services/studentsService'
 import * as teachersService from '@/services/teachersService'
 import * as pedagoguesService from '@/services/pedagoguesService'
+import * as principalsService from '@/services/principalsService'
 import * as myClassroomsService from '@/services/myClassroomsService'
 import * as announcementsService from '@/services/announcementsService'
 import * as academicYearsService from '@/services/academicYearsService'
@@ -25,6 +26,7 @@ vi.mock('@/services/myAnnouncementsService')
 vi.mock('@/services/studentsService')
 vi.mock('@/services/teachersService')
 vi.mock('@/services/pedagoguesService')
+vi.mock('@/services/principalsService')
 vi.mock('@/services/myClassroomsService')
 vi.mock('@/services/announcementsService')
 vi.mock('@/services/academicYearsService')
@@ -175,7 +177,11 @@ describe('HomePage', () => {
     })
     vi.mocked(pedagoguesService.listPedagogues).mockResolvedValue({
       data: [],
-      meta: { page: 1, pageSize: 1, total: 2 },
+      meta: { page: 1, pageSize: 1, total: 1 },
+    })
+    vi.mocked(principalsService.listPrincipals).mockResolvedValue({
+      data: [],
+      meta: { page: 1, pageSize: 1, total: 1 },
     })
     vi.mocked(reportSubmissionsService.fetchReportSubmissionStats).mockResolvedValue({
       total: 10,
@@ -203,7 +209,7 @@ describe('HomePage', () => {
     renderAs('coordinator')
 
     expect(screen.getByText('Turmas')).toBeInTheDocument()
-    expect(screen.getByText('Usuários')).toBeInTheDocument()
+    expect(screen.getByText('Equipe')).toBeInTheDocument()
     expect(await screen.findByText('42 alunos')).toBeInTheDocument()
     expect(await screen.findByText('7')).toBeInTheDocument()
     expect(await screen.findByText('3')).toBeInTheDocument()

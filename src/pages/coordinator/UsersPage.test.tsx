@@ -7,9 +7,11 @@ import { ToastProvider } from '@/contexts/ToastContext'
 import { UsersPage } from './UsersPage'
 import * as teachersService from '@/services/teachersService'
 import * as pedagoguesService from '@/services/pedagoguesService'
+import * as principalsService from '@/services/principalsService'
 
 vi.mock('@/services/teachersService')
 vi.mock('@/services/pedagoguesService')
+vi.mock('@/services/principalsService')
 
 function renderPage() {
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
@@ -46,6 +48,10 @@ const PEDAGOGUE = {
 
 beforeEach(() => {
   vi.clearAllMocks()
+  vi.mocked(principalsService.listPrincipals).mockResolvedValue({
+    data: [],
+    meta: { page: 1, pageSize: 100, total: 0 },
+  })
 })
 
 describe('UsersPage', () => {
@@ -89,7 +95,7 @@ describe('UsersPage', () => {
     expect(screen.getByText('Pedagoga Bia')).toBeInTheDocument()
   })
 
-  it('creates a pedagogue account when Pedagogo is chosen in Novo usuário', async () => {
+  it('creates a pedagogue account when Pedagogo is chosen in Nova conta', async () => {
     vi.mocked(teachersService.listTeachers).mockResolvedValue({
       data: [],
       meta: { page: 1, pageSize: 100, total: 0 },
@@ -105,10 +111,13 @@ describe('UsersPage', () => {
     })
 
     renderPage()
-    await screen.findByText(/Nenhum usuário ativo/)
+    await screen.findByText(/Nenhuma conta ainda/)
 
-    await userEvent.click(screen.getByRole('button', { name: 'Novo usuário' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Nova conta' }))
     await userEvent.selectOptions(screen.getByLabelText('Perfil de acesso'), 'pedagogue')
+    expect(
+      screen.getByText('Acompanha e revisa os relatórios de todas as turmas da escola.'),
+    ).toBeInTheDocument()
     await userEvent.type(screen.getByLabelText('Nome'), 'Pedagoga Bia')
     await userEvent.type(screen.getByLabelText('E-mail'), 'bia@escola.dev')
     await userEvent.type(screen.getByLabelText('Telefone'), '11912345678')
@@ -146,5 +155,60 @@ describe('UsersPage', () => {
     await userEvent.click(confirmButtons[confirmButtons.length - 1])
 
     expect(teachersService.toggleTeacherStatus).toHaveBeenCalledWith('t-1', 'inactive')
+  })
+
+  it('creates a principal account when Diretor is chosen in Nova conta', async () => {
+    vi.mocked(teachersService.listTeachers).mockResolvedValue({
+      data: [],
+      meta: { page: 1, pageSize: 100, total: 0 },
+    })
+    vi.mocked(pedagoguesService.listPedagogues).mockResolvedValue({
+      data: [],
+      meta: { page: 1, pageSize: 100, total: 0 },
+    })
+    vi.mocked(principalsService.createPrincipal).mockResolvedValue({
+      ...PEDAGOGUE,
+      id: 'd-1',
+      name: 'Diretora Carla',
+      temporaryPassword: 'Car678',
+    })
+
+    renderPage()
+    await screen.findByText(/Nenhuma conta ainda/)
+
+    await userEvent.click(screen.getByRole('button', { name: 'Nova conta' }))
+    await userEvent.selectOptions(screen.getByLabelText('Perfil de acesso'), 'principal')
+    await userEvent.type(screen.getByLabelText('Nome'), 'Diretora Carla')
+    await userEvent.type(screen.getByLabelText('E-mail'), 'carla@escola.dev')
+    await userEvent.type(screen.getByLabelText('Telefone'), '11912345678')
+    await userEvent.click(screen.getByRole('button', { name: 'Criar conta' }))
+
+    expect(await screen.findByText('Car678')).toBeInTheDocument()
+    expect(principalsService.createPrincipal).toHaveBeenCalledWith({
+      name: 'Diretora Carla',
+      email: 'carla@escola.dev',
+      phone: '(11) 91234-5678',
+    })
+  })
+
+  it('lists principals alongside the rest of the team, each with an Editar button', async () => {
+    vi.mocked(teachersService.listTeachers).mockResolvedValue({
+      data: [TEACHER],
+      meta: { page: 1, pageSize: 100, total: 1 },
+    })
+    vi.mocked(pedagoguesService.listPedagogues).mockResolvedValue({
+      data: [],
+      meta: { page: 1, pageSize: 100, total: 0 },
+    })
+    vi.mocked(principalsService.listPrincipals).mockResolvedValue({
+      data: [{ ...PEDAGOGUE, id: 'd-1', name: 'Diretora Carla' }],
+      meta: { page: 1, pageSize: 100, total: 1 },
+    })
+
+    renderPage()
+
+    expect(await screen.findByText('Diretora Carla')).toBeInTheDocument()
+    expect(screen.getAllByText('Diretor').length).toBeGreaterThan(0)
+    expect(screen.getAllByRole('button', { name: 'Editar' })).toHaveLength(2)
   })
 })
