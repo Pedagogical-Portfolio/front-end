@@ -437,10 +437,10 @@ function CoordinatorHome() {
         }
       />
       <NavCard
-        to="/report-cycles"
+        to="/report-cycles/turmas"
         icon={<HiOutlineClipboardDocumentCheck />}
         title="Relatórios"
-        description="Ciclos e entregas dos professores"
+        description="Entregas dos professores, por turma e por ciclo"
         badge={
           statsQuery.data && statsQuery.data.awaitingReview > 0 ? (
             <Badge variant="highlight">{statsQuery.data.awaitingReview}</Badge>
@@ -494,10 +494,10 @@ function PrincipalHome() {
     <>
       <div className={GRID_CLASSES}>
         <NavCard
-          to="/report-cycles"
+          to="/report-cycles/turmas"
           icon={<HiOutlineClipboardDocumentCheck />}
-          title="Painel de relatórios"
-          description="Criar ciclos e acompanhar entregas"
+          title="Relatórios"
+          description="Acompanhar as entregas, por turma e por ciclo"
           badge={
             statsQuery.data?.deliveryRate != null ? (
               <Badge variant="success">{statsQuery.data.deliveryRate}% entregue</Badge>

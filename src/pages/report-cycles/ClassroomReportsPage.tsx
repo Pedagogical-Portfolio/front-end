@@ -24,6 +24,7 @@ import {
   type ReportSubmission,
 } from '@/services/reportSubmissionsService'
 import { formatDate } from '@/utils/format'
+import { ReportsTabs } from './ReportsTabs'
 import { cn } from '@/utils/cn'
 
 const LOOKUP_SIZE = 100
@@ -118,6 +119,8 @@ export function ClassroomReportsPage() {
             Relatórios de cada turma, por etapa — aprove ou devolva direto daqui.
           </p>
         </header>
+
+        <ReportsTabs active="classrooms" />
 
         {isLoading ? (
           <div className="flex justify-center py-10">

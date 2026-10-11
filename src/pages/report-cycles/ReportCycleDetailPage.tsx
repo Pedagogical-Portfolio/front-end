@@ -258,7 +258,7 @@ export function ReportCycleDetailPage() {
     <PageTransition>
       <PageContainer width="wide">
         <Breadcrumb
-          items={[{ label: 'Ciclos de relatório', to: '/report-cycles' }, { label: cycle.title }]}
+          items={[{ label: 'Relatórios', to: '/report-cycles' }, { label: cycle.title }]}
         />
 
         <header className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">

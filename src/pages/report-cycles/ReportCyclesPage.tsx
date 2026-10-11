@@ -18,6 +18,7 @@ import {
   type ReportCycleStatus,
 } from '@/services/reportCyclesService'
 import { listAcademicYears } from '@/services/academicYearsService'
+import { ReportsTabs } from './ReportsTabs'
 import { formatDate } from '@/utils/format'
 
 const DEFAULT_PAGE_SIZE = 20
@@ -117,9 +118,18 @@ export function ReportCyclesPage() {
   return (
     <PageTransition>
       <PageContainer width="wide">
+        <header className="mb-4">
+          <h1 className="text-title font-medium text-slate-dark">Relatórios</h1>
+          <p className="text-sm text-slate-mid">
+            Cada etapa do ano letivo gera um ciclo, com o prazo de entrega dos professores.
+          </p>
+        </header>
+
+        <ReportsTabs active="cycles" />
+
         <ListToolbar
-          title="Ciclos de Relatório"
-          subtitle="Prazos de entrega de relatório pedagógico por turma."
+          title="Ciclos"
+          subtitle="Prazos de entrega por etapa."
           statusValue={status}
           onStatusChange={setStatus}
           statusOptions={STATUS_OPTIONS}

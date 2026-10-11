@@ -166,7 +166,13 @@ export const NAV_BY_ROLE: Record<UserRole, NavEntry[]> = {
   ],
   principal: [
     HOME_ENTRY,
-    { key: 'report-cycles', label: 'Relatórios', path: '/report-cycles', icon: <HiOutlineClipboardDocumentCheck /> },
+    {
+      key: 'report-cycles',
+      label: 'Relatórios',
+      path: '/report-cycles/turmas',
+      icon: <HiOutlineClipboardDocumentCheck />,
+      matchPaths: ['/report-cycles'],
+    },
     { key: 'dashboard', label: 'Indicadores', path: '/dashboard', icon: <HiOutlineChartBar /> },
     {
       key: 'calendar',

@@ -217,7 +217,7 @@ describe('HomePage', () => {
     expect(screen.queryByText('Indicadores')).not.toBeInTheDocument()
   })
 
-  it('shows the principal delivery-rate badge on Painel de relatórios', async () => {
+  it('shows the principal delivery-rate badge on Relatórios, linking to the same page as the menu', async () => {
     vi.mocked(reportSubmissionsService.fetchReportSubmissionStats).mockResolvedValue({
       total: 8,
       awaitingReview: 1,
@@ -227,7 +227,10 @@ describe('HomePage', () => {
 
     renderAs('principal')
 
-    expect(screen.getByText('Painel de relatórios')).toBeInTheDocument()
+    expect(screen.getByText('Relatórios').closest('a')).toHaveAttribute(
+      'href',
+      '/report-cycles/turmas',
+    )
     expect(await screen.findByText('62% entregue')).toBeInTheDocument()
     const dashboardLink = screen.getByText('Indicadores').closest('a')
     expect(dashboardLink).toHaveAttribute('href', '/dashboard')

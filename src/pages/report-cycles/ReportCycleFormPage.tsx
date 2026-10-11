@@ -81,7 +81,7 @@ export function ReportCycleFormPage() {
       <PageContainer width="narrow">
         <Breadcrumb
           items={[
-            { label: 'Ciclos de relatório', to: '/report-cycles' },
+            { label: 'Relatórios', to: '/report-cycles' },
             { label: 'Editar ciclo' },
           ]}
         />
