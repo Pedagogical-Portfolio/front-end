@@ -1,11 +1,29 @@
 import { useQuery } from '@tanstack/react-query'
 import { useNavigate } from 'react-router-dom'
 import { HiChevronRight, HiOutlineRectangleStack } from 'react-icons/hi2'
-import { Card, EmptyState, PencilLoader, Button } from '@/components/ui'
+import { Badge, Card, EmptyState, PencilLoader, Button } from '@/components/ui'
 import { PageContainer, PageTransition } from '@/components/layout'
 import { CardGrid } from '@/components/data/CardGrid'
 import { ApiError } from '@/services/apiClient'
-import { listMyClassrooms } from '@/services/myClassroomsService'
+import { listMyClassrooms, type MyClassroom } from '@/services/myClassroomsService'
+import { toISODateOnly } from '@/utils/calendarGrid'
+
+function isCurrentYear(classroom: MyClassroom, todayIso: string): boolean {
+  const academicYear = classroom.academicYear
+  if (!academicYear) return false
+  return academicYear.startDate.slice(0, 10) <= todayIso && todayIso <= academicYear.endDate.slice(0, 10)
+}
+
+// Turmas do ano em andamento primeiro; depois as mais recentes; dentro do ano, por nome.
+function sortForTeacher(classrooms: MyClassroom[], todayIso: string): MyClassroom[] {
+  return [...classrooms].sort((a, b) => {
+    const currentDifference = Number(isCurrentYear(b, todayIso)) - Number(isCurrentYear(a, todayIso))
+    if (currentDifference !== 0) return currentDifference
+    const yearDifference = (b.academicYear?.year ?? 0) - (a.academicYear?.year ?? 0)
+    if (yearDifference !== 0) return yearDifference
+    return a.name.localeCompare(b.name, 'pt-BR')
+  })
+}
 
 export function MyClassroomsPage() {
   const navigate = useNavigate()
@@ -15,14 +33,17 @@ export function MyClassroomsPage() {
     queryFn: () => listMyClassrooms({ pageSize: 100 }),
   })
 
-  const classrooms = query.data?.data ?? []
+  const todayIso = toISODateOnly(new Date())
+  const classrooms = sortForTeacher(query.data?.data ?? [], todayIso)
 
   return (
     <PageTransition>
       <PageContainer>
         <header className="mb-6">
           <h1 className="text-title font-medium text-slate-dark">Minhas turmas</h1>
-          <p className="text-sm text-slate-mid">Turmas às quais você está vinculado.</p>
+          <p className="text-sm text-slate-mid">
+            Turmas em que você dá aula. As do ano letivo atual aparecem primeiro.
+          </p>
         </header>
 
         {query.isLoading ? (
@@ -61,7 +82,15 @@ export function MyClassroomsPage() {
                 <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-chalkboard-bg text-chalkboard">
                   <HiOutlineRectangleStack className="h-5 w-5" />
                 </span>
-                <span className="flex-1 text-base font-medium text-slate-dark">{classroom.name}</span>
+                <span className="flex min-w-0 flex-1 flex-col">
+                  <span className="text-base font-medium text-slate-dark">{classroom.name}</span>
+                  {classroom.academicYear && (
+                    <span className="flex items-center gap-2 text-sm text-slate-mid">
+                      Ano letivo {classroom.academicYear.year}
+                      {isCurrentYear(classroom, todayIso) && <Badge variant="success">Atual</Badge>}
+                    </span>
+                  )}
+                </span>
                 <HiChevronRight className="h-5 w-5 text-slate-muted" />
               </Card>
             ))}

@@ -2,6 +2,11 @@ import { apiRequest, apiRequestPaginated, type PaginationMeta } from './apiClien
 import type { Classroom } from './classroomsService'
 import type { Student } from './studentsService'
 
+// academicYear opcional: respostas antigas (cache offline) não trazem o ano.
+export type MyClassroom = Classroom & {
+  academicYear?: { year: number; startDate: string; endDate: string } | null
+}
+
 export interface ListParams {
   page?: number
   pageSize?: number
@@ -17,8 +22,8 @@ function buildQuery(params: ListParams): string {
 
 export async function listMyClassrooms(
   params: ListParams = {},
-): Promise<{ data: Classroom[]; meta: PaginationMeta }> {
-  return apiRequestPaginated<Classroom[]>(`/my-classrooms${buildQuery(params)}`)
+): Promise<{ data: MyClassroom[]; meta: PaginationMeta }> {
+  return apiRequestPaginated<MyClassroom[]>(`/my-classrooms${buildQuery(params)}`)
 }
 
 export async function listClassroomStudents(classroomId: string): Promise<Student[]> {
