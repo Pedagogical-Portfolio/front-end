@@ -131,6 +131,10 @@ export function LoginPage() {
               </Button>
             </form>
 
+            <p className="mt-4 text-center text-sm text-slate-mid">
+              Esqueceu a senha? Fale com a coordenação da sua escola.
+            </p>
+
             <Link
               to="/sobre"
               className="mt-6 block text-center text-sm text-slate-mid underline decoration-chalk-dust underline-offset-2 transition-colors hover:text-chalkboard"
