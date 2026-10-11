@@ -164,7 +164,7 @@ export function ClassroomsPage() {
     },
     {
       key: 'year',
-      header: 'Ciclo',
+      header: 'Ano letivo',
       render: (item) => yearById.get(item.academicYearId) ?? '—',
     },
     {
@@ -244,7 +244,7 @@ export function ClassroomsPage() {
       <PageContainer width="wide">
         <ListToolbar
           title="Turmas"
-          subtitle="Turmas por ciclo letivo."
+          subtitle="Turmas por ano letivo."
           searchValue={searchInput}
           onSearchChange={setSearchInput}
           searchPlaceholder="Buscar turma…"
@@ -264,7 +264,7 @@ export function ClassroomsPage() {
 
         {noAcademicYears && (
           <div className="mb-4 rounded-lg border-soft border-pencil-deep/30 bg-pencil-soft px-4 py-3 text-sm text-pencil-deep">
-            Nenhum ciclo letivo cadastrado. Crie um ciclo antes de adicionar turmas.
+            Nenhum ano letivo cadastrado. Crie um ano letivo antes de adicionar turmas.
           </div>
         )}
 

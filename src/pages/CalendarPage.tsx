@@ -503,8 +503,8 @@ export function CalendarPage() {
               </div>
               {selectedEvent.sourceType !== 'manual' && (
                 <p className="text-xs text-slate-muted">
-                  Gerado automaticamente a partir do Ciclo Letivo — para alterar a data, edite o
-                  Ciclo Letivo ou as Etapas dele.
+                  Gerado automaticamente a partir do ano letivo — para alterar a data, edite o
+                  ano letivo ou as etapas dele.
                 </p>
               )}
             </div>

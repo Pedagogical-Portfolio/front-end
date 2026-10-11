@@ -44,11 +44,11 @@ export const HOME_ENTRY: NavEntry = {
   icon: <HiOutlineHome />,
 }
 
-// Ordem única entre perfis: Início → Ciclos → Turmas → Alunos → Equipe → Atribuições → Relatórios → Métricas → Calendário → Identidade → Comunicados.
+// Ordem única entre perfis: Início → Anos letivos → Turmas → Alunos → Equipe → Professores por turma → Relatórios → Indicadores → Calendário → Dados da escola → Comunicados.
 export const NAV_BY_ROLE: Record<UserRole, NavEntry[]> = {
   coordinator: [
     HOME_ENTRY,
-    { key: 'academic-years', label: 'Ciclos', path: '/academic-years', icon: <HiOutlineCalendarDays /> },
+    { key: 'academic-years', label: 'Anos letivos', path: '/academic-years', icon: <HiOutlineCalendarDays /> },
     { key: 'classrooms', label: 'Turmas', path: '/classrooms', icon: <HiOutlineRectangleStack /> },
     {
       key: 'students',
@@ -61,7 +61,7 @@ export const NAV_BY_ROLE: Record<UserRole, NavEntry[]> = {
       ? [{ key: 'guardian-links', label: 'Responsáveis', path: '/guardian-links', icon: <HiOutlineUsers /> }]
       : []),
     { key: 'team', label: 'Equipe', path: '/team', icon: <HiOutlineUserPlus /> },
-    { key: 'teacher-assignments', label: 'Atribuições', path: '/teacher-assignments', icon: <HiOutlineLink /> },
+    { key: 'teacher-assignments', label: 'Professores por turma', path: '/teacher-assignments', icon: <HiOutlineLink /> },
     {
       key: 'report-cycles',
       label: 'Relatórios',
@@ -70,7 +70,7 @@ export const NAV_BY_ROLE: Record<UserRole, NavEntry[]> = {
       matchPaths: ['/report-cycles'],
     },
     ...(COORDINATOR_METRICS_ENABLED
-      ? [{ key: 'dashboard', label: 'Métricas', path: '/dashboard', icon: <HiOutlineChartBar /> }]
+      ? [{ key: 'dashboard', label: 'Indicadores', path: '/dashboard', icon: <HiOutlineChartBar /> }]
       : []),
     {
       key: 'calendar',
@@ -80,7 +80,7 @@ export const NAV_BY_ROLE: Record<UserRole, NavEntry[]> = {
     },
     {
       key: 'identity',
-      label: 'Identidade',
+      label: 'Dados da escola',
       path: '/identidade',
       icon: <HiOutlineBuildingLibrary />,
     },
@@ -96,7 +96,7 @@ export const NAV_BY_ROLE: Record<UserRole, NavEntry[]> = {
     HOME_ENTRY,
     {
       key: 'my-classrooms',
-      label: 'Turmas',
+      label: 'Minhas turmas',
       path: '/my-classrooms',
       icon: <HiOutlineRectangleStack />,
       // /avaliacao é rota de topo, alcançada a partir da turma.
@@ -115,7 +115,7 @@ export const NAV_BY_ROLE: Record<UserRole, NavEntry[]> = {
       : []),
     {
       key: 'my-report-submissions',
-      label: 'Relatórios',
+      label: 'Meus relatórios',
       path: '/meus-relatorios',
       icon: <HiOutlineClipboardDocumentCheck />,
     },
@@ -167,7 +167,7 @@ export const NAV_BY_ROLE: Record<UserRole, NavEntry[]> = {
   principal: [
     HOME_ENTRY,
     { key: 'report-cycles', label: 'Relatórios', path: '/report-cycles', icon: <HiOutlineClipboardDocumentCheck /> },
-    { key: 'dashboard', label: 'Dashboard', path: '/dashboard', icon: <HiOutlineChartBar /> },
+    { key: 'dashboard', label: 'Indicadores', path: '/dashboard', icon: <HiOutlineChartBar /> },
     {
       key: 'calendar',
       label: 'Calendário',

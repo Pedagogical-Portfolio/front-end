@@ -68,7 +68,7 @@ export function AcademicYearFormModal({
     <Modal
       isOpen={isOpen}
       onClose={onClose}
-      title={isEditing ? 'Editar ciclo letivo' : 'Novo ciclo letivo'}
+      title={isEditing ? 'Editar ano letivo' : 'Novo ano letivo'}
       icon={<HiOutlineCalendarDays />}
       footer={
         <div className="flex justify-end gap-2">
@@ -76,7 +76,7 @@ export function AcademicYearFormModal({
             Cancelar
           </Button>
           <Button type="submit" form={formId} isLoading={isSubmitting}>
-            {isEditing ? 'Salvar' : 'Criar ciclo'}
+            {isEditing ? 'Salvar' : 'Criar ano letivo'}
           </Button>
         </div>
       }

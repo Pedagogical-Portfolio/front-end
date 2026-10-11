@@ -103,7 +103,7 @@ describe('AcademicYearDetailPage', () => {
 
     await userEvent.click(screen.getByRole('button', { name: 'Salvar etapas' }))
 
-    expect(await screen.findByText('Fora do período do ciclo letivo')).toBeInTheDocument()
+    expect(await screen.findByText('Fora do período do ano letivo')).toBeInTheDocument()
     expect(academicYearsService.updateAcademicYearTerms).not.toHaveBeenCalled()
   })
 })

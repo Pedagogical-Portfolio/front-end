@@ -176,7 +176,7 @@ describe('AssessmentFillPage', () => {
     renderPage()
 
     expect(
-      await screen.findByText('Nenhuma etapa cadastrada para este ciclo letivo'),
+      await screen.findByText('Nenhuma etapa cadastrada para este ano letivo'),
     ).toBeInTheDocument()
     expect(assessmentsService.fetchClassroomMatrix).not.toHaveBeenCalled()
   })

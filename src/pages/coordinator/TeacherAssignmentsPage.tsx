@@ -191,8 +191,8 @@ export function TeacherAssignmentsPage() {
     <PageTransition>
       <PageContainer width="wide">
         <ListToolbar
-          title="Atribuições"
-          subtitle="Professores responsáveis por cada turma."
+          title="Professores por turma"
+          subtitle="Qual professor dá aula em cada turma. É o que libera a turma para ele no sistema."
           searchValue={searchInput}
           onSearchChange={setSearchInput}
           searchPlaceholder="Buscar professor…"

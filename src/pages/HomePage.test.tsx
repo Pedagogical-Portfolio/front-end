@@ -214,7 +214,7 @@ describe('HomePage', () => {
     expect(await screen.findByText('7')).toBeInTheDocument()
     expect(await screen.findByText('3')).toBeInTheDocument()
     // Sem Registros nem Responsáveis, as Métricas não têm indicador nenhum para mostrar.
-    expect(screen.queryByText('Métricas')).not.toBeInTheDocument()
+    expect(screen.queryByText('Indicadores')).not.toBeInTheDocument()
   })
 
   it('shows the principal delivery-rate badge on Painel de relatórios', async () => {
@@ -229,7 +229,7 @@ describe('HomePage', () => {
 
     expect(screen.getByText('Painel de relatórios')).toBeInTheDocument()
     expect(await screen.findByText('62% entregue')).toBeInTheDocument()
-    const dashboardLink = screen.getByText('Dashboard geral').closest('a')
+    const dashboardLink = screen.getByText('Indicadores').closest('a')
     expect(dashboardLink).toHaveAttribute('href', '/dashboard')
   })
 

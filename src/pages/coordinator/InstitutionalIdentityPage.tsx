@@ -88,7 +88,7 @@ export function InstitutionalIdentityPage() {
       if (logoFile) await uploadEducationNetworkLogo(logoFile)
     },
     onSuccess: async () => {
-      showToast({ message: 'Identidade institucional salva.', variant: 'success' })
+      showToast({ message: 'Dados da escola salvos.', variant: 'success' })
       setLogoFile(null)
       await queryClient.invalidateQueries({ queryKey: ['education-network'] })
       await queryClient.invalidateQueries({ queryKey: ['education-network-logo'] })
@@ -138,7 +138,7 @@ export function InstitutionalIdentityPage() {
       <PageContainer width="narrow">
         <header className="mb-6">
           <h1 className="text-title font-medium text-slate-dark">
-            Identidade institucional
+            Dados da escola
           </h1>
           <p className="text-sm text-slate-mid">
             Aparece no cabeçalho e no rodapé do relatório oficial. Deixe em

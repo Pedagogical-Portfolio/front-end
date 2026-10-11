@@ -36,7 +36,7 @@ const ROLE_ROWS: RoleRow[] = [
   {
     role: 'Coordenador',
     read: 'Irrestrito na própria escola (nunca entre escolas)',
-    write: 'Gerencia vínculos, cria ciclos letivos, aprova transições',
+    write: 'Gerencia vínculos, cria anos letivos, aprova transições',
   },
   {
     role: 'Diretor',

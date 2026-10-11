@@ -73,7 +73,7 @@ export function AcademicYearsPage() {
     mutationFn: (values: CreateAcademicYearInput) =>
       editing ? updateAcademicYear(editing.id, values) : createAcademicYear(values),
     onSuccess: () => {
-      showToast({ message: editing ? 'Ciclo atualizado.' : 'Ciclo criado.', variant: 'success' })
+      showToast({ message: editing ? 'Ano letivo atualizado.' : 'Ano letivo criado.', variant: 'success' })
       invalidate()
     },
   })
@@ -83,7 +83,7 @@ export function AcademicYearsPage() {
       toggleAcademicYearStatus(item.id, item.status === 'active' ? 'inactive' : 'active'),
     onSuccess: (_data, item) => {
       showToast({
-        message: item.status === 'active' ? 'Ciclo inativado.' : 'Ciclo reativado.',
+        message: item.status === 'active' ? 'Ano letivo inativado.' : 'Ano letivo reativado.',
         variant: 'success',
       })
       setToDeactivate(null)
@@ -101,7 +101,7 @@ export function AcademicYearsPage() {
     try {
       await saveMutation.mutateAsync(values)
     } catch (error) {
-      notifyError(error, 'Não foi possível salvar o ciclo.')
+      notifyError(error, 'Não foi possível salvar o ano letivo.')
       throw error
     }
   }
@@ -194,13 +194,13 @@ export function AcademicYearsPage() {
     <PageTransition>
       <PageContainer width="wide">
         <ListToolbar
-          title="Ciclos letivos"
+          title="Anos letivos"
           subtitle="Períodos letivos da escola."
           statusValue={status}
           onStatusChange={setStatus}
           action={
             <Button leftIcon={<HiOutlinePlus className="h-4 w-4" />} onClick={openCreate}>
-              Novo ciclo
+              Novo ano letivo
             </Button>
           }
         />
@@ -208,7 +208,7 @@ export function AcademicYearsPage() {
         {query.isError ? (
           <EmptyState
             icon={<HiOutlineCalendarDays />}
-            title="Não foi possível carregar os ciclos"
+            title="Não foi possível carregar os anos letivos"
             description={query.error instanceof ApiError ? query.error.message : undefined}
             action={<Button size="sm" onClick={() => query.refetch()}>Tentar de novo</Button>}
           />
@@ -218,16 +218,16 @@ export function AcademicYearsPage() {
             items={items}
             getRowKey={(item) => item.id}
             isLoading={query.isLoading}
-            itemNoun="ciclo(s)"
+            itemNoun="ano(s) letivo(s)"
             isFiltered={Boolean(status)}
             emptyState={
               <EmptyState
                 icon={<HiOutlineCalendarDays />}
-                title={status ? 'Nenhum ciclo encontrado' : 'Nenhum ciclo letivo'}
+                title={status ? 'Nenhum ano letivo encontrado' : 'Nenhum ano letivo'}
                 description={
                   status
                     ? 'Ajuste o filtro de status.'
-                    : 'Crie o primeiro ciclo para organizar as turmas.'
+                    : 'Crie o primeiro ano letivo para organizar as turmas.'
                 }
               />
             }
@@ -250,10 +250,10 @@ export function AcademicYearsPage() {
 
         <ConfirmDialog
           isOpen={toDeactivate !== null}
-          title="Inativar ciclo letivo"
+          title="Inativar ano letivo"
           description={
             <>
-              O ciclo <strong className="text-slate-dark">{toDeactivate?.year}</strong> deixará
+              O ano letivo <strong className="text-slate-dark">{toDeactivate?.year}</strong> deixará
               de aparecer nas listas ativas e não poderá receber novas turmas. Os eventos de
               início e término dele também somem do calendário. Você pode reativá-lo depois.
             </>

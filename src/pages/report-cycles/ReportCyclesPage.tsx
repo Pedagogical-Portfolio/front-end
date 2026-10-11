@@ -75,7 +75,7 @@ export function ReportCyclesPage() {
         <div>
           <p className="font-medium text-slate-dark">{item.title}</p>
           <p className="text-xs text-slate-muted">
-            {REPORT_CYCLE_TYPE_LABELS[item.type]} · Ciclo letivo {yearById.get(item.academicYearId) ?? '—'}
+            {REPORT_CYCLE_TYPE_LABELS[item.type]} · Ano letivo {yearById.get(item.academicYearId) ?? '—'}
           </p>
         </div>
       ),
@@ -147,7 +147,7 @@ export function ReportCyclesPage() {
                 description={
                   status
                     ? 'Ajuste o filtro de status.'
-                    : 'O ciclo de relatório nasce sozinho junto com cada Etapa do ciclo letivo. Crie (ou confira) o ciclo letivo e suas etapas para os ciclos de relatório aparecerem aqui.'
+                    : 'O ciclo de relatório nasce sozinho junto com cada Etapa do ano letivo. Crie (ou confira) o ano letivo e suas etapas para os ciclos de relatório aparecerem aqui.'
                 }
               />
             }

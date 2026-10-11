@@ -51,7 +51,7 @@ export function BottomNavigation({
               />
             )}
             <span className="text-xl">{item.icon}</span>
-            {item.label}
+            <span className="px-0.5 text-center leading-tight">{item.label}</span>
           </motion.button>
         )
       })}

@@ -139,7 +139,7 @@ export function PrincipalDashboardPage() {
     <PageTransition>
       <PageContainer width="full">
         <header className="mb-5 hidden lg:block">
-          <h1 className="text-title font-medium text-slate-dark">Dashboard geral</h1>
+          <h1 className="text-title font-medium text-slate-dark">Indicadores</h1>
           <p className="text-sm text-slate-mid">Visão institucional da escola.</p>
         </header>
 

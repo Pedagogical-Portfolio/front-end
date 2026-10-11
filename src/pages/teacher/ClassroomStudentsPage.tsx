@@ -416,8 +416,8 @@ export function ClassroomStudentsPage() {
         ) : terms.length === 0 ? (
           <EmptyState
             icon={<HiOutlineClipboardDocumentCheck />}
-            title="Nenhuma etapa cadastrada para este ciclo letivo"
-            description="Peça ao Coordenador para configurar as etapas em Ciclo Letivo antes de avaliar esta turma."
+            title="Nenhuma etapa cadastrada para este ano letivo"
+            description="Peça ao Coordenador para configurar as etapas em Anos letivos antes de avaliar esta turma."
           />
         ) : totalActions === 0 ? (
           <EmptyState

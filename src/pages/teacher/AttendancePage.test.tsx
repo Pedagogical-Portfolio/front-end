@@ -386,7 +386,7 @@ describe('AttendancePage', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Controle de frequência anual' }))
 
     expect(
-      await screen.findByText('Nenhuma etapa cadastrada para este ciclo letivo ainda.'),
+      await screen.findByText('Nenhuma etapa cadastrada para este ano letivo ainda.'),
     ).toBeInTheDocument()
     expect(annualAttendancePdf.buildAnnualAttendancePdf).not.toHaveBeenCalled()
   })

@@ -8,7 +8,7 @@ import type { Classroom, CreateClassroomInput } from '@/services/classroomsServi
 
 const schema = z.object({
   name: z.string().min(1, 'Informe o nome da turma'),
-  academicYearId: z.string().min(1, 'Selecione o ciclo letivo'),
+  academicYearId: z.string().min(1, 'Selecione o ano letivo'),
 })
 
 type FormValues = z.infer<typeof schema>
@@ -79,8 +79,8 @@ export function ClassroomFormModal({
           {...register('name')}
         />
         <Select
-          label="Ciclo letivo"
-          placeholder="Selecione o ciclo"
+          label="Ano letivo"
+          placeholder="Selecione o ano"
           options={academicYearOptions}
           error={errors.academicYearId?.message}
           {...register('academicYearId')}

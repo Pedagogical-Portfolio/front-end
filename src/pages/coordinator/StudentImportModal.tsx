@@ -200,8 +200,8 @@ export function StudentImportModal({ isOpen, onClose, onImported }: StudentImpor
                     onChange={(event) => setNewClassroomName(event.target.value)}
                   />
                   <Select
-                    label="Ciclo letivo"
-                    placeholder="Selecione o ciclo"
+                    label="Ano letivo"
+                    placeholder="Selecione o ano"
                     options={(academicYearsQuery.data?.data ?? []).map((year) => ({
                       value: year.id,
                       label: String(year.year),

@@ -176,7 +176,7 @@ describe('StudentImportModal', () => {
 
     await userEvent.click(screen.getByRole('tab', { name: 'Nova turma' }))
     await userEvent.type(screen.getByLabelText('Nome da turma'), 'Maternal III')
-    await userEvent.selectOptions(screen.getByLabelText('Ciclo letivo'), 'year-1')
+    await userEvent.selectOptions(screen.getByLabelText('Ano letivo'), 'year-1')
     await userEvent.click(screen.getByRole('button', { name: 'Confirmar e salvar' }))
 
     await waitFor(() => {

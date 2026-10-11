@@ -35,17 +35,23 @@ describe('activeKeyFor', () => {
     const labelsOf = (role: keyof typeof NAV_BY_ROLE) => NAV_BY_ROLE[role].map((entry) => entry.label)
     expect(labelsOf('coordinator')).toEqual([
       'Início',
-      'Ciclos',
+      'Anos letivos',
       'Turmas',
       'Alunos',
       'Equipe',
-      'Atribuições',
+      'Professores por turma',
       'Relatórios',
       'Calendário',
-      'Identidade',
+      'Dados da escola',
       'Comunicados',
     ])
-    expect(labelsOf('teacher')).toEqual(['Início', 'Turmas', 'Relatórios', 'Calendário', 'Comunicados'])
+    expect(labelsOf('teacher')).toEqual([
+      'Início',
+      'Minhas turmas',
+      'Meus relatórios',
+      'Calendário',
+      'Comunicados',
+    ])
     expect(labelsOf('guardian').at(-1)).toBe('Comunicados')
   })
 })

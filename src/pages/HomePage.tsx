@@ -360,7 +360,7 @@ function CoordinatorHome() {
 
   const setupSteps = [
     {
-      label: 'Criar um ciclo letivo',
+      label: 'Criar o ano letivo',
       done: (academicYearsCountQuery.data?.meta.total ?? 0) > 0,
       to: '/academic-years',
     },
@@ -451,7 +451,7 @@ function CoordinatorHome() {
         <NavCard
           to="/dashboard"
           icon={<HiOutlineChartBar />}
-          title="Métricas"
+          title="Indicadores"
           description="Painel consolidado da escola"
         />
       )}
@@ -507,7 +507,7 @@ function PrincipalHome() {
         <NavCard
           to="/dashboard"
           icon={<HiOutlineChartBar />}
-          title="Dashboard geral"
+          title="Indicadores"
           description="Métricas institucionais"
         />
       </div>

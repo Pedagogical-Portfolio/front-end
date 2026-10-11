@@ -413,7 +413,7 @@ function ClassroomsTab({ teacherId, teacherName }: { teacherId: string; teacherN
     },
     {
       key: 'cycle',
-      header: 'Ciclo',
+      header: 'Ano letivo',
       render: (item) => {
         const classroom = classroomById.get(item.classroomId)
         const academicYear = classroom ? academicYearById.get(classroom.academicYearId) : undefined

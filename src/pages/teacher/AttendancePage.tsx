@@ -365,7 +365,7 @@ export function AttendancePage() {
     const terms = termsQuery.data ?? (await termsQuery.refetch()).data
     if (!terms || terms.length === 0) {
       showToast({
-        message: 'Nenhuma etapa cadastrada para este ciclo letivo ainda.',
+        message: 'Nenhuma etapa cadastrada para este ano letivo ainda.',
         variant: 'error',
       })
       return

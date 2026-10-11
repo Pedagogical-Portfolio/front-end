@@ -295,8 +295,8 @@ export function CalendarImportModal({
                 Uma aba <strong className="text-slate-dark">Eventos</strong>: feriados, recessos,
                 férias etc. O modelo já vem com os feriados nacionais de {templateYear} — é só
                 acrescentar os municipais, recessos e férias. O que já estiver cadastrado no
-                calendário é ignorado, nunca duplicado. Etapas do ciclo letivo não entram aqui — são
-                configuradas em Ciclo Letivo.
+                calendário é ignorado, nunca duplicado. Etapas do ano letivo não entram aqui — são
+                configuradas em Anos letivos.
               </p>
               <Button
                 variant="secondary"

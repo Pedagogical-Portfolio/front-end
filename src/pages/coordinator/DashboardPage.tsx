@@ -139,7 +139,7 @@ export function DashboardPage() {
     <PageTransition>
       <PageContainer width="full">
         <header className="mb-5 hidden lg:block">
-          <h1 className="text-title font-medium text-slate-dark">Métricas</h1>
+          <h1 className="text-title font-medium text-slate-dark">Indicadores</h1>
           <p className="text-sm text-slate-mid">Visão consolidada das turmas da escola.</p>
         </header>
 

@@ -354,7 +354,7 @@ export function ReportCycleDetailPage() {
                 description={
                   status
                     ? 'Ajuste o filtro de status.'
-                    : 'Nenhum professor tinha turma vigente no ciclo letivo escolhido.'
+                    : 'Nenhum professor tinha turma vigente no ano letivo escolhido.'
                 }
               />
             }

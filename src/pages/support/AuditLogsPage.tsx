@@ -18,7 +18,7 @@ const ENTITY_OPTIONS = [
   { value: '', label: 'Todas as entidades' },
   { value: 'Student', label: 'Aluno' },
   { value: 'Classroom', label: 'Turma' },
-  { value: 'AcademicYear', label: 'Ciclo letivo' },
+  { value: 'AcademicYear', label: 'Ano letivo' },
   { value: 'Enrollment', label: 'Matrícula' },
   { value: 'GuardianLink', label: 'Vínculo responsável' },
   { value: 'TeacherAssignment', label: 'Atribuição' },

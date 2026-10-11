@@ -309,7 +309,7 @@ export function AssessmentFillPage() {
         ) : workspaceError || termsQuery.isError ? (
           <EmptyState
             icon={<HiOutlineClipboardDocumentCheck />}
-            title="Não foi possível carregar as etapas do ciclo letivo"
+            title="Não foi possível carregar as etapas do ano letivo"
             description={
               termsQuery.error instanceof ApiError ? termsQuery.error.message : undefined
             }
@@ -322,8 +322,8 @@ export function AssessmentFillPage() {
         ) : (termsQuery.data ?? []).length === 0 ? (
           <EmptyState
             icon={<HiOutlineClipboardDocumentCheck />}
-            title="Nenhuma etapa cadastrada para este ciclo letivo"
-            description="Peça ao Coordenador para configurar as etapas em Ciclo Letivo antes de avaliar esta turma."
+            title="Nenhuma etapa cadastrada para este ano letivo"
+            description="Peça ao Coordenador para configurar as etapas em Anos letivos antes de avaliar esta turma."
           />
         ) : matrixQuery.isError ? (
           <EmptyState

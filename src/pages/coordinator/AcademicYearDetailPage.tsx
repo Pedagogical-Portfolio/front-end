@@ -41,14 +41,14 @@ function buildSchema(yearStartDate: string, yearEndDate: string) {
         ctx.addIssue({
           code: 'custom',
           path: ['terms', index, 'startDate'],
-          message: 'Fora do período do ciclo letivo',
+          message: 'Fora do período do ano letivo',
         })
       }
       if (term.endDate && term.endDate > yearEndDate) {
         ctx.addIssue({
           code: 'custom',
           path: ['terms', index, 'endDate'],
-          message: 'Fora do período do ciclo letivo',
+          message: 'Fora do período do ano letivo',
         })
       }
     })
@@ -142,7 +142,7 @@ export function AcademicYearDetailPage() {
     return (
       <PageContainer width="wide">
         <div className="flex justify-center py-10">
-          <PencilLoader label="Carregando ciclo letivo" />
+          <PencilLoader label="Carregando ano letivo" />
         </div>
       </PageContainer>
     )
@@ -153,7 +153,7 @@ export function AcademicYearDetailPage() {
       <PageContainer width="wide">
         <EmptyState
           icon={<HiOutlineUserGroup />}
-          title="Ciclo letivo não encontrado"
+          title="Ano letivo não encontrado"
           action={
             <Button size="sm" onClick={() => navigate('/academic-years')}>
               Voltar
@@ -169,7 +169,7 @@ export function AcademicYearDetailPage() {
       <PageContainer width="wide">
         <Breadcrumb
           items={[
-            { label: 'Ciclos letivos', to: '/academic-years' },
+            { label: 'Anos letivos', to: '/academic-years' },
             { label: String(academicYear.year) },
           ]}
         />
@@ -177,7 +177,7 @@ export function AcademicYearDetailPage() {
         <header className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
           <div>
             <h1 className="text-title font-medium text-slate-dark">
-              Ciclo letivo {academicYear.year}
+              Ano letivo {academicYear.year}
             </h1>
             <div className="mt-1 flex flex-wrap items-center gap-2 text-sm text-slate-mid">
               <span>
