@@ -223,7 +223,7 @@ export function StudentDetailPage() {
               Relatório oficial (BNCC)
             </Button>
             <Button
-              variant="secondary"
+              variant="primary"
               size="sm"
               leftIcon={<HiOutlinePencilSquare className="h-4 w-4" />}
               onClick={() => setEditing(true)}
@@ -236,7 +236,10 @@ export function StudentDetailPage() {
         <div className={cn('grid gap-4', GUARDIAN_FEATURE_ENABLED && 'lg:grid-cols-2')}>
           <Card>
             <div className="mb-3 flex items-center justify-between gap-2">
-              <h2 className="text-sm font-medium text-slate-dark">Histórico de matrículas</h2>
+              <div>
+                <h2 className="text-sm font-medium text-slate-dark">Histórico de matrículas</h2>
+                <p className="text-xs text-slate-mid">Para trocar de turma, use Editar.</p>
+              </div>
               <Button
                 variant="secondary"
                 size="sm"
