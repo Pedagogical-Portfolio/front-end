@@ -30,7 +30,10 @@ export interface CreateStudentInput {
   classroomId?: string
 }
 
-export type UpdateStudentInput = Partial<Omit<CreateStudentInput, 'classroomId'>>
+// classroomId ausente não mexe na matrícula; null tira o aluno da turma atual.
+export type UpdateStudentInput = Partial<Omit<CreateStudentInput, 'classroomId'>> & {
+  classroomId?: string | null
+}
 
 export interface ListStudentsParams {
   page?: number

@@ -4,7 +4,8 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { HiOutlineUserGroup } from 'react-icons/hi2'
 import { Button, DatePicker, Input, Checkbox, Modal, Select, type SelectOption } from '@/components/ui'
-import type { Student, CreateStudentInput } from '@/services/studentsService'
+import { useClassroomTeacherNames } from '@/hooks/useClassroomTeacherNames'
+import type { Student, UpdateStudentInput } from '@/services/studentsService'
 
 const studentSchema = z.object({
   name: z.string().min(1, 'Informe o nome do aluno'),
@@ -15,12 +16,24 @@ const studentSchema = z.object({
 
 type StudentFormValues = z.infer<typeof studentSchema>
 
+export type StudentFormSubmitValues = Required<
+  Pick<UpdateStudentInput, 'name' | 'dateOfBirth' | 'imageConsentGiven'>
+> &
+  Pick<UpdateStudentInput, 'classroomId'>
+
 export interface StudentFormModalProps {
   isOpen: boolean
   onClose: () => void
-  onSubmit: (values: CreateStudentInput) => Promise<void>
+  onSubmit: (values: StudentFormSubmitValues) => Promise<void>
   student?: Student | null
   classroomOptions?: SelectOption[]
+  // Turma da matrícula vigente; só faz sentido na edição.
+  currentClassroomId?: string | null
+}
+
+function teacherHelperText(names: string[] | undefined): string {
+  if (!names || names.length === 0) return 'Esta turma ainda não tem professor atribuído.'
+  return `Professor(a) da turma: ${names.join(', ')}`
 }
 
 export function StudentFormModal({
@@ -29,14 +42,17 @@ export function StudentFormModal({
   onSubmit,
   student,
   classroomOptions = [],
+  currentClassroomId = null,
 }: StudentFormModalProps) {
   const isEditing = Boolean(student)
   const formId = useId()
+  const teacherNamesByClassroomId = useClassroomTeacherNames(isOpen)
 
   const {
     register,
     handleSubmit,
     reset,
+    watch,
     formState: { errors, isSubmitting },
   } = useForm<StudentFormValues>({
     resolver: zodResolver(studentSchema),
@@ -49,14 +65,33 @@ export function StudentFormModal({
       name: student?.name ?? '',
       dateOfBirth: student?.dateOfBirth?.split('T')[0] ?? '',
       imageConsentGiven: student?.imageConsentGiven ?? false,
-      classroomId: '',
+      classroomId: (student && currentClassroomId) || '',
     })
-  }, [isOpen, student, reset])
+  }, [isOpen, student, currentClassroomId, reset])
+
+  const selectedClassroomId = watch('classroomId')
+  const classroomChanged = isEditing && selectedClassroomId !== (currentClassroomId ?? '')
 
   const submit = handleSubmit(async ({ classroomId, ...values }) => {
-    await onSubmit(isEditing ? values : { ...values, classroomId: classroomId || undefined })
+    if (!isEditing) {
+      await onSubmit({ ...values, classroomId: classroomId || undefined })
+    } else {
+      await onSubmit(classroomChanged ? { ...values, classroomId: classroomId || null } : values)
+    }
     onClose()
   })
+
+  // A turma atual pode estar inativa; continua na lista para não sumir da edição.
+  const options =
+    currentClassroomId && !classroomOptions.some((option) => option.value === currentClassroomId)
+      ? [...classroomOptions, { value: currentClassroomId, label: 'Turma atual (inativa)' }]
+      : classroomOptions
+
+  const classroomHelperText = selectedClassroomId
+    ? teacherHelperText(teacherNamesByClassroomId.get(selectedClassroomId))
+    : isEditing
+      ? 'O aluno fica sem turma até ser matriculado de novo.'
+      : 'Opcional: já matricula o aluno na turma escolhida.'
 
   return (
     <Modal
@@ -88,13 +123,18 @@ export function StudentFormModal({
           error={errors.dateOfBirth?.message}
           {...register('dateOfBirth')}
         />
-        {!isEditing && (
-          <Select
-            label="Turma"
-            helperText="Opcional: já matricula o aluno na turma escolhida."
-            options={[{ value: '', label: 'Sem turma por enquanto' }, ...classroomOptions]}
-            {...register('classroomId')}
-          />
+        <Select
+          label="Turma"
+          helperText={classroomHelperText}
+          options={[{ value: '', label: isEditing ? 'Sem turma' : 'Sem turma por enquanto' }, ...options]}
+          {...register('classroomId')}
+        />
+        {classroomChanged && currentClassroomId && (
+          <p className="mb-2 rounded-lg border-soft border-chalk-dust bg-chalk px-3 py-2 text-sm text-slate-mid">
+            Se o aluno ainda não tem chamada nem avaliação na turma atual, a troca corrige o
+            cadastro. Se já tem, ele muda de turma a partir de hoje e a turma anterior fica no
+            histórico de matrículas.
+          </p>
         )}
         <div className="py-2">
           <Checkbox

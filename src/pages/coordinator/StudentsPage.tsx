@@ -31,7 +31,6 @@ import {
   createStudent,
   updateStudent,
   toggleStudentStatus,
-  type CreateStudentInput,
   type Student,
   type StudentStatus,
 } from '@/services/studentsService'
@@ -39,7 +38,7 @@ import { listEnrollments } from '@/services/enrollmentsService'
 import { listClassrooms } from '@/services/classroomsService'
 import { formatDateOfBirth } from '@/utils/format'
 import { StudentImportModal } from './StudentImportModal'
-import { StudentFormModal } from './StudentFormModal'
+import { StudentFormModal, type StudentFormSubmitValues } from './StudentFormModal'
 
 const DEFAULT_PAGE_SIZE = 20
 const LOOKUP_SIZE = 100
@@ -97,6 +96,11 @@ export function StudentsPage() {
     () => new Map((classroomsQuery.data?.data ?? []).map((item) => [item.id, item.name])),
     [classroomsQuery.data],
   )
+  const currentClassroomIdByStudentId = useMemo(
+    () =>
+      new Map((enrollmentsQuery.data?.data ?? []).map((item) => [item.studentId, item.classroomId])),
+    [enrollmentsQuery.data],
+  )
   const currentClassroomNameByStudentId = useMemo(
     () =>
       new Map(
@@ -113,8 +117,10 @@ export function StudentsPage() {
     showToast({ message: error instanceof ApiError ? error.message : fallback, variant: 'error' })
 
   const saveMutation = useMutation({
-    mutationFn: (values: CreateStudentInput) =>
-      editing ? updateStudent(editing.id, values) : createStudent(values),
+    mutationFn: (values: StudentFormSubmitValues) =>
+      editing
+        ? updateStudent(editing.id, values)
+        : createStudent({ ...values, classroomId: values.classroomId ?? undefined }),
     onSuccess: () => {
       showToast({
         message: editing ? 'Aluno atualizado.' : 'Aluno cadastrado.',
@@ -144,7 +150,7 @@ export function StudentsPage() {
     setModalOpen(true)
   }
 
-  const handleSubmit = async (values: CreateStudentInput) => {
+  const handleSubmit = async (values: StudentFormSubmitValues) => {
     try {
       await saveMutation.mutateAsync(values)
     } catch (error) {
@@ -327,6 +333,7 @@ export function StudentsPage() {
           onSubmit={handleSubmit}
           student={editing}
           classroomOptions={activeClassroomOptions}
+          currentClassroomId={editing ? currentClassroomIdByStudentId.get(editing.id) : null}
         />
 
         <StudentImportModal

@@ -97,6 +97,7 @@ export function StudentDetailPage() {
       showToast({ message: 'Aluno atualizado.', variant: 'success' })
       queryClient.invalidateQueries({ queryKey: ['students'] })
       queryClient.invalidateQueries({ queryKey: ['students', studentId] })
+      queryClient.invalidateQueries({ queryKey: ['enrollments'] })
     },
     onError: (error) =>
       showToast({
@@ -143,6 +144,8 @@ export function StudentDetailPage() {
 
   const student = studentQuery.data
   const enrollments = enrollmentsQuery.data?.data ?? []
+  const currentClassroomId =
+    enrollments.find((enrollment) => enrollment.status === 'active')?.classroomId ?? null
   const guardianLinks = guardianLinksQuery.data?.data ?? []
 
   if (studentQuery.isLoading) {
@@ -329,6 +332,8 @@ export function StudentDetailPage() {
           isOpen={editing}
           onClose={() => setEditing(false)}
           student={student}
+          classroomOptions={classroomOptions}
+          currentClassroomId={currentClassroomId}
           onSubmit={async (values) => {
             await updateMutation.mutateAsync(values)
           }}
