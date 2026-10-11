@@ -13,6 +13,7 @@ import { PageContainer, PageTransition } from '@/components/layout'
 import { DataTable, type DataTableColumn } from '@/components/data/DataTable'
 import { ListToolbar } from '@/components/data/ListToolbar'
 import { useToast } from '@/hooks/useToast'
+import { useClassroomTeacherNames } from '@/hooks/useClassroomTeacherNames'
 import { useDebouncedValue } from '@/hooks/useDebouncedValue'
 import { useUrlNumberState, useUrlState } from '@/hooks/useUrlState'
 import { useTableSort } from '@/hooks/useTableSort'
@@ -27,8 +28,6 @@ import {
   type CreateClassroomInput,
 } from '@/services/classroomsService'
 import { listAcademicYears } from '@/services/academicYearsService'
-import { listTeacherAssignments } from '@/services/teacherAssignmentsService'
-import { listTeachers } from '@/services/teachersService'
 import { listEnrollments } from '@/services/enrollmentsService'
 import { formatDate } from '@/utils/format'
 import { ClassroomFormModal } from './ClassroomFormModal'
@@ -89,34 +88,12 @@ export function ClassroomsPage() {
     [academicYears],
   )
 
-  const teacherAssignmentsQuery = useQuery({
-    queryKey: ['teacher-assignments', 'lookup', 'active'],
-    queryFn: () => listTeacherAssignments({ pageSize: LOOKUP_SIZE, status: 'active' }),
-  })
-  const teachersQuery = useQuery({
-    queryKey: ['teachers', 'lookup'],
-    queryFn: () => listTeachers({ pageSize: LOOKUP_SIZE }),
-  })
   const enrollmentsQuery = useQuery({
     queryKey: ['enrollments', 'lookup', 'active'],
     queryFn: () => listEnrollments({ pageSize: LOOKUP_SIZE, status: 'active' }),
   })
 
-  const teacherNameById = useMemo(
-    () => new Map((teachersQuery.data?.data ?? []).map((item) => [item.id, item.name])),
-    [teachersQuery.data],
-  )
-  const teacherNamesByClassroomId = useMemo(() => {
-    const map = new Map<string, string[]>()
-    for (const assignment of teacherAssignmentsQuery.data?.data ?? []) {
-      const name = teacherNameById.get(assignment.teacherId)
-      if (!name) continue
-      const current = map.get(assignment.classroomId) ?? []
-      current.push(name)
-      map.set(assignment.classroomId, current)
-    }
-    return map
-  }, [teacherAssignmentsQuery.data, teacherNameById])
+  const teacherNamesByClassroomId = useClassroomTeacherNames()
   const studentCountByClassroomId = useMemo(() => {
     const map = new Map<string, number>()
     for (const enrollment of enrollmentsQuery.data?.data ?? []) {
