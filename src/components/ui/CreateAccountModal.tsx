@@ -29,6 +29,8 @@ export interface CreateAccountResult {
 export interface CreateAccountRoleOption {
   value: string
   label: string
+  // O que a pessoa vai poder fazer no sistema com este perfil.
+  description?: string
 }
 
 export interface CreateAccountModalProps {
@@ -90,11 +92,14 @@ export function CreateAccountModal({
     handleSubmit,
     reset,
     setError,
+    watch,
     formState: { errors, isSubmitting },
   } = useForm<FormValues>({
     resolver: zodResolver(schema),
     defaultValues: { name: '', email: '', phone: '', schoolId: '' },
   })
+
+  const selectedRole = watch('role')
 
   useEffect(() => {
     if (!isOpen) return
@@ -169,6 +174,7 @@ export function CreateAccountModal({
               label="Perfil de acesso"
               options={roleOptions}
               placeholder="Selecione o perfil"
+              helperText={roleOptions.find((option) => option.value === selectedRole)?.description}
               error={errors.role?.message}
               {...register('role')}
             />
