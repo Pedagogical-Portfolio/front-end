@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
   HiOutlineArchiveBox,
@@ -149,6 +149,22 @@ export function StudentsPage() {
     setEditing(null)
     setModalOpen(true)
   }
+
+  // Atalho "Novo aluno" da Início chega com ?novo=1 e já abre o formulário.
+  const [searchParams, setSearchParams] = useSearchParams()
+  useEffect(() => {
+    if (searchParams.get('novo') !== '1') return
+    setEditing(null)
+    setModalOpen(true)
+    setSearchParams(
+      (current) => {
+        const next = new URLSearchParams(current)
+        next.delete('novo')
+        return next
+      },
+      { replace: true },
+    )
+  }, [searchParams, setSearchParams])
 
   const handleSubmit = async (values: StudentFormSubmitValues) => {
     try {

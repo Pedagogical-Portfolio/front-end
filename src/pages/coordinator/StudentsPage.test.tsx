@@ -41,10 +41,10 @@ function makeStudent(overrides: Partial<Student> = {}): Student {
   }
 }
 
-function renderPage() {
+function renderPage(initialEntry = '/students') {
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
   return render(
-    <MemoryRouter>
+    <MemoryRouter initialEntries={[initialEntry]}>
       <QueryClientProvider client={queryClient}>
         <ToastProvider>
           <StudentsPage />
@@ -123,6 +123,18 @@ describe('StudentsPage', () => {
     expect(await screen.findByRole('dialog')).toBeInTheDocument()
     expect(screen.getByLabelText('Nome do aluno')).toBeInTheDocument()
   })
+  it('opens the create form right away when coming from the "Novo aluno" shortcut', async () => {
+    vi.mocked(studentsService.listStudents).mockResolvedValue({
+      data: [],
+      meta: { page: 1, pageSize: 20, total: 0 },
+    })
+
+    renderPage('/students?novo=1')
+
+    expect(await screen.findByRole('dialog')).toBeInTheDocument()
+    expect(screen.getByLabelText('Nome do aluno')).toBeInTheDocument()
+  })
+
   it('enrolls the new student in the chosen classroom, offering only active classrooms', async () => {
     vi.mocked(studentsService.listStudents).mockResolvedValue({
       data: [],

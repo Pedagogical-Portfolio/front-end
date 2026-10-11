@@ -210,7 +210,7 @@ describe('HomePage', () => {
 
     expect(screen.getByText('Turmas')).toBeInTheDocument()
     expect(screen.getByText('Equipe')).toBeInTheDocument()
-    expect(await screen.findByText('42 alunos')).toBeInTheDocument()
+    expect(await screen.findByText('1 turma')).toBeInTheDocument()
     expect(await screen.findByText('7')).toBeInTheDocument()
     expect(await screen.findByText('3')).toBeInTheDocument()
     // Sem Registros nem Responsáveis, as Métricas não têm indicador nenhum para mostrar.

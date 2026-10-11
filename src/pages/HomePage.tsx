@@ -323,6 +323,10 @@ function CoordinatorHome() {
     queryKey: ['pedagogues', 'count'],
     queryFn: () => listPedagogues({ pageSize: 1 }),
   })
+  const activeClassroomsQuery = useQuery({
+    queryKey: ['classrooms', 'count', 'active'],
+    queryFn: () => listClassrooms({ pageSize: 1, status: 'active' }),
+  })
   const principalsCountQuery = useQuery({
     queryKey: ['principals', 'count'],
     queryFn: () => listPrincipals({ pageSize: 1 }),
@@ -406,7 +410,7 @@ function CoordinatorHome() {
       <QuickActions
         actions={[
           { label: 'Novo comunicado', to: '/comunicados/novo', icon: <HiOutlinePlus /> },
-          { label: 'Nova matrícula', to: '/students', icon: <HiOutlinePlus /> },
+          { label: 'Novo aluno', to: '/students?novo=1', icon: <HiOutlinePlus /> },
         ]}
       />
       <div className={GRID_CLASSES}>
@@ -414,10 +418,13 @@ function CoordinatorHome() {
         to="/classrooms"
         icon={<HiOutlineRectangleStack />}
         title="Turmas"
-        description="Organização das turmas da escola"
+        description="Turmas da escola, com professor e alunos de cada uma"
         badge={
-          studentsQuery.data ? (
-            <Badge variant="tag">{studentsQuery.data.meta.total} alunos</Badge>
+          activeClassroomsQuery.data ? (
+            <Badge variant="tag">
+              {activeClassroomsQuery.data.meta.total}{' '}
+              {activeClassroomsQuery.data.meta.total === 1 ? 'turma' : 'turmas'}
+            </Badge>
           ) : undefined
         }
       />
