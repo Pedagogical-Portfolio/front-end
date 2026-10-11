@@ -2,8 +2,10 @@ import { useEffect, useId } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
+import { Link } from 'react-router-dom'
 import { HiOutlineRectangleStack } from 'react-icons/hi2'
 import { Button, Input, Select, Modal, type SelectOption } from '@/components/ui'
+import { useClassroomTeacherNames } from '@/hooks/useClassroomTeacherNames'
 import type { Classroom, CreateClassroomInput } from '@/services/classroomsService'
 
 const schema = z.object({
@@ -30,6 +32,8 @@ export function ClassroomFormModal({
 }: ClassroomFormModalProps) {
   const isEditing = Boolean(classroom)
   const formId = useId()
+  const teacherNamesByClassroomId = useClassroomTeacherNames(isOpen && isEditing)
+  const teacherNames = classroom ? teacherNamesByClassroomId.get(classroom.id) : undefined
 
   const {
     register,
@@ -85,6 +89,26 @@ export function ClassroomFormModal({
           error={errors.academicYearId?.message}
           {...register('academicYearId')}
         />
+        <div className="rounded-lg border-soft border-chalk-dust bg-chalk px-3 py-2 text-sm text-slate-mid">
+          {isEditing ? (
+            <>
+              Professor(a) da turma:{' '}
+              <strong className="font-medium text-slate-dark">
+                {teacherNames?.join(', ') ?? 'nenhum professor atribuído'}
+              </strong>
+              .{' '}
+            </>
+          ) : (
+            'Depois de criar a turma, defina o professor dela em '
+          )}
+          <Link
+            to="/teacher-assignments"
+            className="font-medium text-chalkboard underline-offset-2 hover:underline"
+          >
+            {isEditing ? 'Trocar em Professores por turma' : 'Professores por turma'}
+          </Link>
+          {isEditing ? '' : '.'}
+        </div>
       </form>
     </Modal>
   )
