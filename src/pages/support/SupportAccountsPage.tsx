@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
   HiOutlineArchiveBox,
   HiOutlineArrowPath,
+  HiOutlineKey,
   HiOutlinePencilSquare,
   HiOutlinePlus,
   HiOutlineShieldCheck,
@@ -17,6 +18,7 @@ import {
   StatusDot,
   type CreateAccountResult,
   type CreateAccountValues,
+  PasswordResetDialog,
 } from '@/components/ui'
 import { PageContainer, PageTransition } from '@/components/layout'
 import { DataTable, type DataTableColumn } from '@/components/data/DataTable'
@@ -31,6 +33,7 @@ import {
   createSupportAccount,
   listSupportAccounts,
   toggleSupportAccountStatus,
+  resetSupportAccountPassword,
   updateSupportAccount,
   type SupportAccount,
 } from '@/services/supportService'
@@ -50,6 +53,7 @@ export function SupportAccountsPage() {
   const { sort, toggleSort } = useTableSort('createdAt')
   const [modalOpen, setModalOpen] = useState(false)
   const [editing, setEditing] = useState<SupportAccount | null>(null)
+  const [resetting, setResetting] = useState<SupportAccount | null>(null)
   const { showToast } = useToast()
   const { user } = useAuth()
   const [toDeactivate, setToDeactivate] = useState<SupportAccount | null>(null)
@@ -146,7 +150,17 @@ export function SupportAccountsPage() {
           >
             Editar
           </Button>
-          {/* A própria conta não se inativa: o Suporte ficaria trancado fora do sistema. */}
+          {/* A própria conta não se inativa nem se redefine: para a própria senha existe "Alterar senha". */}
+          {item.id !== user?.userId && (
+            <Button
+              variant="secondary"
+              size="sm"
+              leftIcon={<HiOutlineKey className="h-4 w-4" />}
+              onClick={() => setResetting(item)}
+            >
+              Redefinir senha
+            </Button>
+          )}
           {item.id !== user?.userId && (
             <Button
               variant={item.status === 'active' ? 'danger' : 'primary'}
@@ -227,6 +241,12 @@ export function SupportAccountsPage() {
           onClose={() => setModalOpen(false)}
           title="Criar conta de Suporte"
           onSubmit={handleCreate}
+        />
+
+        <PasswordResetDialog
+          accountName={resetting?.name ?? null}
+          onConfirm={() => resetSupportAccountPassword(resetting!.id)}
+          onClose={() => setResetting(null)}
         />
 
         <ConfirmDialog

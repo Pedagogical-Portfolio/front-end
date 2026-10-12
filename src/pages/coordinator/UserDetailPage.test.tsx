@@ -24,6 +24,7 @@ vi.mock('@/services/staffService', async (importOriginal) => {
     updateStaff: vi.fn(),
     updateStaffRole: vi.fn(),
     toggleStaffStatus: vi.fn(),
+    resetStaffPassword: vi.fn(),
   }
 })
 vi.mock('@/services/teacherAssignmentsService')
@@ -273,4 +274,29 @@ describe('UserDetailPage', () => {
     expect(screen.getByText('Altera, encerra ou cancela os ciclos de relatório')).toBeInTheDocument()
     expect(screen.queryByText('Turmas do professor')).not.toBeInTheDocument()
   })
+
+  it('resets the password of someone who forgot it and shows the temporary one', async () => {
+    vi.mocked(teachersService.listTeachers).mockResolvedValue({
+      data: [TEACHER],
+      meta: { page: 1, pageSize: 100, total: 1 },
+    })
+    vi.mocked(pedagoguesService.listPedagogues).mockResolvedValue({
+      data: [],
+      meta: { page: 1, pageSize: 100, total: 0 },
+    })
+    vi.mocked(staffService.resetStaffPassword).mockResolvedValue({
+      id: 't-1',
+      email: 'ana@escola.dev',
+      temporaryPassword: 'Pro321',
+    })
+
+    renderAt()
+    await screen.findByRole('heading', { name: 'Prof. Ana' })
+    await userEvent.click(screen.getByRole('button', { name: 'Redefinir senha' }))
+    await userEvent.click(screen.getAllByRole('button', { name: 'Redefinir senha' }).at(-1)!)
+
+    expect(staffService.resetStaffPassword).toHaveBeenCalledWith('t-1')
+    expect(await screen.findByText('Pro321')).toBeInTheDocument()
+  })
 })
+

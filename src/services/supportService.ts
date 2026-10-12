@@ -71,6 +71,12 @@ export async function toggleSupportAccountStatus(
   })
 }
 
+export async function resetSupportAccountPassword(
+  id: string,
+): Promise<{ id: string; email: string; temporaryPassword: string }> {
+  return apiRequest(`/support/accounts/${id}/password-reset`, { method: 'PATCH' })
+}
+
 export interface AuditLog {
   id: string
   userId: string

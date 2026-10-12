@@ -98,3 +98,8 @@ export async function toggleStaffStatus(
   if (member.role === 'principal') return togglePrincipalStatus(member.id, nextStatus)
   return toggleTeacherStatus(member.id, nextStatus)
 }
+
+// Para quem esqueceu a senha: gera uma temporária e obriga a troca no próximo acesso.
+export async function resetStaffPassword(id: string): Promise<{ id: string; email: string; temporaryPassword: string }> {
+  return apiRequest(`/staff/${id}/password-reset`, { method: 'PATCH' })
+}

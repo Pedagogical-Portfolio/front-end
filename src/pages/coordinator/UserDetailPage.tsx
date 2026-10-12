@@ -7,6 +7,7 @@ import { z } from 'zod'
 import {
   HiOutlineArchiveBox,
   HiOutlineArrowPath,
+  HiOutlineKey,
   HiOutlineLink,
   HiOutlinePlus,
   HiOutlineUserGroup,
@@ -23,6 +24,7 @@ import {
   PencilLoader,
   Select,
   StatusDot,
+  PasswordResetDialog,
 } from '@/components/ui'
 import { Breadcrumb, PageContainer, PageTransition } from '@/components/layout'
 import { DataTable, type DataTableColumn } from '@/components/data/DataTable'
@@ -38,6 +40,7 @@ import {
   toggleStaffStatus,
   updateStaff,
   updateStaffRole,
+  resetStaffPassword,
   type StaffRole,
 } from '@/services/staffService'
 import {
@@ -72,6 +75,7 @@ export function UserDetailPage() {
   const { showToast } = useToast()
   const queryClient = useQueryClient()
   const [toDeactivate, setToDeactivate] = useState(false)
+  const [resettingPassword, setResettingPassword] = useState(false)
   const [selectedRole, setSelectedRole] = useState<StaffRole>('teacher')
   const [roleBlockError, setRoleBlockError] = useState<string | null>(null)
 
@@ -199,6 +203,14 @@ export function UserDetailPage() {
               Voltar
             </Button>
             <Button
+              variant="secondary"
+              size="sm"
+              leftIcon={<HiOutlineKey className="h-4 w-4" />}
+              onClick={() => setResettingPassword(true)}
+            >
+              Redefinir senha
+            </Button>
+            <Button
               variant={user.status === 'active' ? 'danger' : 'primary'}
               size="sm"
               leftIcon={
@@ -287,6 +299,12 @@ export function UserDetailPage() {
             </p>
           </Card>
         )}
+
+        <PasswordResetDialog
+          accountName={resettingPassword ? user.name : null}
+          onConfirm={() => resetStaffPassword(user.id)}
+          onClose={() => setResettingPassword(false)}
+        />
 
         <ConfirmDialog
           isOpen={toDeactivate}

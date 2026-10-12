@@ -3,12 +3,13 @@ import { useQuery } from '@tanstack/react-query'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
-import { HiOutlineClipboard, HiOutlineUserPlus } from 'react-icons/hi2'
+import { HiOutlineUserPlus } from 'react-icons/hi2'
 import { Button } from './Button'
 import { Input } from './Input'
 import { Select } from './Select'
 import { Modal } from './Modal'
 import { FormError } from './FormError'
+import { TemporaryPasswordBox } from './TemporaryPasswordBox'
 import { formatPhoneInput, PHONE_FORMAT_REGEX } from '@/utils/formatPhone'
 import { listSchools } from '@/services/schoolsService'
 import { ApiError } from '@/services/apiClient'
@@ -56,7 +57,6 @@ export function CreateAccountModal({
   onSubmit,
 }: CreateAccountModalProps) {
   const [created, setCreated] = useState<CreateAccountResult | null>(null)
-  const [copied, setCopied] = useState(false)
   const [formError, setFormError] = useState<string | null>(null)
 
   const schoolsQuery = useQuery({
@@ -107,7 +107,6 @@ export function CreateAccountModal({
   useEffect(() => {
     if (!isOpen) return
     setCreated(null)
-    setCopied(false)
     setFormError(null)
     reset({ name: '', email: '', phone: '', schoolId: '', role: '' })
   }, [isOpen, reset])
@@ -135,12 +134,6 @@ export function CreateAccountModal({
     }
   })
 
-  const copyPassword = async () => {
-    if (!created) return
-    await navigator.clipboard?.writeText(created.temporaryPassword)
-    setCopied(true)
-  }
-
   return (
     <Modal isOpen={isOpen} onClose={onClose} title={title} icon={<HiOutlineUserPlus />}>
       {created ? (
@@ -150,20 +143,7 @@ export function CreateAccountModal({
             Repasse a senha temporária abaixo — a pessoa precisará trocá-la no primeiro
             acesso.
           </p>
-          <div className="flex items-center gap-2 rounded-lg border-soft border-chalk-dust bg-chalk px-3 py-2">
-            <code className="flex-1 truncate text-sm text-slate-dark">
-              {created.temporaryPassword}
-            </code>
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              leftIcon={<HiOutlineClipboard className="h-4 w-4" />}
-              onClick={copyPassword}
-            >
-              {copied ? 'Copiada' : 'Copiar'}
-            </Button>
-          </div>
+          <TemporaryPasswordBox password={created.temporaryPassword} />
           <div className="mt-2 flex justify-end">
             <Button type="button" onClick={onClose}>
               Concluir

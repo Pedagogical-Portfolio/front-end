@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
   HiOutlineArchiveBox,
   HiOutlineArrowPath,
+  HiOutlineKey,
   HiOutlinePencilSquare,
   HiOutlinePlus,
   HiOutlineUserGroup,
@@ -17,6 +18,7 @@ import {
   StatusDot,
   type CreateAccountResult,
   type CreateAccountValues,
+  PasswordResetDialog,
 } from '@/components/ui'
 import { PageContainer, PageTransition } from '@/components/layout'
 import { DataTable, type DataTableColumn } from '@/components/data/DataTable'
@@ -31,6 +33,7 @@ import {
   listCoordinators,
   toggleCoordinatorStatus,
   updateCoordinator,
+  resetCoordinatorPassword,
   type Coordinator,
 } from '@/services/coordinatorsService'
 import { listSchools } from '@/services/schoolsService'
@@ -49,6 +52,7 @@ export function CoordinatorsPage() {
   const [modalOpen, setModalOpen] = useState(false)
   const [toDeactivate, setToDeactivate] = useState<Coordinator | null>(null)
   const [editing, setEditing] = useState<Coordinator | null>(null)
+  const [resetting, setResetting] = useState<Coordinator | null>(null)
 
   const { status, setStatus, apiStatus, isDefault: statusIsDefault } = useStatusFilter()
   const search = useDebouncedValue(searchInput.trim(), 350)
@@ -164,6 +168,14 @@ export function CoordinatorsPage() {
             Editar
           </Button>
           <Button
+            variant="secondary"
+            size="sm"
+            leftIcon={<HiOutlineKey className="h-4 w-4" />}
+            onClick={() => setResetting(item)}
+          >
+            Redefinir senha
+          </Button>
+          <Button
             variant={item.status === 'active' ? 'danger' : 'primary'}
             size="sm"
             leftIcon={
@@ -245,6 +257,12 @@ export function CoordinatorsPage() {
           title="Criar conta de Coordenador"
           showSchoolSelect
           onSubmit={handleCreate}
+        />
+
+        <PasswordResetDialog
+          accountName={resetting?.name ?? null}
+          onConfirm={() => resetCoordinatorPassword(resetting!.id)}
+          onClose={() => setResetting(null)}
         />
 
         <EditAccountModal

@@ -69,3 +69,7 @@ export async function toggleCoordinatorStatus(
 export async function updateCoordinator(id: string, input: UpdateAccountInput): Promise<Coordinator> {
   return apiRequest<Coordinator>(`/coordinators/${id}`, { method: 'PATCH', body: input })
 }
+
+export async function resetCoordinatorPassword(id: string): Promise<{ id: string; email: string; temporaryPassword: string }> {
+  return apiRequest(`/coordinators/${id}/password-reset`, { method: 'PATCH' })
+}
