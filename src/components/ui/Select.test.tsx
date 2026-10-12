@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { render, screen, within, fireEvent } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
-import { Select, type SelectOption } from './Select'
+import { Select, computeListPosition, type SelectOption } from './Select'
 
 // O jsdom não calcula o empilhamento CSS: abre a lista pelo mousedown no <select> nativo.
 function openList(label: string) {
@@ -83,3 +83,21 @@ describe('Select', () => {
     expect(within(closedField!).getByText('Festa/evento escolar')).toBeInTheDocument()
   })
 })
+
+describe('computeListPosition', () => {
+  const anchor = (top: number) =>
+    ({ top, bottom: top + 44, left: 20, width: 300 }) as DOMRect
+
+  it('opens below the field when there is room', () => {
+    const position = computeListPosition(anchor(100), 800)
+    expect(position.top).toBe(148)
+    expect(position.width).toBe(300)
+    expect(position.maxHeight).toBe(240)
+  })
+
+  it('opens above the field near the bottom of a small modal, instead of being cut off', () => {
+    const position = computeListPosition(anchor(700), 800)
+    expect(position.top + position.maxHeight).toBeLessThanOrEqual(700)
+  })
+})
+
