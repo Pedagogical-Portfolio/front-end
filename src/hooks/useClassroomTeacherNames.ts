@@ -19,8 +19,12 @@ export function useClassroomTeacherNames(enabled = true): Map<string, string[]> 
   })
 
   return useMemo(() => {
+    // Conta inativa não entra no sistema: a marca avisa a coordenação que a turma precisa de outro professor.
     const teacherNameById = new Map(
-      (teachersQuery.data?.data ?? []).map((teacher) => [teacher.id, teacher.name]),
+      (teachersQuery.data?.data ?? []).map((teacher) => [
+        teacher.id,
+        teacher.status === 'active' ? teacher.name : `${teacher.name} (inativo)`,
+      ]),
     )
     const namesByClassroomId = new Map<string, string[]>()
     for (const assignment of assignmentsQuery.data?.data ?? []) {
