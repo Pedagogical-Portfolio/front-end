@@ -73,7 +73,7 @@ export function AppLayout() {
         onChange={goTo}
         header={
           <div className="flex items-center justify-between gap-2.5">
-            <BrandLogo variant="full-on-dark" className="w-36" />
+            <BrandLogo variant="name-on-dark" className="w-36" />
             <NotificationBell variant="dark" />
           </div>
         }

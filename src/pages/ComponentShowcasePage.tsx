@@ -56,7 +56,7 @@ export function ComponentShowcasePage() {
           activeKey={activeNav}
           onChange={setActiveNav}
           header={
-            <BrandLogo variant="full-on-dark" className="w-36" />
+            <BrandLogo variant="name-on-dark" className="w-36" />
           }
         />
 
