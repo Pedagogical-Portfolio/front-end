@@ -170,7 +170,10 @@ export function StudentsPage() {
     try {
       await saveMutation.mutateAsync(values)
     } catch (error) {
-      notifyError(error, 'Não foi possível salvar o aluno.')
+      // Matrícula repetida aparece embaixo do campo, no próprio formulário.
+      if (!(error instanceof ApiError && error.status === 409)) {
+        notifyError(error, 'Não foi possível salvar o aluno.')
+      }
       throw error
     }
   }
@@ -363,9 +366,9 @@ export function StudentsPage() {
           title="Inativar aluno"
           description={
             <>
-              <strong className="text-slate-dark">{toDeactivate?.name}</strong> deixará de
-              aparecer nas listas ativas e não poderá receber novos registros ou matrículas.
-              Você pode reativá-lo depois.
+              <strong className="text-slate-dark">{toDeactivate?.name}</strong> sai da turma
+              (a matrícula é encerrada hoje e fica no histórico) e deixa de aparecer para o
+              professor. Para voltar, reative e escolha a turma em Editar.
             </>
           }
           confirmLabel="Inativar"

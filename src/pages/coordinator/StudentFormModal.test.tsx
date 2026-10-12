@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event'
 import { StudentFormModal } from './StudentFormModal'
 import { useClassroomTeacherNames } from '@/hooks/useClassroomTeacherNames'
 import type { Student } from '@/services/studentsService'
+import { ApiError } from '@/services/apiClient'
 
 vi.mock('@/hooks/useClassroomTeacherNames', () => ({ useClassroomTeacherNames: vi.fn() }))
 
@@ -125,5 +126,55 @@ describe('StudentFormModal', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Salvar' }))
 
     expect(onSubmit).toHaveBeenCalledWith(expect.objectContaining({ classroomId: null }))
+  })
+
+  it('sends the network registration number when filled, and shows a repeated one under the field', async () => {
+    const onSubmit = vi
+      .fn()
+      .mockRejectedValueOnce(
+        new ApiError(409, {
+          code: 'CONFLICT',
+          message: 'A matrícula 2026001 já pertence a outro aluno da rede.',
+        }),
+      )
+      .mockResolvedValueOnce(undefined)
+    const onClose = vi.fn()
+    render(
+      <StudentFormModal
+        isOpen
+        onClose={onClose}
+        onSubmit={onSubmit}
+        student={student}
+        classroomOptions={classroomOptions}
+        currentClassroomId="classroom-1"
+      />,
+    )
+
+    await userEvent.type(screen.getByLabelText('Matrícula da rede (opcional)'), '2026001')
+    await userEvent.click(screen.getByRole('button', { name: 'Salvar' }))
+
+    expect(onSubmit).toHaveBeenCalledWith(expect.objectContaining({ registrationNumber: '2026001' }))
+    expect(
+      await screen.findByText('A matrícula 2026001 já pertence a outro aluno da rede.'),
+    ).toBeInTheDocument()
+    expect(onClose).not.toHaveBeenCalled()
+  })
+
+  it('does not send an empty registration number, so an existing one is never erased', async () => {
+    const onSubmit = vi.fn().mockResolvedValue(undefined)
+    render(
+      <StudentFormModal
+        isOpen
+        onClose={vi.fn()}
+        onSubmit={onSubmit}
+        student={student}
+        classroomOptions={classroomOptions}
+        currentClassroomId="classroom-1"
+      />,
+    )
+
+    await userEvent.click(screen.getByRole('button', { name: 'Salvar' }))
+
+    expect(onSubmit.mock.calls[0][0]).not.toHaveProperty('registrationNumber')
   })
 })

@@ -5,6 +5,7 @@ import { z } from 'zod'
 import { HiOutlineUserGroup } from 'react-icons/hi2'
 import { Button, DatePicker, Input, Checkbox, Modal, Select, type SelectOption } from '@/components/ui'
 import { useClassroomTeacherNames } from '@/hooks/useClassroomTeacherNames'
+import { ApiError } from '@/services/apiClient'
 import type { Student, UpdateStudentInput } from '@/services/studentsService'
 
 const studentSchema = z.object({
@@ -12,6 +13,7 @@ const studentSchema = z.object({
   dateOfBirth: z.string().min(1, 'Informe a data de nascimento'),
   imageConsentGiven: z.boolean(),
   classroomId: z.string(),
+  registrationNumber: z.string().trim().max(40, 'Use até 40 caracteres'),
 })
 
 type StudentFormValues = z.infer<typeof studentSchema>
@@ -19,7 +21,7 @@ type StudentFormValues = z.infer<typeof studentSchema>
 export type StudentFormSubmitValues = Required<
   Pick<UpdateStudentInput, 'name' | 'dateOfBirth' | 'imageConsentGiven'>
 > &
-  Pick<UpdateStudentInput, 'classroomId'>
+  Pick<UpdateStudentInput, 'classroomId' | 'registrationNumber'>
 
 export interface StudentFormModalProps {
   isOpen: boolean
@@ -53,10 +55,17 @@ export function StudentFormModal({
     handleSubmit,
     reset,
     watch,
+    setError,
     formState: { errors, isSubmitting },
   } = useForm<StudentFormValues>({
     resolver: zodResolver(studentSchema),
-    defaultValues: { name: '', dateOfBirth: '', imageConsentGiven: false, classroomId: '' },
+    defaultValues: {
+      name: '',
+      dateOfBirth: '',
+      imageConsentGiven: false,
+      classroomId: '',
+      registrationNumber: '',
+    },
   })
 
   useEffect(() => {
@@ -66,19 +75,28 @@ export function StudentFormModal({
       dateOfBirth: student?.dateOfBirth?.split('T')[0] ?? '',
       imageConsentGiven: student?.imageConsentGiven ?? false,
       classroomId: (student && currentClassroomId) || '',
+      registrationNumber: student?.registrationNumber ?? '',
     })
   }, [isOpen, student, currentClassroomId, reset])
 
   const selectedClassroomId = watch('classroomId')
   const classroomChanged = isEditing && selectedClassroomId !== (currentClassroomId ?? '')
 
-  const submit = handleSubmit(async ({ classroomId, ...values }) => {
-    if (!isEditing) {
-      await onSubmit({ ...values, classroomId: classroomId || undefined })
-    } else {
-      await onSubmit(classroomChanged ? { ...values, classroomId: classroomId || null } : values)
+  const submit = handleSubmit(async ({ classroomId, registrationNumber, ...fields }) => {
+    // Sem número, não envia: o campo vazio não apaga o que já estava cadastrado.
+    const values = registrationNumber ? { ...fields, registrationNumber } : fields
+    try {
+      if (!isEditing) {
+        await onSubmit({ ...values, classroomId: classroomId || undefined })
+      } else {
+        await onSubmit(classroomChanged ? { ...values, classroomId: classroomId || null } : values)
+      }
+      onClose()
+    } catch (error) {
+      if (error instanceof ApiError && error.status === 409 && registrationNumber) {
+        setError('registrationNumber', { type: 'server', message: error.message })
+      }
     }
-    onClose()
   })
 
   // A turma atual pode estar inativa; continua na lista para não sumir da edição.
@@ -122,6 +140,13 @@ export function StudentFormModal({
           label="Data de nascimento"
           error={errors.dateOfBirth?.message}
           {...register('dateOfBirth')}
+        />
+        <Input
+          label="Matrícula da rede (opcional)"
+          placeholder="Ex.: 2026001234"
+          helperText="O mesmo número da planilha da secretaria. Não se repete entre alunos da rede."
+          error={errors.registrationNumber?.message}
+          {...register('registrationNumber')}
         />
         <Select
           label="Turma"

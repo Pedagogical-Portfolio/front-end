@@ -99,11 +99,13 @@ export function StudentDetailPage() {
       queryClient.invalidateQueries({ queryKey: ['students', studentId] })
       queryClient.invalidateQueries({ queryKey: ['enrollments'] })
     },
-    onError: (error) =>
+    onError: (error) => {
+      if (error instanceof ApiError && error.status === 409) return
       showToast({
         message: error instanceof ApiError ? error.message : 'Não foi possível salvar.',
         variant: 'error',
-      }),
+      })
+    },
   })
 
   const invalidateEnrollments = () =>
@@ -182,6 +184,9 @@ export function StudentDetailPage() {
               <h1 className="text-title font-medium text-slate-dark">{student.name}</h1>
               <div className="mt-1 flex flex-wrap items-center gap-2 text-sm text-slate-mid">
                 <span>{formatDateOfBirth(student.dateOfBirth)}</span>
+                {student.registrationNumber && (
+                  <span>Matrícula {student.registrationNumber}</span>
+                )}
                 <StatusDot
                   active={student.status === 'active'}
                   activeLabel="Ativo"
@@ -245,7 +250,7 @@ export function StudentDetailPage() {
                 size="sm"
                 leftIcon={<HiOutlinePlus className="h-4 w-4" />}
                 onClick={() => setEnrollmentModalOpen(true)}
-                disabled={classroomOptions.length === 0}
+                disabled={classroomOptions.length === 0 || currentClassroomId !== null}
               >
                 Matricular
               </Button>
@@ -291,6 +296,7 @@ export function StudentDetailPage() {
                           enrollmentStatusMutation.isPending &&
                           enrollmentStatusMutation.variables?.id === enrollment.id
                         }
+                        disabled={enrollment.status !== 'active' && currentClassroomId !== null}
                         onClick={() =>
                           enrollment.status === 'active'
                             ? setToEndEnrollment(enrollment)
