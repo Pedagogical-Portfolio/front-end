@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { ToastProvider } from '@/contexts/ToastContext'
 import { MyProfilePage } from './MyProfilePage'
 import { useAuth } from '@/hooks/useAuth'
@@ -11,32 +12,39 @@ vi.mock('@/hooks/useAuth')
 vi.mock('@/services/authService', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/services/authService')>()),
   updateOwnProfile: vi.fn(),
+  fetchCurrentUser: vi.fn(),
 }))
 
 const refreshSession = vi.fn()
 
 function renderAs(role: 'coordinator' | 'teacher') {
+  const serverProfile = {
+    userId: 'u-1',
+    role,
+    schoolId: 'school-1',
+    mustChangePassword: false,
+    name: 'Ana Souza',
+    email: 'ana@escola.dev',
+    phone: '(11) 98765-4321',
+  }
+  vi.mocked(authService.fetchCurrentUser).mockResolvedValue(serverProfile)
   vi.mocked(useAuth).mockReturnValue({
     status: 'authenticated',
-    user: {
-      userId: 'u-1',
-      role,
-      schoolId: 'school-1',
-      mustChangePassword: false,
-      name: 'Ana Souza',
-      email: 'ana@escola.dev',
-      phone: '(11) 98765-4321',
-    },
+    // Sessão do login, antiga: sem e-mail nem telefone. A página precisa mostrar os do servidor.
+    user: { userId: 'u-1', role, schoolId: 'school-1', mustChangePassword: false, name: 'Ana' },
     login: vi.fn(),
     refreshSession,
     logout: vi.fn(),
   })
+  const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
   return render(
-    <MemoryRouter>
-      <ToastProvider>
-        <MyProfilePage />
-      </ToastProvider>
-    </MemoryRouter>,
+    <QueryClientProvider client={queryClient}>
+      <MemoryRouter>
+        <ToastProvider>
+          <MyProfilePage />
+        </ToastProvider>
+      </MemoryRouter>
+    </QueryClientProvider>,
   )
 }
 
@@ -54,8 +62,8 @@ describe('MyProfilePage', () => {
     })
     renderAs('coordinator')
 
+    const nameInput = await screen.findByLabelText('Nome')
     expect(screen.getByRole('button', { name: 'Salvar dados' })).toBeDisabled()
-    const nameInput = screen.getByLabelText('Nome')
     await userEvent.clear(nameInput)
     await userEvent.type(nameInput, 'Ana Souza Lima')
     await userEvent.click(screen.getByRole('button', { name: 'Salvar dados' }))
@@ -68,17 +76,20 @@ describe('MyProfilePage', () => {
     expect(await screen.findByText('Seus dados foram atualizados.')).toBeInTheDocument()
   })
 
-  it('shows the e-mail read-only, saying who can change it', () => {
+  it('shows the current e-mail from the server, read-only, saying who can change it', async () => {
     renderAs('coordinator')
 
-    expect(screen.getByLabelText('E-mail')).toBeDisabled()
+    const email = await screen.findByLabelText('E-mail')
+    expect(email).toBeDisabled()
+    expect(email).toHaveValue('ana@escola.dev')
+    expect(screen.getByLabelText('Telefone')).toHaveValue('(11) 98765-4321')
     expect(screen.getByText(/fale com o Suporte/)).toBeInTheDocument()
   })
 
-  it('points a teacher to the school coordination for an e-mail change', () => {
+  it('points a teacher to the school coordination for an e-mail change', async () => {
     renderAs('teacher')
 
-    expect(screen.getByText(/fale com a coordenação da escola/)).toBeInTheDocument()
+    expect(await screen.findByText(/fale com a coordenação da escola/)).toBeInTheDocument()
     expect(screen.getByText('Professor')).toBeInTheDocument()
   })
 })

@@ -1,15 +1,16 @@
 import { useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { HiOutlineKey } from 'react-icons/hi2'
-import { Badge, Button, Card, Input } from '@/components/ui'
+import { Badge, Button, Card, Input, PencilLoader } from '@/components/ui'
 import { PageContainer, PageHeader, PageTransition } from '@/components/layout'
 import { useAuth } from '@/hooks/useAuth'
 import { useToast } from '@/hooks/useToast'
 import { ApiError } from '@/services/apiClient'
-import { ROLE_LABELS, updateOwnProfile } from '@/services/authService'
+import { fetchCurrentUser, ROLE_LABELS, updateOwnProfile } from '@/services/authService'
 import { formatPhoneInput, PHONE_FORMAT_REGEX } from '@/utils/formatPhone'
 
 const profileSchema = z.object({
@@ -23,9 +24,15 @@ const profileSchema = z.object({
 type ProfileValues = z.infer<typeof profileSchema>
 
 export function MyProfilePage() {
-  const { user, refreshSession } = useAuth()
+  const { user: sessionUser, refreshSession } = useAuth()
   const navigate = useNavigate()
   const { showToast } = useToast()
+  const queryClient = useQueryClient()
+
+  // Busca do servidor ao abrir: o usuário da sessão é o do login e pode estar desatualizado
+  // (ex.: a coordenação trocou o telefone pela Equipe depois que a pessoa entrou).
+  const profileQuery = useQuery({ queryKey: ['auth', 'me'], queryFn: fetchCurrentUser })
+  const user = profileQuery.data ?? sessionUser
 
   const {
     register,
@@ -38,14 +45,17 @@ export function MyProfilePage() {
   })
 
   useEffect(() => {
-    if (!user) return
-    reset({ name: user.name ?? '', phone: user.phone ?? '' })
-  }, [user, reset])
+    if (!profileQuery.data) return
+    reset({ name: profileQuery.data.name ?? '', phone: profileQuery.data.phone ?? '' })
+  }, [profileQuery.data, reset])
 
   const submit = handleSubmit(async (values) => {
     try {
       await updateOwnProfile(values)
-      await refreshSession()
+      await Promise.all([
+        refreshSession(),
+        queryClient.invalidateQueries({ queryKey: ['auth', 'me'] }),
+      ])
       showToast({ message: 'Seus dados foram atualizados.', variant: 'success' })
     } catch (error) {
       showToast({
@@ -56,6 +66,16 @@ export function MyProfilePage() {
   })
 
   if (!user) return null
+
+  if (profileQuery.isLoading) {
+    return (
+      <PageContainer width="narrow">
+        <div className="flex justify-center py-10">
+          <PencilLoader label="Carregando seus dados" />
+        </div>
+      </PageContainer>
+    )
+  }
 
   // O e-mail é a identidade de login: quem troca é quem cria a conta.
   const emailOwner = user.role === 'coordinator' ? 'o Suporte' : 'a coordenação da escola'
