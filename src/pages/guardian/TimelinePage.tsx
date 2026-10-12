@@ -12,7 +12,7 @@ import {
   HiOutlineSparkles,
 } from 'react-icons/hi2'
 import { Button, EmptyState, MultiSelect, PencilLoader, Select, SpeakButton, Tabs } from '@/components/ui'
-import { PageContainer, PageTransition } from '@/components/layout'
+import { PageContainer, PageHeader, PageTransition } from '@/components/layout'
 import { useValidatedSelection } from '@/hooks/useValidatedSelection'
 import { CardGrid } from '@/components/data/CardGrid'
 import { ListPagination } from '@/components/data/ListPagination'
@@ -144,10 +144,10 @@ export function TimelinePage() {
   return (
     <PageTransition>
       <PageContainer>
-        <header className="mb-4 hidden lg:block">
-          <h1 className="text-title font-medium text-slate-dark">Acompanhamento</h1>
-          <p className="text-sm text-slate-mid">A linha do tempo pedagógica do seu filho.</p>
-        </header>
+        <PageHeader isMenuPage
+          title="Acompanhamento"
+          subtitle="A linha do tempo pedagógica do seu filho."
+        />
 
         <div className="mb-5">
           <Tabs

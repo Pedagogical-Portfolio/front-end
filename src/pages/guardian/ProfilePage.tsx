@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { HiOutlinePlus, HiOutlineUserGroup } from 'react-icons/hi2'
 import { Avatar, Button, Card, PencilLoader } from '@/components/ui'
-import { PageContainer, PageTransition } from '@/components/layout'
+import { PageContainer, PageHeader, PageTransition } from '@/components/layout'
 import { CardGrid } from '@/components/data/CardGrid'
 import { listMyChildren } from '@/services/myChildrenService'
 import { RedeemInviteModal } from './RedeemInviteModal'
@@ -21,10 +21,10 @@ export function ProfilePage() {
   return (
     <PageTransition>
       <PageContainer>
-        <header className="mb-5 hidden lg:block">
-          <h1 className="text-title font-medium text-slate-dark">Meu perfil</h1>
-          <p className="text-sm text-slate-mid">Seus dados e os alunos vinculados.</p>
-        </header>
+        <PageHeader isMenuPage
+          title="Meu perfil"
+          subtitle="Seus dados e os alunos vinculados."
+        />
 
         <CardGrid className="items-start">
         <Card>

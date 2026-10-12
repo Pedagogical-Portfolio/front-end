@@ -2,7 +2,7 @@ import { useParams } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { HiOutlineSparkles } from 'react-icons/hi2'
 import { Button, EmptyState, PencilLoader } from '@/components/ui'
-import { Breadcrumb, PageContainer, PageTransition } from '@/components/layout'
+import { Breadcrumb, PageContainer, PageHeader, PageTransition } from '@/components/layout'
 import { GrowthDistributionBar } from '@/components/data/GrowthDistributionBar'
 import { ApiError } from '@/services/apiClient'
 import { fetchClassroomGrowthMap } from '@/services/pedagogicalRecordsService'
@@ -33,14 +33,10 @@ export function ClassroomGrowthMapPage() {
           ]}
         />
 
-        <header className="mb-6">
-          <h1 className="text-title font-medium text-slate-dark">
-            Mapa de crescimento — {classroomName ?? 'Turma'}
-          </h1>
-          <p className="text-sm text-slate-mid">
-            Quantos alunos estão em cada nível, por Campo de Experiência da BNCC.
-          </p>
-        </header>
+        <PageHeader
+          title={<>Mapa de crescimento — {classroomName ?? 'Turma'}</>}
+          subtitle="Quantos alunos estão em cada nível, por Campo de Experiência da BNCC."
+        />
 
         {growthMapQuery.isLoading ? (
           <div className="flex justify-center py-10">

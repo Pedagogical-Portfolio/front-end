@@ -16,7 +16,7 @@ import {
   HiOutlineUserPlus,
 } from 'react-icons/hi2'
 import { Badge, Button, Modal, NavCard } from '@/components/ui'
-import { PageContainer, PageTransition } from '@/components/layout'
+import { PageContainer, PageHeader, PageTransition } from '@/components/layout'
 import { TodayHighlights, type TodayHighlightItem } from '@/components/data/TodayHighlights'
 import { SetupChecklist } from '@/components/data/SetupChecklist'
 import { useAuth } from '@/hooks/useAuth'
@@ -549,10 +549,10 @@ export function HomePage() {
   return (
     <PageTransition>
       <PageContainer width="content">
-        <header className="mb-5 hidden lg:block">
-          <h1 className="text-title font-medium text-slate-dark">Início</h1>
-          <p className="text-sm text-slate-mid">Escolha o que deseja fazer.</p>
-        </header>
+        <PageHeader isMenuPage
+          title="Início"
+          subtitle="Escolha o que deseja fazer."
+        />
         {user.role === 'teacher' && <TeacherHome />}
         {user.role === 'guardian' && <GuardianHome />}
         {user.role === 'coordinator' && <CoordinatorHome />}

@@ -20,7 +20,7 @@ import {
   HiOutlineScale,
 } from 'react-icons/hi2'
 import { Badge, Button, Select } from '@/components/ui'
-import { PageContainer, PageTransition } from '@/components/layout'
+import { PageContainer, PageHeader, PageTransition } from '@/components/layout'
 import { MetricCard } from '@/components/data/MetricCard'
 import { RECORDS_FEATURE_ENABLED } from '@/utils/featureFlags'
 import { ChartTooltip } from '@/components/data/ChartTooltip'
@@ -138,10 +138,10 @@ export function PrincipalDashboardPage() {
   return (
     <PageTransition>
       <PageContainer width="full">
-        <header className="mb-5 hidden lg:block">
-          <h1 className="text-title font-medium text-slate-dark">Indicadores</h1>
-          <p className="text-sm text-slate-mid">Visão institucional da escola.</p>
-        </header>
+        <PageHeader isMenuPage
+          title="Indicadores"
+          subtitle="Visão institucional da escola."
+        />
 
         <DashboardFilters value={filters} onChange={setFilters} />
 

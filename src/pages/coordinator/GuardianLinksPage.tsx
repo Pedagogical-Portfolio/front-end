@@ -256,7 +256,7 @@ export function GuardianLinksPage() {
           statusValue={status}
           onStatusChange={setStatus}
           action={
-            <div className="flex gap-2">
+            <>
               <DownloadPdfButton
                 label="Contatos"
                 onClick={() => navigate('/guardian-links/contatos')}
@@ -268,7 +268,7 @@ export function GuardianLinksPage() {
               >
                 Vincular responsável
               </Button>
-            </div>
+            </>
           }
         />
 

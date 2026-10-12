@@ -5,7 +5,7 @@ import { z } from 'zod'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { HiOutlineBuildingLibrary } from 'react-icons/hi2'
 import { Button, EmptyState, Input, PencilLoader } from '@/components/ui'
-import { PageContainer, PageTransition } from '@/components/layout'
+import { PageContainer, PageHeader, PageTransition } from '@/components/layout'
 import { useToast } from '@/hooks/useToast'
 import { confirmDiscard, useUnsavedChangesGuard } from '@/hooks/useUnsavedChangesGuard'
 import { ApiError } from '@/services/apiClient'
@@ -136,15 +136,10 @@ export function InstitutionalIdentityPage() {
   return (
     <PageTransition>
       <PageContainer width="narrow">
-        <header className="mb-6">
-          <h1 className="text-title font-medium text-slate-dark">
-            Dados da escola
-          </h1>
-          <p className="text-sm text-slate-mid">
-            Aparece no cabeçalho e no rodapé do relatório oficial. Deixe em
-            branco para usar um cabeçalho genérico.
-          </p>
-        </header>
+        <PageHeader isMenuPage
+          title="Dados da escola"
+          subtitle="Aparece no cabeçalho e no rodapé do relatório oficial. Deixe em branco para usar um cabeçalho genérico."
+        />
 
         <form onSubmit={submit} noValidate className="flex flex-col gap-1">
           <Input

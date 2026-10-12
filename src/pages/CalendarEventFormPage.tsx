@@ -14,7 +14,7 @@ import {
   Textarea,
   type SelectOption,
 } from '@/components/ui'
-import { Breadcrumb, PageContainer, PageTransition } from '@/components/layout'
+import { Breadcrumb, PageContainer, PageHeader, PageTransition } from '@/components/layout'
 import { useAuth } from '@/hooks/useAuth'
 import { useToast } from '@/hooks/useToast'
 import { confirmDiscard, useUnsavedChangesGuard } from '@/hooks/useUnsavedChangesGuard'
@@ -228,16 +228,14 @@ export function CalendarEventFormPage() {
           ]}
         />
 
-        <header className="mb-6">
-          <h1 className="text-title font-medium text-slate-dark">
-            {isEditing ? 'Editar evento' : 'Novo evento'}
-          </h1>
-          <p className="text-sm text-slate-mid">
-            {isTeacher
+        <PageHeader
+          title={isEditing ? 'Editar evento' : 'Novo evento'}
+          subtitle={
+            isTeacher
               ? 'Cria uma "Data importante" visível para a(s) turma(s) selecionada(s).'
-              : 'Prazos de relatório e início/fim do ciclo letivo são gerados automaticamente — use este formulário para os demais eventos.'}
-          </p>
-        </header>
+              : 'Prazos de relatório e início/fim do ano letivo são gerados automaticamente — use este formulário para os demais eventos.'
+          }
+        />
 
         {isSystemGenerated ? (
           <p className="rounded-lg border-soft border-chalk-dust bg-chalk px-4 py-3 text-sm text-slate-mid">

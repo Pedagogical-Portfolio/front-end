@@ -8,7 +8,7 @@ import {
   HiOutlineRectangleStack,
 } from 'react-icons/hi2'
 import { Badge, Button, Card, EmptyState, PencilLoader, Textarea } from '@/components/ui'
-import { BackLink, PageContainer, PageTransition } from '@/components/layout'
+import { BackLink, PageContainer, PageHeader, PageTransition } from '@/components/layout'
 import { CardGrid } from '@/components/data/CardGrid'
 import { useToast } from '@/hooks/useToast'
 import { ApiError } from '@/services/apiClient'
@@ -216,12 +216,10 @@ export function MyReportSubmissionsPage() {
   return (
     <PageTransition>
       <PageContainer>
-        <header className="mb-6">
-          <h1 className="text-title font-medium text-slate-dark">Meus relatórios</h1>
-          <p className="text-sm text-slate-mid">
-            Envie os 3 blocos do relatório (Frequência, Avaliação e Conteúdo) para cada turma sua.
-          </p>
-        </header>
+        <PageHeader isMenuPage
+          title="Meus relatórios"
+          subtitle="Envie os 3 blocos do relatório (Frequência, Avaliação e Conteúdo) para cada turma sua."
+        />
 
         {isLoading ? (
           <div className="flex justify-center py-10">

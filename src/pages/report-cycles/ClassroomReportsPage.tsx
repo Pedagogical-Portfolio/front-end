@@ -7,7 +7,7 @@ import {
   HiOutlineRectangleStack,
 } from 'react-icons/hi2'
 import { Badge, Button, Card, EmptyState, PencilLoader } from '@/components/ui'
-import { PageContainer, PageTransition } from '@/components/layout'
+import { PageContainer, PageHeader, PageTransition } from '@/components/layout'
 import { ReturnReasonModal } from '@/components/data/ReturnReasonModal'
 import { useReportSubmissionReview } from '@/hooks/useReportSubmissionReview'
 import { ApiError } from '@/services/apiClient'
@@ -113,12 +113,10 @@ export function ClassroomReportsPage() {
   return (
     <PageTransition>
       <PageContainer width="wide">
-        <header className="mb-6">
-          <h1 className="text-title font-medium text-slate-dark">Relatórios</h1>
-          <p className="text-sm text-slate-mid">
-            Relatórios de cada turma, por etapa — aprove ou devolva direto daqui.
-          </p>
-        </header>
+        <PageHeader isMenuPage
+          title="Relatórios"
+          subtitle="Relatórios de cada turma, por etapa — aprove ou devolva direto daqui."
+        />
 
         <ReportsTabs active="classrooms" />
 

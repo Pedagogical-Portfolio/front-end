@@ -226,7 +226,7 @@ export function UsersPage() {
             </div>
           }
           action={
-            <div className="flex flex-wrap gap-2">
+            <>
               <Button
                 variant="secondary"
                 leftIcon={<HiOutlineInformationCircle className="h-4 w-4" />}
@@ -237,7 +237,7 @@ export function UsersPage() {
               <Button leftIcon={<HiOutlinePlus className="h-4 w-4" />} onClick={() => setModalOpen(true)}>
                 Nova conta
               </Button>
-            </div>
+            </>
           }
         />
 

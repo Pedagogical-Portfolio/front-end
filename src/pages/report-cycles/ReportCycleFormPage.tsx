@@ -5,7 +5,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Button, Input, PencilLoader, Textarea } from '@/components/ui'
-import { Breadcrumb, PageContainer, PageTransition } from '@/components/layout'
+import { Breadcrumb, PageContainer, PageHeader, PageTransition } from '@/components/layout'
 import { useToast } from '@/hooks/useToast'
 import { confirmDiscard, useUnsavedChangesGuard } from '@/hooks/useUnsavedChangesGuard'
 import { ApiError } from '@/services/apiClient'
@@ -86,13 +86,10 @@ export function ReportCycleFormPage() {
           ]}
         />
 
-        <header className="mb-6">
-          <h1 className="text-title font-medium text-slate-dark">Editar ciclo de relatório</h1>
-          <p className="text-sm text-slate-mid">
-            Só título e descrição — as datas vêm da Etapa de origem e só mudam editando o Ciclo
-            Letivo.
-          </p>
-        </header>
+        <PageHeader
+          title="Editar ciclo de relatório"
+          subtitle="Só título e descrição — as datas vêm da Etapa de origem e só mudam editando o ano letivo."
+        />
 
         <form onSubmit={submit} noValidate className="flex flex-col gap-1">
           <Input

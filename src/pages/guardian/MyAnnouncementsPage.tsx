@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useMutation, useQuery } from '@tanstack/react-query'
 import { HiOutlineBell, HiOutlineCheckCircle } from 'react-icons/hi2'
 import { Badge, Button, Card, EmptyState, PencilLoader, SpeakButton } from '@/components/ui'
-import { PageContainer, PageTransition } from '@/components/layout'
+import { PageContainer, PageHeader, PageTransition } from '@/components/layout'
 import { CardGrid } from '@/components/data/CardGrid'
 import { useToast } from '@/hooks/useToast'
 import { ApiError } from '@/services/apiClient'
@@ -38,10 +38,10 @@ export function MyAnnouncementsPage() {
   return (
     <PageTransition>
       <PageContainer>
-        <header className="mb-6 hidden lg:block">
-          <h1 className="text-title font-medium text-slate-dark">Comunicados</h1>
-          <p className="text-sm text-slate-mid">Avisos da escola sobre seus filhos.</p>
-        </header>
+        <PageHeader isMenuPage
+          title="Comunicados"
+          subtitle="Avisos da escola sobre seus filhos."
+        />
 
         {query.isLoading ? (
           <div className="flex justify-center py-10">

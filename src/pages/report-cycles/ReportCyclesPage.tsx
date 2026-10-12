@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { HiOutlineClipboardDocumentCheck } from 'react-icons/hi2'
 import { Badge, Button, EmptyState } from '@/components/ui'
-import { PageContainer, PageTransition } from '@/components/layout'
+import { PageContainer, PageHeader, PageTransition } from '@/components/layout'
 import { DataTable, type DataTableColumn } from '@/components/data/DataTable'
 import { ListToolbar } from '@/components/data/ListToolbar'
 import { useUrlNumberState, useUrlState } from '@/hooks/useUrlState'
@@ -118,16 +118,15 @@ export function ReportCyclesPage() {
   return (
     <PageTransition>
       <PageContainer width="wide">
-        <header className="mb-4">
-          <h1 className="text-title font-medium text-slate-dark">Relatórios</h1>
-          <p className="text-sm text-slate-mid">
-            Cada etapa do ano letivo gera um ciclo, com o prazo de entrega dos professores.
-          </p>
-        </header>
+        <PageHeader isMenuPage
+          title="Relatórios"
+          subtitle="Cada etapa do ano letivo gera um ciclo, com o prazo de entrega dos professores."
+        />
 
         <ReportsTabs active="cycles" />
 
         <ListToolbar
+          isSection
           title="Ciclos"
           subtitle="Prazos de entrega por etapa."
           statusValue={status}

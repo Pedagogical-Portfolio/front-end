@@ -28,7 +28,7 @@ export function Sidebar({
   return (
     <aside
       className={cn(
-        'flex h-screen w-56 flex-col bg-chalkboard px-3 py-4',
+        'flex h-screen w-60 flex-col bg-chalkboard px-3 py-4',
         className,
       )}
     >
@@ -57,8 +57,8 @@ export function Sidebar({
                   transition={{ type: 'spring', stiffness: 400, damping: 32 }}
                 />
               )}
-              <span className="relative z-10 text-lg">{item.icon}</span>
-              <span className="relative z-10">{item.label}</span>
+              <span className="relative z-10 shrink-0 text-lg">{item.icon}</span>
+              <span className="relative z-10 text-left leading-snug">{item.label}</span>
             </motion.button>
           )
         })}

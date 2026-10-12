@@ -7,7 +7,7 @@ import {
   HiOutlineUser,
 } from 'react-icons/hi2'
 import { Button, EmptyState, PencilLoader, Select, Tabs } from '@/components/ui'
-import { Breadcrumb, PageContainer, PageTransition } from '@/components/layout'
+import { Breadcrumb, PageContainer, PageHeader, PageTransition } from '@/components/layout'
 import { useToast } from '@/hooks/useToast'
 import { useValidatedSelection } from '@/hooks/useValidatedSelection'
 import { useClassroomWorkspaceContext } from '@/hooks/useClassroomWorkspaceContext'
@@ -239,20 +239,20 @@ export function AssessmentFillPage() {
           ]}
         />
 
-        <header className="mb-5">
-          <h1 className="text-title font-medium text-slate-dark">
-            {isBatchMode
+        <PageHeader
+          title={
+            isBatchMode
               ? `Avaliação em lote — ${batchStudentIds.length} aluno(s)`
               : preselectedStudentId && currentStudentName
                 ? `Avaliação de ${currentStudentName}`
-                : 'Avaliação por Campo de Experiência'}
-          </h1>
-          <p className="text-sm text-slate-mid">
-            {isBatchMode
+                : 'Avaliação por Campo de Experiência'
+          }
+          subtitle={
+            isBatchMode
               ? `A situação marcada aqui é aplicada de uma vez a todos os alunos selecionados: ${batchStudentNames.join(', ')}.`
-              : 'Toque em C, PC ou NC para cada ação. Deixar em branco significa que a etapa ainda não foi avaliada.'}
-          </p>
-        </header>
+              : 'Toque em C, PC ou NC para cada ação. Deixar em branco significa que a etapa ainda não foi avaliada.'
+          }
+        />
 
         <div className="mb-5 flex flex-wrap gap-x-5 gap-y-1.5 rounded-lg border-soft border-chalk-dust bg-white px-4 py-3">
           {ASSESSMENT_SITUATIONS.map((situation) => (

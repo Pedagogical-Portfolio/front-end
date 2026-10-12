@@ -5,7 +5,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Button, Checkbox, Input, Select, Textarea, type SelectOption } from '@/components/ui'
-import { Breadcrumb, PageContainer, PageTransition } from '@/components/layout'
+import { Breadcrumb, PageContainer, PageHeader, PageTransition } from '@/components/layout'
 import { useToast } from '@/hooks/useToast'
 import { useAuth } from '@/hooks/useAuth'
 import { confirmDiscard, useUnsavedChangesGuard } from '@/hooks/useUnsavedChangesGuard'
@@ -165,14 +165,14 @@ export function AnnouncementFormPage() {
           items={[{ label: 'Comunicados', to: backPath }, { label: 'Novo comunicado' }]}
         />
 
-        <header className="mb-6">
-          <h1 className="text-title font-medium text-slate-dark">Novo comunicado</h1>
-          <p className="text-sm text-slate-mid">
-            {isTeacher
+        <PageHeader
+          title="Novo comunicado"
+          subtitle={
+            isTeacher
               ? 'Aviso para os responsáveis da sua turma.'
-              : 'Aviso para responsáveis, por turma ou escola toda.'}
-          </p>
-        </header>
+              : 'Aviso para responsáveis, por turma ou escola toda.'
+          }
+        />
 
         <form onSubmit={submit} noValidate className="flex flex-col gap-1">
           <Input

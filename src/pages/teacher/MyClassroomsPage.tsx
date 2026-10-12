@@ -2,7 +2,7 @@ import { useQuery } from '@tanstack/react-query'
 import { useNavigate } from 'react-router-dom'
 import { HiChevronRight, HiOutlineRectangleStack } from 'react-icons/hi2'
 import { Badge, Card, EmptyState, PencilLoader, Button } from '@/components/ui'
-import { PageContainer, PageTransition } from '@/components/layout'
+import { PageContainer, PageHeader, PageTransition } from '@/components/layout'
 import { CardGrid } from '@/components/data/CardGrid'
 import { ApiError } from '@/services/apiClient'
 import { listMyClassrooms, type MyClassroom } from '@/services/myClassroomsService'
@@ -39,12 +39,10 @@ export function MyClassroomsPage() {
   return (
     <PageTransition>
       <PageContainer>
-        <header className="mb-6">
-          <h1 className="text-title font-medium text-slate-dark">Minhas turmas</h1>
-          <p className="text-sm text-slate-mid">
-            Turmas em que você dá aula. As do ano letivo atual aparecem primeiro.
-          </p>
-        </header>
+        <PageHeader isMenuPage
+          title="Minhas turmas"
+          subtitle="Turmas em que você dá aula. As do ano letivo atual aparecem primeiro."
+        />
 
         {query.isLoading ? (
           <div className="flex justify-center py-10">

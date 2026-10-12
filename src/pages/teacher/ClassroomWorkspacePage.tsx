@@ -5,7 +5,7 @@ import {
   HiOutlinePencilSquare,
 } from 'react-icons/hi2'
 import { Avatar, Card, NavCard, PencilLoader } from '@/components/ui'
-import { Breadcrumb, PageContainer, PageTransition } from '@/components/layout'
+import { Breadcrumb, PageContainer, PageHeader, PageTransition } from '@/components/layout'
 import { CardGrid } from '@/components/data/CardGrid'
 import { CLASSROOM_WORKSPACE_LEGACY_TABS } from '@/components/layout/classroomWorkspaceTabs'
 import {
@@ -33,16 +33,14 @@ export function ClassroomWorkspacePage() {
           ]}
         />
 
-        <header className="mb-6">
-          <h1 className="text-title font-medium text-slate-dark">
-            {classroomName ?? 'Turma'}
-          </h1>
-          <p className="text-sm text-slate-mid">
-            {isReadOnly
+        <PageHeader
+          title={classroomName ?? 'Turma'}
+          subtitle={
+            isReadOnly
               ? `Professor(a) responsável: ${teacherName ?? 'nenhum professor atribuído'}`
-              : 'Avaliação, frequência e conteúdo diário desta turma.'}
-          </p>
-        </header>
+              : 'Avaliação, frequência e conteúdo diário desta turma.'
+          }
+        />
 
         <CardGrid columns={2}>
           {!isReadOnly && (

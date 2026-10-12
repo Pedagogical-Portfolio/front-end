@@ -13,7 +13,7 @@ import {
   HiOutlineTrash,
 } from 'react-icons/hi2'
 import { Button, ConfirmDialog, EmptyState, Modal, PencilLoader, SpeakButton } from '@/components/ui'
-import { PageContainer, PageTransition } from '@/components/layout'
+import { PageContainer, PageHeader, PageTransition } from '@/components/layout'
 import { useAuth } from '@/hooks/useAuth'
 import { useToast } from '@/hooks/useToast'
 import { ApiError } from '@/services/apiClient'
@@ -219,71 +219,68 @@ export function CalendarPage() {
   return (
     <PageTransition>
       <PageContainer width="wide">
-        <header className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <h1 className="text-title font-medium text-slate-dark">Calendário</h1>
-            <p className="text-sm text-slate-mid">
-              Feriados, recessos, etapas, prazos, festas e reuniões da escola.
-            </p>
-          </div>
-          <div className="flex flex-wrap items-center gap-2">
-            <div className="flex overflow-hidden rounded-lg border-soft border-chalk-dust">
-              <button
-                type="button"
-                onClick={() => setViewMode('grid')}
-                aria-pressed={viewMode === 'grid'}
-                className={cn(
-                  'flex h-9 items-center gap-1.5 px-3 text-sm font-medium transition-colors',
-                  viewMode === 'grid'
-                    ? 'bg-chalkboard text-white'
-                    : 'cursor-pointer bg-white text-slate-mid hover:bg-chalkboard-bg hover:text-chalkboard focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-chalkboard',
-                )}
-              >
-                <HiOutlineSquares2X2 className="h-4 w-4" />
-                Grade
-              </button>
-              <button
-                type="button"
-                onClick={() => setViewMode('list')}
-                aria-pressed={viewMode === 'list'}
-                className={cn(
-                  'flex h-9 items-center gap-1.5 px-3 text-sm font-medium transition-colors',
-                  viewMode === 'list'
-                    ? 'bg-chalkboard text-white'
-                    : 'cursor-pointer bg-white text-slate-mid hover:bg-chalkboard-bg hover:text-chalkboard focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-chalkboard',
-                )}
-              >
-                <HiOutlineQueueList className="h-4 w-4" />
-                Lista
-              </button>
-            </div>
-            {canManageSchoolCalendar && (
-              <Button
-                variant="secondary"
-                size="sm"
-                leftIcon={<HiOutlineFlag className="h-4 w-4" />}
-                onClick={() => setImportTab('holidays')}
-              >
-                Feriados nacionais
-              </Button>
-            )}
-            {canManageSchoolCalendar && (
-              <Button
-                variant="secondary"
-                size="sm"
-                leftIcon={<HiOutlineArrowUpTray className="h-4 w-4" />}
-                onClick={() => setImportTab('spreadsheet')}
-              >
-                Importar feriados e recessos
-              </Button>
-            )}
-            {canCreate && (
-              <Button size="sm" onClick={() => navigate('/calendario/novo')}>
-                Novo evento
-              </Button>
-            )}
-          </div>
-        </header>
+        <PageHeader
+          isMenuPage
+          title="Calendário"
+          subtitle="Feriados, recessos, etapas, prazos, festas e reuniões da escola."
+          actions={
+            <>
+              <div className="flex overflow-hidden rounded-lg border-soft border-chalk-dust">
+                <button
+                  type="button"
+                  onClick={() => setViewMode('grid')}
+                  aria-pressed={viewMode === 'grid'}
+                  className={cn(
+                    'flex h-10 items-center gap-1.5 px-3 text-sm font-medium transition-colors',
+                    viewMode === 'grid'
+                      ? 'bg-chalkboard text-white'
+                      : 'cursor-pointer bg-white text-slate-mid hover:bg-chalkboard-bg hover:text-chalkboard focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-chalkboard',
+                  )}
+                >
+                  <HiOutlineSquares2X2 className="h-4 w-4" />
+                  Grade
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setViewMode('list')}
+                  aria-pressed={viewMode === 'list'}
+                  className={cn(
+                    'flex h-10 items-center gap-1.5 px-3 text-sm font-medium transition-colors',
+                    viewMode === 'list'
+                      ? 'bg-chalkboard text-white'
+                      : 'cursor-pointer bg-white text-slate-mid hover:bg-chalkboard-bg hover:text-chalkboard focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-chalkboard',
+                  )}
+                >
+                  <HiOutlineQueueList className="h-4 w-4" />
+                  Lista
+                </button>
+              </div>
+              {canManageSchoolCalendar && (
+                <Button
+                  variant="secondary"
+                  leftIcon={<HiOutlineFlag className="h-4 w-4" />}
+                  onClick={() => setImportTab('holidays')}
+                >
+                  Feriados nacionais
+                </Button>
+              )}
+              {canManageSchoolCalendar && (
+                <Button
+                  variant="secondary"
+                  leftIcon={<HiOutlineArrowUpTray className="h-4 w-4" />}
+                  onClick={() => setImportTab('spreadsheet')}
+                >
+                  Importar feriados e recessos
+                </Button>
+              )}
+              {canCreate && (
+                <Button onClick={() => navigate('/calendario/novo')}>
+                  Novo evento
+                </Button>
+              )}
+            </>
+          }
+        />
 
         {viewMode === 'grid' && (
           <div className="mb-4 flex items-center justify-between gap-2">

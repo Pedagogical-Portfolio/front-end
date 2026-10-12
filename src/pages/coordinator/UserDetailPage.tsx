@@ -462,7 +462,8 @@ function ClassroomsTab({ teacherId, teacherName }: { teacherId: string; teacherN
   return (
     <div>
       <ListToolbar
-        title="Turmas do professor"
+        isSection
+          title="Turmas do professor"
         subtitle={`Turmas em que ${teacherName} faz a chamada, a avaliação e o conteúdo diário.`}
         searchValue={searchInput}
         onSearchChange={setSearchInput}

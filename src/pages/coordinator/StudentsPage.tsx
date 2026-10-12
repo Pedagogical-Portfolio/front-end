@@ -282,7 +282,7 @@ export function StudentsPage() {
           statusValue={status}
           onStatusChange={setStatus}
           action={
-            <div className="flex gap-2">
+            <>
               {/* Os filtros seguem na URL para a folha reproduzir o recorte da tela. */}
               <DownloadPdfButton
                 onClick={() =>
@@ -303,7 +303,7 @@ export function StudentsPage() {
               <Button leftIcon={<HiOutlinePlus className="h-4 w-4" />} onClick={openCreate}>
                 Novo aluno
               </Button>
-            </div>
+            </>
           }
         />
 
