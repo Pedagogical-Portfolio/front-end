@@ -1,8 +1,5 @@
-import { useState } from 'react'
-import { AnimatePresence, motion } from 'motion/react'
-import { HiOutlineCheck, HiOutlineChevronDown, HiOutlineInformationCircle, HiOutlineNoSymbol } from 'react-icons/hi2'
-import { Badge, Card } from '@/components/ui'
-import { cn } from '@/utils/cn'
+import { HiOutlineCheck, HiOutlineInformationCircle, HiOutlineNoSymbol } from 'react-icons/hi2'
+import { Badge, Button, Modal } from '@/components/ui'
 import {
   STAFF_ROLE_ACCESS,
   STAFF_ROLE_LABEL,
@@ -43,54 +40,36 @@ export function SelectedRoleAccess({ role }: { role: string }) {
   )
 }
 
-// Quadro da página Equipe: fechado por padrão para não empurrar a lista para baixo.
-export function StaffRoleAccessPanel() {
-  const [isOpen, setIsOpen] = useState(false)
+// Modal da página Equipe: as três colunas lado a lado no computador, uma embaixo da outra no celular.
+export function StaffRoleAccessModal({ isOpen, onClose }: { isOpen: boolean; onClose: () => void }) {
   return (
-    <Card padding="none" className="mb-4">
-      <button
-        type="button"
-        onClick={() => setIsOpen((open) => !open)}
-        aria-expanded={isOpen}
-        className="flex w-full cursor-pointer items-center justify-between gap-3 p-4 text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-chalkboard"
-      >
-        <span className="flex items-center gap-2.5">
-          <HiOutlineInformationCircle className="h-5 w-5 shrink-0 text-chalkboard" aria-hidden />
-          <span className="text-base font-medium text-slate-dark">O que cada perfil acessa</span>
-        </span>
-        <HiOutlineChevronDown
-          className={cn('h-5 w-5 shrink-0 text-slate-mid transition-transform', isOpen && 'rotate-180')}
-          aria-hidden
-        />
-      </button>
-      <AnimatePresence initial={false}>
-        {isOpen && (
-          <motion.div
-            initial={{ height: 0, opacity: 0 }}
-            animate={{ height: 'auto', opacity: 1 }}
-            exit={{ height: 0, opacity: 0 }}
-            transition={{ duration: 0.2, ease: 'easeOut' }}
-            className="overflow-hidden"
-          >
-            <div className="grid gap-3 border-t border-chalk-dust p-4 lg:grid-cols-3">
-              {STAFF_ROLE_OPTIONS.map((option) => (
-                <section
-                  key={option.value}
-                  className="rounded-lg border-soft border-chalk-dust bg-chalk p-3"
-                >
-                  <Badge variant="tag" className="mb-2">
-                    {option.label}
-                  </Badge>
-                  <StaffRoleAccessList role={option.value} />
-                </section>
-              ))}
-            </div>
-            <p className="border-t border-chalk-dust px-4 py-3 text-sm text-slate-mid">
-              Contas de Coordenador são criadas pelo Suporte e acessam tudo da própria escola.
-            </p>
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </Card>
+    <Modal
+      isOpen={isOpen}
+      onClose={onClose}
+      title="O que cada perfil acessa"
+      icon={<HiOutlineInformationCircle />}
+      className="max-w-5xl"
+      footer={
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <p className="text-sm text-slate-mid">
+            Contas de Coordenador são criadas pelo Suporte e acessam tudo da própria escola.
+          </p>
+          <Button type="button" onClick={onClose}>
+            Entendi
+          </Button>
+        </div>
+      }
+    >
+      <div className="grid gap-3 pb-2 lg:grid-cols-3">
+        {STAFF_ROLE_OPTIONS.map((option) => (
+          <section key={option.value} className="rounded-lg border-soft border-chalk-dust bg-chalk p-3">
+            <Badge variant="tag" className="mb-2">
+              {option.label}
+            </Badge>
+            <StaffRoleAccessList role={option.value} />
+          </section>
+        ))}
+      </div>
+    </Modal>
   )
 }

@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { render, screen } from '@testing-library/react'
+import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
@@ -213,7 +213,7 @@ describe('UsersPage', () => {
     expect(screen.getAllByRole('button', { name: 'Editar' })).toHaveLength(2)
   })
 
-  it('explains what every profile can access, on demand, without pushing the list down', async () => {
+  it('explains what every profile can access in a modal opened from a button', async () => {
     vi.mocked(teachersService.listTeachers).mockResolvedValue({
       data: [],
       meta: { page: 1, pageSize: 100, total: 0 },
@@ -224,15 +224,21 @@ describe('UsersPage', () => {
     })
 
     renderPage()
-    const toggle = await screen.findByRole('button', { name: 'O que cada perfil acessa' })
-    expect(toggle).toHaveAttribute('aria-expanded', 'false')
+    await screen.findByText(/Nenhuma conta ainda/)
     expect(screen.queryByText(/Não vê alunos de outras turmas/)).not.toBeInTheDocument()
 
-    await userEvent.click(toggle)
+    await userEvent.click(screen.getByRole('button', { name: 'O que cada perfil acessa' }))
 
-    expect(toggle).toHaveAttribute('aria-expanded', 'true')
-    expect(screen.getByText(/Não vê alunos de outras turmas/)).toBeInTheDocument()
-    expect(screen.getByText('Altera, encerra ou cancela os ciclos de relatório')).toBeInTheDocument()
-    expect(screen.getByText(/Contas de Coordenador são criadas pelo Suporte/)).toBeInTheDocument()
+    const dialog = await screen.findByRole('dialog', { name: 'O que cada perfil acessa' })
+    expect(dialog).toHaveTextContent('Não vê alunos de outras turmas')
+    expect(dialog).toHaveTextContent('Altera, encerra ou cancela os ciclos de relatório')
+    expect(dialog).toHaveTextContent('Contas de Coordenador são criadas pelo Suporte')
+
+    await userEvent.click(screen.getByRole('button', { name: 'Entendi' }))
+    await waitFor(() =>
+      expect(
+        screen.queryByRole('dialog', { name: 'O que cada perfil acessa' }),
+      ).not.toBeInTheDocument(),
+    )
   })
 })

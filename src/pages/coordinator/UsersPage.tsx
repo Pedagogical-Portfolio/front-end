@@ -4,6 +4,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 import {
   HiOutlineArchiveBox,
   HiOutlineArrowPath,
+  HiOutlineInformationCircle,
   HiOutlinePencilSquare,
   HiOutlinePlus,
 } from 'react-icons/hi2'
@@ -36,7 +37,7 @@ import {
   type StaffMember,
 } from '@/services/staffService'
 import { useSchoolStaff } from '@/hooks/useSchoolStaff'
-import { SelectedRoleAccess, StaffRoleAccessPanel } from './StaffRoleAccess'
+import { SelectedRoleAccess, StaffRoleAccessModal } from './StaffRoleAccess'
 
 const DEFAULT_PAGE_SIZE = 20
 const ROLE_FILTER_OPTIONS = [
@@ -55,6 +56,7 @@ export function UsersPage() {
   const [status, setStatus] = useUrlState('status')
   const { sort, toggleSort } = useTableSort('name')
   const [modalOpen, setModalOpen] = useState(false)
+  const [accessInfoOpen, setAccessInfoOpen] = useState(false)
   const [toDeactivate, setToDeactivate] = useState<StaffMember | null>(null)
 
   const search = useDebouncedValue(searchInput.trim(), 350)
@@ -224,13 +226,20 @@ export function UsersPage() {
             </div>
           }
           action={
-            <Button leftIcon={<HiOutlinePlus className="h-4 w-4" />} onClick={() => setModalOpen(true)}>
-              Nova conta
-            </Button>
+            <div className="flex flex-wrap gap-2">
+              <Button
+                variant="secondary"
+                leftIcon={<HiOutlineInformationCircle className="h-4 w-4" />}
+                onClick={() => setAccessInfoOpen(true)}
+              >
+                O que cada perfil acessa
+              </Button>
+              <Button leftIcon={<HiOutlinePlus className="h-4 w-4" />} onClick={() => setModalOpen(true)}>
+                Nova conta
+              </Button>
+            </div>
           }
         />
-
-        <StaffRoleAccessPanel />
 
         <DataTable
           columns={columns}
@@ -254,6 +263,8 @@ export function UsersPage() {
           sort={sort}
           onSortChange={toggleSort}
         />
+
+        <StaffRoleAccessModal isOpen={accessInfoOpen} onClose={() => setAccessInfoOpen(false)} />
 
         <CreateAccountModal
           isOpen={modalOpen}
