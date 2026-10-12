@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import { HiOutlineMagnifyingGlass } from 'react-icons/hi2'
 import { Input, Select, type SelectOption } from '@/components/ui'
 import { PageHeader } from '@/components/layout/PageHeader'
+import { statusFilterOptions } from '@/hooks/useStatusFilter'
 
 export interface ListToolbarProps {
   title: string
@@ -24,11 +25,7 @@ export interface ListToolbarProps {
   isSection?: boolean
 }
 
-const DEFAULT_STATUS_OPTIONS: SelectOption[] = [
-  { value: '', label: 'Todos os status' },
-  { value: 'active', label: 'Ativos' },
-  { value: 'inactive', label: 'Inativos' },
-]
+const DEFAULT_STATUS_OPTIONS: SelectOption[] = statusFilterOptions()
 
 // Título e botões numa linha, filtros na de baixo: novos botões ou filtros nunca disputam o mesmo espaço.
 export function ListToolbar({

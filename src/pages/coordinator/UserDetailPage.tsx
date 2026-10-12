@@ -50,6 +50,7 @@ import { listClassrooms } from '@/services/classroomsService'
 import { listAcademicYears } from '@/services/academicYearsService'
 import { TeacherAssignmentFormModal } from './TeacherAssignmentFormModal'
 import { StaffRoleAccessList } from './StaffRoleAccess'
+import { ALL_STATUSES, statusFilterOptions } from '@/hooks/useStatusFilter'
 
 const LOOKUP_SIZE = 100
 
@@ -313,7 +314,7 @@ function ClassroomsTab({ teacherId, teacherName }: { teacherId: string; teacherN
   const [page, setPage] = useState(1)
   const [pageSize, setPageSize] = useState(20)
   const [searchInput, setSearchInput] = useState('')
-  const [status, setStatus] = useState('')
+  const [status, setStatus] = useState('active')
   const [modalOpen, setModalOpen] = useState(false)
   const [toEnd, setToEnd] = useState<TeacherAssignment | null>(null)
 
@@ -363,7 +364,7 @@ function ClassroomsTab({ teacherId, teacherName }: { teacherId: string; teacherN
     return allAssignments.filter((item) => {
       const classroomName = classroomById.get(item.classroomId)?.name ?? ''
       if (term && !classroomName.toLowerCase().includes(term)) return false
-      if (status && item.status !== status) return false
+      if (status !== ALL_STATUSES && item.status !== status) return false
       return true
     })
   }, [allAssignments, classroomById, search, status])
@@ -476,6 +477,7 @@ function ClassroomsTab({ teacherId, teacherName }: { teacherId: string; teacherN
         searchPlaceholder="Buscar turma…"
         statusValue={status}
         onStatusChange={setStatus}
+        statusOptions={statusFilterOptions({ active: 'Ativas', inactive: 'Encerradas', all: 'Todas' })}
         action={
           <Button
             leftIcon={<HiOutlinePlus className="h-4 w-4" />}
@@ -493,13 +495,13 @@ function ClassroomsTab({ teacherId, teacherName }: { teacherId: string; teacherN
         getRowKey={(item) => item.id}
         isLoading={isLoading}
         itemNoun="turma(s)"
-        isFiltered={Boolean(search || status)}
+        isFiltered={Boolean(search) || status !== 'active'}
         emptyState={
           <EmptyState
             icon={<HiOutlineLink />}
-            title={search || status ? 'Nenhuma turma encontrada' : 'Nenhuma turma atribuída'}
+            title={search || status !== 'active' ? 'Nenhuma turma encontrada' : 'Nenhuma turma atribuída'}
             description={
-              search || status ? 'Ajuste a busca ou o filtro.' : 'Atribua uma turma a este professor.'
+              search || status !== 'active' ? 'Ajuste a busca ou o filtro.' : 'Atribua uma turma a este professor.'
             }
           />
         }

@@ -43,6 +43,7 @@ import { listInvites, revokeInvite, type Invite } from '@/services/invitesServic
 import { listStudents } from '@/services/studentsService'
 import { formatDate } from '@/utils/format'
 import { GuardianLinkFormModal } from './GuardianLinkFormModal'
+import { useStatusFilter } from '@/hooks/useStatusFilter'
 
 const DEFAULT_PAGE_SIZE = 20
 const LOOKUP_SIZE = 100
@@ -54,7 +55,7 @@ export function GuardianLinksPage() {
   const [page, setPage] = useUrlNumberState('page', 1)
   const [pageSize, setPageSize] = useUrlNumberState('pageSize', DEFAULT_PAGE_SIZE)
   const [searchInput, setSearchInput] = useUrlState('search')
-  const [status, setStatus] = useUrlState('status')
+  const { status, setStatus, apiStatus, isDefault: statusIsDefault } = useStatusFilter()
   const { sort, toggleSort } = useTableSort('createdAt')
   const [modalOpen, setModalOpen] = useState(false)
   const [toRevoke, setToRevoke] = useState<GuardianLink | null>(null)
@@ -74,7 +75,7 @@ export function GuardianLinksPage() {
         page,
         pageSize,
         search: search || undefined,
-        status: (status || undefined) as GuardianLinkStatus | undefined,
+        status: apiStatus as GuardianLinkStatus | undefined,
         sortBy: sort.key,
         sortOrder: sort.direction,
       }),
@@ -292,15 +293,15 @@ export function GuardianLinksPage() {
             getRowKey={(item) => item.id}
             isLoading={query.isLoading}
             itemNoun="vínculo(s)"
-            isFiltered={Boolean(search || status)}
+            isFiltered={Boolean(search) || !statusIsDefault}
             emptyState={
               <EmptyState
                 icon={<HiOutlineUsers />}
-                title={status ? 'Nenhum vínculo encontrado' : 'Nenhum vínculo cadastrado'}
+                title={statusIsDefault ? 'Nenhum vínculo cadastrado' : 'Nenhum vínculo encontrado'}
                 description={
-                  status
-                    ? 'Ajuste o filtro de status.'
-                    : 'Vincule um responsável a um aluno para começar.'
+                  statusIsDefault
+                    ? 'Vincule um responsável a um aluno para começar.'
+                    : 'Ajuste o filtro de status.'
                 }
               />
             }

@@ -25,6 +25,11 @@ import {
   type School,
 } from '@/services/schoolsService'
 import { SchoolFormModal } from './SchoolFormModal'
+import {
+  FEMININE_STATUS_LABELS,
+  statusFilterOptions,
+  useStatusFilter,
+} from '@/hooks/useStatusFilter'
 
 const DEFAULT_PAGE_SIZE = 20
 
@@ -39,19 +44,21 @@ export function SchoolsPage() {
   const [toDeactivate, setToDeactivate] = useState<School | null>(null)
   const [editing, setEditing] = useState<School | null>(null)
 
+  const { status, setStatus, apiStatus, isDefault: statusIsDefault } = useStatusFilter()
   const search = useDebouncedValue(searchInput.trim(), 350)
 
   useEffect(() => {
     setPage(1)
-  }, [search, sort.key, sort.direction, pageSize, setPage])
+  }, [search, status, sort.key, sort.direction, pageSize, setPage])
 
   const query = useQuery({
-    queryKey: ['schools', { page, pageSize, search, sort }],
+    queryKey: ['schools', { page, pageSize, search, status, sort }],
     queryFn: () =>
       listSchoolsPaginated({
         page,
         pageSize,
         search: search || undefined,
+        status: apiStatus,
         sortBy: sort.key,
         sortOrder: sort.direction,
       }),
@@ -88,7 +95,7 @@ export function SchoolsPage() {
 
   const items = query.data?.data ?? []
   const total = query.data?.meta.total ?? 0
-  const isFiltered = Boolean(search)
+  const isFiltered = Boolean(search) || !statusIsDefault
 
   const columns: DataTableColumn<School>[] = [
     {
@@ -155,6 +162,9 @@ export function SchoolsPage() {
           searchValue={searchInput}
           onSearchChange={setSearchInput}
           searchPlaceholder="Buscar escola…"
+          statusValue={status}
+          onStatusChange={setStatus}
+          statusOptions={statusFilterOptions(FEMININE_STATUS_LABELS)}
           action={
             <Button leftIcon={<HiOutlinePlus className="h-4 w-4" />} onClick={() => setModalOpen(true)}>
               Nova escola
@@ -181,7 +191,7 @@ export function SchoolsPage() {
               <EmptyState
                 icon={<HiOutlineBuildingLibrary />}
                 title={isFiltered ? 'Nenhuma escola encontrada' : 'Nenhuma escola cadastrada'}
-                description={isFiltered ? 'Ajuste a busca.' : 'Crie a primeira escola da rede.'}
+                description={isFiltered ? 'Ajuste a busca ou o filtro de status.' : 'Crie a primeira escola da rede.'}
               />
             }
             page={page}

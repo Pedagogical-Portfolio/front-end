@@ -38,6 +38,7 @@ import {
 } from '@/services/staffService'
 import { useSchoolStaff } from '@/hooks/useSchoolStaff'
 import { SelectedRoleAccess, StaffRoleAccessModal } from './StaffRoleAccess'
+import { useStatusFilter } from '@/hooks/useStatusFilter'
 
 const DEFAULT_PAGE_SIZE = 20
 const ROLE_FILTER_OPTIONS = [
@@ -53,7 +54,7 @@ export function UsersPage() {
   const [pageSize, setPageSize] = useUrlNumberState('pageSize', DEFAULT_PAGE_SIZE)
   const [searchInput, setSearchInput] = useUrlState('search')
   const [role, setRole] = useUrlState('role')
-  const [status, setStatus] = useUrlState('status')
+  const { status, setStatus, apiStatus, isDefault: statusIsDefault } = useStatusFilter()
   const { sort, toggleSort } = useTableSort('name')
   const [modalOpen, setModalOpen] = useState(false)
   const [accessInfoOpen, setAccessInfoOpen] = useState(false)
@@ -72,10 +73,10 @@ export function UsersPage() {
     return allUsers.filter((user) => {
       if (term && !user.name.toLowerCase().includes(term)) return false
       if (role && user.role !== role) return false
-      if (status && user.status !== status) return false
+      if (apiStatus && user.status !== apiStatus) return false
       return true
     })
-  }, [allUsers, search, role, status])
+  }, [allUsers, search, role, apiStatus])
 
   const sorted = useMemo(() => {
     const direction = sort.direction === 'desc' ? -1 : 1
@@ -201,7 +202,7 @@ export function UsersPage() {
     },
   ]
 
-  const isFiltered = Boolean(search || role || status)
+  const isFiltered = Boolean(search || role) || !statusIsDefault
 
   return (
     <PageTransition>

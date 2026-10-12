@@ -32,15 +32,16 @@ import { listEnrollments } from '@/services/enrollmentsService'
 import { formatDate } from '@/utils/format'
 import { ClassroomFormModal } from './ClassroomFormModal'
 import { currentSchoolYear } from '@/utils/schoolYear'
+import {
+  FEMININE_STATUS_LABELS,
+  statusFilterOptions,
+  useStatusFilter,
+} from '@/hooks/useStatusFilter'
 
 const DEFAULT_PAGE_SIZE = 20
 const LOOKUP_SIZE = 100
 
-const STATUS_OPTIONS = [
-  { value: '', label: 'Todos os status' },
-  { value: 'active', label: 'Ativas' },
-  { value: 'inactive', label: 'Inativas' },
-]
+const STATUS_OPTIONS = statusFilterOptions(FEMININE_STATUS_LABELS)
 
 export function ClassroomsPage() {
   const { showToast } = useToast()
@@ -48,7 +49,7 @@ export function ClassroomsPage() {
   const [page, setPage] = useUrlNumberState('page', 1)
   const [pageSize, setPageSize] = useUrlNumberState('pageSize', DEFAULT_PAGE_SIZE)
   const [searchInput, setSearchInput] = useUrlState('search')
-  const [status, setStatus] = useUrlState('status')
+  const { status, setStatus, apiStatus, isDefault: statusIsDefault } = useStatusFilter()
   const { sort, toggleSort } = useTableSort('createdAt')
   const [modalOpen, setModalOpen] = useState(false)
   const [editing, setEditing] = useState<Classroom | null>(null)
@@ -67,7 +68,7 @@ export function ClassroomsPage() {
         page,
         pageSize,
         search: search || undefined,
-        status: (status || undefined) as ClassroomStatus | undefined,
+        status: apiStatus as ClassroomStatus | undefined,
         sortBy: sort.key,
         sortOrder: sort.direction,
       }),
@@ -153,7 +154,7 @@ export function ClassroomsPage() {
   const total = query.data?.meta.total ?? 0
   const noAcademicYears =
     !academicYearsQuery.isLoading && !academicYears.some((item) => item.year === currentYear)
-  const isFiltered = Boolean(search || status)
+  const isFiltered = Boolean(search) || !statusIsDefault
 
   const columns: DataTableColumn<Classroom>[] = [
     {

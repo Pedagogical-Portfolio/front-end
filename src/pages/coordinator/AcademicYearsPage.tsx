@@ -13,7 +13,7 @@ import { PageContainer, PageTransition } from '@/components/layout'
 import { DataTable, type DataTableColumn } from '@/components/data/DataTable'
 import { ListToolbar } from '@/components/data/ListToolbar'
 import { useToast } from '@/hooks/useToast'
-import { useUrlNumberState, useUrlState } from '@/hooks/useUrlState'
+import { useUrlNumberState } from '@/hooks/useUrlState'
 import { useTableSort } from '@/hooks/useTableSort'
 import { ApiError } from '@/services/apiClient'
 import {
@@ -27,6 +27,7 @@ import {
 } from '@/services/academicYearsService'
 import { formatDate } from '@/utils/format'
 import { AcademicYearFormModal } from './AcademicYearFormModal'
+import { useStatusFilter } from '@/hooks/useStatusFilter'
 
 const DEFAULT_PAGE_SIZE = 20
 
@@ -43,7 +44,7 @@ export function AcademicYearsPage() {
   const queryClient = useQueryClient()
   const [page, setPage] = useUrlNumberState('page', 1)
   const [pageSize, setPageSize] = useUrlNumberState('pageSize', DEFAULT_PAGE_SIZE)
-  const [status, setStatus] = useUrlState('status')
+  const { status, setStatus, apiStatus, isDefault: statusIsDefault } = useStatusFilter()
   const { sort, toggleSort } = useTableSort('createdAt')
   const [modalOpen, setModalOpen] = useState(false)
   const [editing, setEditing] = useState<AcademicYear | null>(null)
@@ -59,7 +60,7 @@ export function AcademicYearsPage() {
       listAcademicYears({
         page,
         pageSize,
-        status: (status || undefined) as AcademicYearStatus | undefined,
+        status: apiStatus as AcademicYearStatus | undefined,
         sortBy: sort.key,
         sortOrder: sort.direction,
       }),
@@ -227,15 +228,15 @@ export function AcademicYearsPage() {
             getRowKey={(item) => item.id}
             isLoading={query.isLoading}
             itemNoun="ano(s) letivo(s)"
-            isFiltered={Boolean(status)}
+            isFiltered={!statusIsDefault}
             emptyState={
               <EmptyState
                 icon={<HiOutlineCalendarDays />}
-                title={status ? 'Nenhum ano letivo encontrado' : 'Nenhum ano letivo'}
+                title={statusIsDefault ? 'Nenhum ano letivo ativo' : 'Nenhum ano letivo encontrado'}
                 description={
-                  status
-                    ? 'Ajuste o filtro de status.'
-                    : 'Crie o primeiro ano letivo para organizar as turmas.'
+                  statusIsDefault
+                    ? 'Crie o ano letivo para organizar as turmas, ou veja os inativos no filtro.'
+                    : 'Ajuste o filtro de status.'
                 }
               />
             }

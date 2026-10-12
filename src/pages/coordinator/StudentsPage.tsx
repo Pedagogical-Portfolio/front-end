@@ -39,6 +39,7 @@ import { listClassrooms } from '@/services/classroomsService'
 import { formatDateOfBirth } from '@/utils/format'
 import { StudentImportModal } from './StudentImportModal'
 import { StudentFormModal, type StudentFormSubmitValues } from './StudentFormModal'
+import { useStatusFilter } from '@/hooks/useStatusFilter'
 
 const DEFAULT_PAGE_SIZE = 20
 const LOOKUP_SIZE = 100
@@ -50,7 +51,7 @@ export function StudentsPage() {
   const [page, setPage] = useUrlNumberState('page', 1)
   const [pageSize, setPageSize] = useUrlNumberState('pageSize', DEFAULT_PAGE_SIZE)
   const [searchInput, setSearchInput] = useUrlState('search')
-  const [status, setStatus] = useUrlState('status')
+  const { status, setStatus, apiStatus, isDefault: statusIsDefault } = useStatusFilter()
   // Padrão por nome (ordem alfabética), não "mais recente primeiro" como as outras listas.
   const { sort, toggleSort } = useTableSort('name')
   const [modalOpen, setModalOpen] = useState(false)
@@ -71,7 +72,7 @@ export function StudentsPage() {
         page,
         pageSize,
         search: search || undefined,
-        status: (status || undefined) as StudentStatus | undefined,
+        status: apiStatus as StudentStatus | undefined,
         sortBy: sort.key,
         sortOrder: sort.direction,
       }),
@@ -180,7 +181,7 @@ export function StudentsPage() {
 
   const items = query.data?.data ?? []
   const total = query.data?.meta.total ?? 0
-  const isFiltered = Boolean(search || status)
+  const isFiltered = Boolean(search) || !statusIsDefault
 
   const columns: DataTableColumn<Student>[] = [
     {
@@ -292,7 +293,7 @@ export function StudentsPage() {
                   navigate(
                     `/students/imprimir?${new URLSearchParams({
                       ...(search ? { search } : {}),
-                      ...(status ? { status } : {}),
+                      ...(apiStatus ? { status: apiStatus } : {}),
                     })}`,
                   )
                 }

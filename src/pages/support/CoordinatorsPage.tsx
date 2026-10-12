@@ -34,6 +34,7 @@ import {
   type Coordinator,
 } from '@/services/coordinatorsService'
 import { listSchools } from '@/services/schoolsService'
+import { useStatusFilter } from '@/hooks/useStatusFilter'
 
 const DEFAULT_PAGE_SIZE = 20
 const LOOKUP_SIZE = 100
@@ -49,19 +50,21 @@ export function CoordinatorsPage() {
   const [toDeactivate, setToDeactivate] = useState<Coordinator | null>(null)
   const [editing, setEditing] = useState<Coordinator | null>(null)
 
+  const { status, setStatus, apiStatus, isDefault: statusIsDefault } = useStatusFilter()
   const search = useDebouncedValue(searchInput.trim(), 350)
 
   useEffect(() => {
     setPage(1)
-  }, [search, sort.key, sort.direction, pageSize, setPage])
+  }, [search, status, sort.key, sort.direction, pageSize, setPage])
 
   const query = useQuery({
-    queryKey: ['coordinators', { page, pageSize, search, sort }],
+    queryKey: ['coordinators', { page, pageSize, search, status, sort }],
     queryFn: () =>
       listCoordinators({
         page,
         pageSize,
         search: search || undefined,
+        status: apiStatus,
         sortBy: sort.key,
         sortOrder: sort.direction,
       }),
@@ -110,7 +113,7 @@ export function CoordinatorsPage() {
 
   const items = query.data?.data ?? []
   const total = query.data?.meta.total ?? 0
-  const isFiltered = Boolean(search)
+  const isFiltered = Boolean(search) || !statusIsDefault
 
   const columns: DataTableColumn<Coordinator>[] = [
     {
@@ -191,6 +194,8 @@ export function CoordinatorsPage() {
           searchValue={searchInput}
           onSearchChange={setSearchInput}
           searchPlaceholder="Buscar coordenador…"
+          statusValue={status}
+          onStatusChange={setStatus}
           action={
             <Button leftIcon={<HiOutlinePlus className="h-4 w-4" />} onClick={() => setModalOpen(true)}>
               Novo coordenador

@@ -34,6 +34,11 @@ import {
   updateSupportAccount,
   type SupportAccount,
 } from '@/services/supportService'
+import {
+  FEMININE_STATUS_LABELS,
+  statusFilterOptions,
+  useStatusFilter,
+} from '@/hooks/useStatusFilter'
 
 const DEFAULT_PAGE_SIZE = 20
 
@@ -67,19 +72,21 @@ export function SupportAccountsPage() {
       }),
   })
 
+  const { status, setStatus, apiStatus, isDefault: statusIsDefault } = useStatusFilter()
   const search = useDebouncedValue(searchInput.trim(), 350)
 
   useEffect(() => {
     setPage(1)
-  }, [search, sort.key, sort.direction, pageSize, setPage])
+  }, [search, status, sort.key, sort.direction, pageSize, setPage])
 
   const query = useQuery({
-    queryKey: ['support-accounts', { page, pageSize, search, sort }],
+    queryKey: ['support-accounts', { page, pageSize, search, status, sort }],
     queryFn: () =>
       listSupportAccounts({
         page,
         pageSize,
         search: search || undefined,
+        status: apiStatus,
         sortBy: sort.key,
         sortOrder: sort.direction,
       }),
@@ -98,7 +105,7 @@ export function SupportAccountsPage() {
 
   const items = query.data?.data ?? []
   const total = query.data?.meta.total ?? 0
-  const isFiltered = Boolean(search)
+  const isFiltered = Boolean(search) || !statusIsDefault
 
   const columns: DataTableColumn<SupportAccount>[] = [
     {
@@ -173,6 +180,9 @@ export function SupportAccountsPage() {
           searchValue={searchInput}
           onSearchChange={setSearchInput}
           searchPlaceholder="Buscar conta de Suporte…"
+          statusValue={status}
+          onStatusChange={setStatus}
+          statusOptions={statusFilterOptions(FEMININE_STATUS_LABELS)}
           action={
             <Button leftIcon={<HiOutlinePlus className="h-4 w-4" />} onClick={() => setModalOpen(true)}>
               Nova conta de Suporte
@@ -199,7 +209,7 @@ export function SupportAccountsPage() {
               <EmptyState
                 icon={<HiOutlineShieldCheck />}
                 title={isFiltered ? 'Nenhuma conta encontrada' : 'Nenhuma conta de Suporte cadastrada'}
-                description={isFiltered ? 'Ajuste a busca.' : 'Crie a primeira conta de Suporte adicional.'}
+                description={isFiltered ? 'Ajuste a busca ou o filtro de status.' : 'Crie a primeira conta de Suporte adicional.'}
               />
             }
             page={page}

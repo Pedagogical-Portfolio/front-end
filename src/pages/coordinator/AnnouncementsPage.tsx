@@ -15,6 +15,7 @@ import { listClassrooms } from '@/services/classroomsService'
 import { formatDate } from '@/utils/format'
 import { ReadReceiptModal } from './ReadReceiptModal'
 import { AnnouncementDetailModal } from './AnnouncementDetailModal'
+import { statusFilterOptions, useStatusFilter } from '@/hooks/useStatusFilter'
 
 const DEFAULT_PAGE_SIZE = 20
 const LOOKUP_SIZE = 100
@@ -28,19 +29,21 @@ export function AnnouncementsPage() {
   const [opened, setOpened] = useState<Announcement | null>(null)
   const { sort, toggleSort } = useTableSort('createdAt')
 
+  const { status, setStatus, apiStatus, isDefault: statusIsDefault } = useStatusFilter()
   const search = useDebouncedValue(searchInput.trim(), 350)
 
   useEffect(() => {
     setPage(1)
-  }, [search, sort.key, sort.direction, pageSize, setPage])
+  }, [search, status, sort.key, sort.direction, pageSize, setPage])
 
   const query = useQuery({
-    queryKey: ['announcements', { page, pageSize, search, sort }],
+    queryKey: ['announcements', { page, pageSize, search, status, sort }],
     queryFn: () =>
       listAnnouncements({
         page,
         pageSize,
         search: search || undefined,
+        status: apiStatus,
         sortBy: sort.key,
         sortOrder: sort.direction,
       }),
@@ -144,6 +147,13 @@ export function AnnouncementsPage() {
           searchValue={searchInput}
           onSearchChange={setSearchInput}
           searchPlaceholder="Buscar por título…"
+          statusValue={status}
+          onStatusChange={setStatus}
+          statusOptions={statusFilterOptions({
+            active: 'Publicados',
+            inactive: 'Retirados',
+            all: 'Todos',
+          })}
           action={
             <Button
               leftIcon={<HiOutlineBell className="h-4 w-4" />}
@@ -168,7 +178,7 @@ export function AnnouncementsPage() {
             getRowKey={(item) => item.id}
             isLoading={query.isLoading}
             itemNoun="comunicado(s)"
-            isFiltered={Boolean(search)}
+            isFiltered={Boolean(search) || !statusIsDefault}
             emptyState={
               <EmptyState
                 icon={<HiOutlineBell />}

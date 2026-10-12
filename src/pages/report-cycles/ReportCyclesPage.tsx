@@ -6,7 +6,7 @@ import { Badge, Button, EmptyState } from '@/components/ui'
 import { PageContainer, PageHeader, PageTransition } from '@/components/layout'
 import { DataTable, type DataTableColumn } from '@/components/data/DataTable'
 import { ListToolbar } from '@/components/data/ListToolbar'
-import { useUrlNumberState, useUrlState } from '@/hooks/useUrlState'
+import { useUrlNumberState } from '@/hooks/useUrlState'
 import { useTableSort } from '@/hooks/useTableSort'
 import { ApiError } from '@/services/apiClient'
 import {
@@ -20,22 +20,24 @@ import {
 import { listAcademicYears } from '@/services/academicYearsService'
 import { ReportsTabs } from './ReportsTabs'
 import { formatDate } from '@/utils/format'
+import { ALL_STATUSES, useStatusFilter } from '@/hooks/useStatusFilter'
 
 const DEFAULT_PAGE_SIZE = 20
 const LOOKUP_SIZE = 100
 
 const STATUS_OPTIONS = [
-  { value: '', label: 'Todos os status' },
   { value: 'open', label: 'Abertos' },
   { value: 'closed', label: 'Encerrados' },
   { value: 'canceled', label: 'Cancelados' },
+  { value: ALL_STATUSES, label: 'Todos' },
 ]
 
 export function ReportCyclesPage() {
   const navigate = useNavigate()
   const [page, setPage] = useUrlNumberState('page', 1)
   const [pageSize, setPageSize] = useUrlNumberState('pageSize', DEFAULT_PAGE_SIZE)
-  const [status, setStatus] = useUrlState('status')
+  // Ciclo "ativo" é o aberto: é o que abre por padrão.
+  const { status, setStatus, apiStatus } = useStatusFilter('open')
   const { sort, toggleSort } = useTableSort('createdAt')
 
   useEffect(() => {
@@ -48,7 +50,7 @@ export function ReportCyclesPage() {
       listReportCycles({
         page,
         pageSize,
-        status: (status || undefined) as ReportCycleStatus | undefined,
+        status: apiStatus as ReportCycleStatus | undefined,
         sortBy: sort.key,
         sortOrder: sort.direction,
       }),
