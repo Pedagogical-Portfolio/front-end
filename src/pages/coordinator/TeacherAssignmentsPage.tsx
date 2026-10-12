@@ -12,9 +12,9 @@ import { useTableSort } from '@/hooks/useTableSort'
 import { ApiError } from '@/services/apiClient'
 import {
   listTeacherAssignments,
-  createTeacherAssignment,
+  createTeacherAssignments,
   toggleTeacherAssignmentStatus,
-  type CreateTeacherAssignmentInput,
+  type CreateTeacherAssignmentsInput,
   type TeacherAssignment,
   type TeacherAssignmentStatus,
 } from '@/services/teacherAssignmentsService'
@@ -109,10 +109,16 @@ export function TeacherAssignmentsPage() {
     onError: (error) => notifyError(error, 'Não foi possível alterar a atribuição.'),
   })
 
-  const handleSubmit = async (values: CreateTeacherAssignmentInput) => {
+  const handleSubmit = async (values: CreateTeacherAssignmentsInput) => {
     try {
-      await createTeacherAssignment(values)
-      showToast({ message: 'Professor atribuído.', variant: 'success' })
+      await createTeacherAssignments(values)
+      showToast({
+        message:
+          values.classroomIds.length > 1
+            ? `Professor atribuído a ${values.classroomIds.length} turmas.`
+            : 'Professor atribuído.',
+        variant: 'success',
+      })
       invalidate()
     } catch (error) {
       notifyError(error, 'Não foi possível atribuir.')

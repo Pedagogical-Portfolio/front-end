@@ -42,7 +42,7 @@ import {
 } from '@/services/staffService'
 import {
   listTeacherAssignments,
-  createTeacherAssignment,
+  createTeacherAssignments,
   toggleTeacherAssignmentStatus,
   type TeacherAssignment,
 } from '@/services/teacherAssignmentsService'
@@ -388,10 +388,16 @@ function ClassroomsTab({ teacherId, teacherName }: { teacherId: string; teacherN
     onError: (error) => notifyError(error, 'Não foi possível alterar a atribuição.'),
   })
 
-  const handleSubmit = async (values: { teacherId: string; classroomId: string }) => {
+  const handleSubmit = async (values: { teacherId: string; classroomIds: string[] }) => {
     try {
-      await createTeacherAssignment(values)
-      showToast({ message: 'Turma atribuída.', variant: 'success' })
+      await createTeacherAssignments(values)
+      showToast({
+        message:
+          values.classroomIds.length > 1
+            ? `${values.classroomIds.length} turmas atribuídas.`
+            : 'Turma atribuída.',
+        variant: 'success',
+      })
       invalidate()
     } catch (error) {
       notifyError(error, 'Não foi possível atribuir a turma.')

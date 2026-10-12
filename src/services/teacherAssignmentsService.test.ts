@@ -2,7 +2,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 import * as apiClient from './apiClient'
 import {
   listTeacherAssignments,
-  createTeacherAssignment,
+  createTeacherAssignments,
   toggleTeacherAssignmentStatus,
 } from './teacherAssignmentsService'
 import { listTeachers, createTeacher } from './teachersService'
@@ -54,12 +54,12 @@ describe('teacherAssignmentsService', () => {
     )
   })
 
-  it('creates via POST', async () => {
-    vi.mocked(apiClient.apiRequest).mockResolvedValue({} as never)
-    await createTeacherAssignment({ teacherId: 't-1', classroomId: 'c-1' })
-    expect(apiClient.apiRequest).toHaveBeenCalledWith('/teacher-assignments', {
+  it('creates several classrooms at once via the batch endpoint', async () => {
+    vi.mocked(apiClient.apiRequest).mockResolvedValue([] as never)
+    await createTeacherAssignments({ teacherId: 't-1', classroomIds: ['c-1', 'c-2'] })
+    expect(apiClient.apiRequest).toHaveBeenCalledWith('/teacher-assignments/batch', {
       method: 'POST',
-      body: { teacherId: 't-1', classroomId: 'c-1' },
+      body: { teacherId: 't-1', classroomIds: ['c-1', 'c-2'] },
     })
   })
 

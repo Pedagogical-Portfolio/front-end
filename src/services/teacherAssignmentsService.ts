@@ -11,9 +11,9 @@ export interface TeacherAssignment {
   createdAt: string
 }
 
-export interface CreateTeacherAssignmentInput {
+export interface CreateTeacherAssignmentsInput {
   teacherId: string
-  classroomId: string
+  classroomIds: string[]
 }
 
 export interface ListParams {
@@ -43,15 +43,6 @@ export async function listTeacherAssignments(
   return apiRequestPaginated<TeacherAssignment[]>(`/teacher-assignments${buildQuery(params)}`)
 }
 
-export async function createTeacherAssignment(
-  input: CreateTeacherAssignmentInput,
-): Promise<TeacherAssignment> {
-  return apiRequest<TeacherAssignment>('/teacher-assignments', {
-    method: 'POST',
-    body: input,
-  })
-}
-
 export async function toggleTeacherAssignmentStatus(
   id: string,
   status: TeacherAssignmentStatus,
@@ -59,5 +50,15 @@ export async function toggleTeacherAssignmentStatus(
   return apiRequest<TeacherAssignment>(`/teacher-assignments/${id}/status`, {
     method: 'PATCH',
     body: { status },
+  })
+}
+
+// Tudo ou nada: se uma turma do lote já é do professor, nenhuma é atribuída.
+export async function createTeacherAssignments(
+  input: CreateTeacherAssignmentsInput,
+): Promise<TeacherAssignment[]> {
+  return apiRequest<TeacherAssignment[]>('/teacher-assignments/batch', {
+    method: 'POST',
+    body: input,
   })
 }
