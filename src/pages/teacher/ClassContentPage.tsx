@@ -43,41 +43,15 @@ import { fetchNetworkLogoDataUrl } from '@/services/assessmentsService'
 import { buildClassContentPdf } from '@/utils/classContentPdf'
 import { buildPdfFilename } from '@/utils/pdfFilename'
 import { toISODateOnly } from '@/utils/calendarGrid'
-
-type Period = 'week' | 'fortnight' | 'month'
-
-const PERIOD_LABELS: Record<Period, string> = {
-  week: 'Semana',
-  fortnight: 'Quinzena',
-  month: 'Mês',
-}
-const PERIOD_DAYS: Record<Period, number> = {
-  week: 7,
-  fortnight: 15,
-  month: 31,
-}
-
-function addDays(date: Date, days: number): Date {
-  const next = new Date(date)
-  next.setDate(next.getDate() + days)
-  return next
-}
-function startOfDay(date: Date): Date {
-  const next = new Date(date)
-  next.setHours(0, 0, 0, 0)
-  return next
-}
-function startOfWeek(date: Date): Date {
-  const next = startOfDay(date)
-  next.setDate(next.getDate() - next.getDay() + 1) // segunda-feira
-  return next
-}
-
-function formatRangeLabel(from: Date, to: Date): string {
-  const format = (date: Date) =>
-    date.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' })
-  return `${format(from)} a ${format(to)}`
-}
+import {
+  PERIOD_LABELS,
+  addDays,
+  formatPeriodLabel,
+  periodRange,
+  shiftPeriod,
+  startOfWeek,
+  type Period,
+} from '@/utils/contentPeriod'
 
 function ClassContentModal({
   isOpen,
@@ -231,11 +205,7 @@ export function ClassContentPage() {
     null,
   )
 
-  const range = useMemo(() => {
-    const from = cursor
-    const to = addDays(from, PERIOD_DAYS[period] - 1)
-    return { from, to }
-  }, [cursor, period])
+  const range = useMemo(() => periodRange(period, cursor), [cursor, period])
   const fromIso = toISODateOnly(range.from)
   const toIso = toISODateOnly(range.to)
 
@@ -316,8 +286,8 @@ export function ClassContentPage() {
     }
   }
 
-  const goPrev = () => setCursor((current) => addDays(current, -PERIOD_DAYS[period]))
-  const goNext = () => setCursor((current) => addDays(current, PERIOD_DAYS[period]))
+  const goPrev = () => setCursor((current) => shiftPeriod(period, current, -1))
+  const goNext = () => setCursor((current) => shiftPeriod(period, current, 1))
 
   const [downloadingPdf, setDownloadingPdf] = useState(false)
   const handleDownloadPdf = async () => {
@@ -337,7 +307,7 @@ export function ClassContentPage() {
             hasLogo: Boolean(network.logoPath),
           },
           classroomName: classroomName ?? 'Turma',
-          periodLabel: formatRangeLabel(range.from, range.to),
+          periodLabel: formatPeriodLabel(period, range.from, range.to),
           academicYear: range.from.getFullYear(),
           teacherName,
           contents: contentsQuery.data ?? [],
@@ -474,7 +444,7 @@ export function ClassContentPage() {
             <HiOutlineChevronLeft className="h-5 w-5" />
           </button>
           <p className="min-w-40 text-center text-sm font-medium text-slate-dark">
-            {formatRangeLabel(range.from, range.to)}
+            {formatPeriodLabel(period, range.from, range.to)}
           </p>
           <button
             type="button"
