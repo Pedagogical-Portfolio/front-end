@@ -31,7 +31,7 @@ export function FeedbackModal({ isOpen, variant, message, onClose }: FeedbackMod
         </div>
       }
     >
-      <p className="pb-2 text-sm text-slate-mid">{message}</p>
+      <p className="pb-2 text-base leading-relaxed text-slate-dark">{message}</p>
     </Modal>
   )
 }
