@@ -598,7 +598,7 @@ export function ClassroomStudentsPage() {
         {selectionMode && selected.size > 0 && (
           // bottom-nav-offset: com bottom-0 a barra ficava atrás da navegação.
           <div className="bottom-nav-offset fixed inset-x-0 z-40 border-t border-chalk-dust bg-white/95 px-4 py-3 backdrop-blur lg:static lg:mt-6 lg:border-0 lg:bg-transparent lg:p-0">
-            <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 lg:px-0">
+            <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 lg:mx-0 lg:max-w-none">
               <span className="text-sm text-slate-mid">
                 {selected.size} selecionado{selected.size === 1 ? '' : 's'}
               </span>
