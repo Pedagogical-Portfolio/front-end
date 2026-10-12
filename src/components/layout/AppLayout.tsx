@@ -1,7 +1,6 @@
 import { useMemo, useRef, useState } from 'react'
 import { Outlet, useLocation, useNavigate } from 'react-router-dom'
 import {
-  HiAcademicCap,
   HiArrowRightOnRectangle,
   HiOutlineEllipsisHorizontalCircle,
   HiOutlineKey,
@@ -11,7 +10,7 @@ import { BottomNavigation } from './BottomNavigation'
 import { MobileHeader } from './MobileHeader'
 import { MoreNavigationSheet } from './MoreNavigationSheet'
 import { NotificationBell } from './NotificationBell'
-import { Avatar, ConfirmDialog, FontSizeControl } from '@/components/ui'
+import { Avatar, ConfirmDialog, FontSizeControl, BrandLogo } from '@/components/ui'
 import { useAuth } from '@/hooks/useAuth'
 import { ROLE_LABELS, profilePathFor } from '@/services/authService'
 import { useOfflineRecordSync } from '@/hooks/useOfflineRecordSync'
@@ -74,12 +73,7 @@ export function AppLayout() {
         onChange={goTo}
         header={
           <div className="flex items-center justify-between gap-2.5">
-            <div className="flex items-center gap-2.5">
-              <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-pencil text-slate-dark">
-                <HiAcademicCap className="h-5 w-5" />
-              </span>
-              <span className="text-base font-medium text-white">Portfólio</span>
-            </div>
+            <BrandLogo variant="full-on-dark" className="w-36" />
             <NotificationBell variant="dark" />
           </div>
         }

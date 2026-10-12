@@ -1,6 +1,5 @@
 import { useState } from 'react'
 import {
-  HiAcademicCap,
   HiOutlineAcademicCap,
   HiOutlineBell,
   HiOutlineChatBubbleLeftRight,
@@ -29,6 +28,7 @@ import {
   Tabs,
   PencilLoader,
   FloatingActionButton,
+  BrandLogo,
 } from '@/components/ui'
 import { BottomNavigation, Sidebar, PageTransition } from '@/components/layout'
 import { useToast } from '@/hooks/useToast'
@@ -56,12 +56,7 @@ export function ComponentShowcasePage() {
           activeKey={activeNav}
           onChange={setActiveNav}
           header={
-            <div className="flex items-center gap-2.5">
-              <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-pencil text-slate-dark">
-                <HiAcademicCap className="h-5 w-5" />
-              </span>
-              <span className="text-base font-medium text-white">Portfólio</span>
-            </div>
+            <BrandLogo variant="full-on-dark" className="w-36" />
           }
         />
 

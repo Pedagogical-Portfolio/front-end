@@ -1,12 +1,11 @@
 import { useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import {
-  HiAcademicCap,
   HiArrowRightOnRectangle,
   HiOutlineKey,
   HiOutlineUserCircle,
 } from 'react-icons/hi2'
-import { Avatar, FontSizeControl } from '@/components/ui'
+import { Avatar, FontSizeControl, BrandLogo } from '@/components/ui'
 import { NotificationBell } from './NotificationBell'
 import { useDismissOnOutsideOrEscape } from '@/hooks/useDismissOnOutsideOrEscape'
 
@@ -33,11 +32,9 @@ export function MobileHeader({
   return (
     <header className="safe-top sticky top-0 z-30 border-b border-chalkboard-light/30 bg-chalkboard lg:hidden">
       <div className="flex items-center gap-3 px-4 py-3">
-        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-pencil text-slate-dark">
-          <HiAcademicCap className="h-5 w-5" />
-        </span>
+        <BrandLogo variant="symbol" alt="" className="h-8 w-8" />
         <div className="min-w-0 flex-1">
-          <p className="text-xs leading-tight text-white/60">Portfólio Pedagógico</p>
+          <p className="text-xs leading-tight text-white/60">SIPED</p>
           <p className="truncate text-sm leading-tight font-medium text-white">{sectionLabel}</p>
         </div>
         <NotificationBell variant="dark" />

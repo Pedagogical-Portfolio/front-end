@@ -3,8 +3,7 @@ import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { Navigate, useNavigate, useSearchParams } from 'react-router-dom'
-import { HiAcademicCap } from 'react-icons/hi2'
-import { Button, FormError, Input } from '@/components/ui'
+import { Button, FormError, Input, BrandLogo } from '@/components/ui'
 import { PageTransition } from '@/components/layout'
 import { useAuth } from '@/hooks/useAuth'
 import { useToast } from '@/hooks/useToast'
@@ -58,9 +57,7 @@ export function AcceptInvitePage() {
     <div className="flex min-h-screen items-center justify-center p-6">
       <PageTransition>
         <div className="w-full max-w-sm">
-          <span className="mb-4 inline-flex h-11 w-11 items-center justify-center rounded-lg bg-chalkboard text-white">
-            <HiAcademicCap className="h-6 w-6" />
-          </span>
+          <BrandLogo variant="full" className="mb-4 w-40" />
           <h1 className="text-title font-medium text-slate-dark">Criar conta de responsável</h1>
           <p className="mt-1 text-sm text-slate-mid">
             Use o código de convite enviado pela escola para acompanhar seu filho.

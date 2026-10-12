@@ -15,7 +15,7 @@ export default defineConfig({
       workbox: {
         // Precache do app shell — o app abre offline. A navegação cai de
         // volta no index.html (SPA) quando a rota não está em cache de rede.
-        globPatterns: ['**/*.{js,css,html,svg,woff2}'],
+        globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
         navigateFallback: '/index.html',
         navigateFallbackDenylist: [/^\/api/],
         // Default do workbox é 2 MiB — o chunk principal já passou disso
@@ -26,16 +26,16 @@ export default defineConfig({
         maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
       },
       manifest: {
-        name: 'Portfólio Pedagógico',
-        short_name: 'Portfólio',
-        description: 'Portfólio pedagógico da escola — registros e comunicados.',
+        name: 'SIPED',
+        short_name: 'SIPED',
+        description: 'Sistema Integrado Pedagógico de Educação e Desenvolvimento.',
         lang: 'pt-BR',
         theme_color: '#2d5f3e',
         background_color: '#f2ecdf',
         display: 'standalone',
         start_url: '/',
         icons: [
-          { src: '/icon.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'any maskable' },
+          { src: '/siped-logo-solo.png', sizes: '960x960', type: 'image/png', purpose: 'any' },
         ],
       },
     }),

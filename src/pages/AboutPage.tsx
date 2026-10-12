@@ -1,7 +1,6 @@
 import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import {
-  HiAcademicCap,
   HiOutlineArrowLeft,
   HiOutlineCircleStack,
   HiOutlineCloudArrowUp,
@@ -13,7 +12,7 @@ import {
   HiOutlineSparkles,
   HiOutlineWifi,
 } from 'react-icons/hi2'
-import { Badge, Card, CardHeader, CardTitle, FontSizeControl } from '@/components/ui'
+import { Badge, Card, CardHeader, CardTitle, FontSizeControl, BrandLogo } from '@/components/ui'
 import { PageTransition } from '@/components/layout'
 
 interface RoleRow {
@@ -113,11 +112,8 @@ export function AboutPage() {
       <div className="min-h-screen bg-chalk">
         <header className="border-b-2 border-chalk-dust bg-white">
           <div className="mx-auto flex max-w-4xl items-center justify-between gap-3 px-6 py-4">
-            <Link to="/login" className="flex items-center gap-2.5">
-              <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-chalkboard text-white">
-                <HiAcademicCap className="h-5 w-5" />
-              </span>
-              <span className="text-base font-medium text-slate-dark">Portfólio Pedagógico</span>
+            <Link to="/login" aria-label="SIPED — voltar para a entrada">
+              <BrandLogo variant="full" alt="" className="w-28" />
             </Link>
             <div className="flex items-center gap-3">
               <FontSizeControl variant="light" />
@@ -136,10 +132,11 @@ export function AboutPage() {
           <section className="mb-10">
             <Badge variant="highlight">Trabalho de Conclusão de Curso</Badge>
             <h1 className="mt-3 text-title font-medium text-slate-dark">
-              Portfólio Pedagógico — um caderno de conquistas digital
+              SIPED — um caderno de conquistas digital
             </h1>
             <p className="mt-3 max-w-2xl text-sm leading-relaxed text-slate-mid">
-              Sistema PWA offline-first de portfólio pedagógico para Educação Infantil e séries
+              O SIPED (Sistema Integrado Pedagógico de Educação e Desenvolvimento) é um sistema PWA
+              offline-first de portfólio pedagógico para Educação Infantil e séries
               iniciais do Ensino Fundamental, com cinco perfis de acesso (Professor, Responsável,
               Coordenador, Diretor e Suporte) desenhado como multi-tenant desde a concepção — a
               escola é a raiz de isolamento de dados — e validado na prática com uma

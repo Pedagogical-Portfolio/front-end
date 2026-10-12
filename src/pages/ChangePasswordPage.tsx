@@ -4,14 +4,13 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { useNavigate } from 'react-router-dom'
 import {
-  HiAcademicCap,
   HiOutlineCheck,
   HiOutlineEye,
   HiOutlineEyeSlash,
   HiOutlineLockClosed,
   HiOutlineXMark,
 } from 'react-icons/hi2'
-import { Button, Card, FormError, Input } from '@/components/ui'
+import { Button, Card, FormError, Input, BrandLogo } from '@/components/ui'
 import { PageTransition } from '@/components/layout'
 import { useAuth } from '@/hooks/useAuth'
 import { changePassword } from '@/services/authService'
@@ -96,9 +95,7 @@ export function ChangePasswordPage() {
       <PageTransition>
         <Card className="w-full max-w-md p-6">
           <div className="mb-6 flex flex-col items-center text-center">
-            <span className="mb-4 inline-flex h-11 w-11 items-center justify-center rounded-lg bg-chalkboard text-white">
-              <HiAcademicCap className="h-6 w-6" />
-            </span>
+            <BrandLogo variant="full" className="mb-4 w-40" />
             <h1 className="text-title font-medium text-slate-dark">
               {isForced ? 'Crie uma nova senha' : 'Alterar senha'}
             </h1>

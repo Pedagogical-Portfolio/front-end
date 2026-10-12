@@ -2,8 +2,8 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { jsPDF } from 'jspdf'
 import html2canvas from 'html2canvas'
 import { useQuery } from '@tanstack/react-query'
-import { HiAcademicCap, HiOutlineArrowDownTray } from 'react-icons/hi2'
-import { Button } from '@/components/ui'
+import { HiOutlineArrowDownTray } from 'react-icons/hi2'
+import { Button, BrandLogo } from '@/components/ui'
 import { cn } from '@/utils/cn'
 import { fetchEducationNetwork, fetchEducationNetworkLogo } from '@/services/educationNetworkService'
 import { buildPdfFilename } from '@/utils/pdfFilename'
@@ -198,13 +198,11 @@ export function PrintableSheet({
                   className="h-12 w-12 shrink-0 rounded-lg object-contain"
                 />
               ) : (
-                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-chalkboard text-white">
-                  <HiAcademicCap className="h-6 w-6" />
-                </span>
+                <BrandLogo variant="symbol" alt="" className="h-12 w-12 rounded-xl" />
               )}
               <div className="min-w-0">
                 <p className="text-xs tracking-wide text-slate-soft uppercase">
-                  {identity?.name ?? 'Portfólio Pedagógico'}
+                  {identity?.name ?? 'SIPED'}
                 </p>
                 {identity?.brandLine && (
                   <p className="text-sm font-medium text-slate-dark">{identity.brandLine}</p>
