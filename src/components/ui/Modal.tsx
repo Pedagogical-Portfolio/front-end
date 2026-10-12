@@ -69,7 +69,7 @@ export function Modal({
               className,
             )}
           >
-            <div className="flex shrink-0 items-start justify-between gap-3 px-6 pt-6 pb-4">
+            <div className="flex shrink-0 items-start justify-between gap-3 px-4 pt-5 pb-4 sm:px-6 sm:pt-6">
               {title && (
                 <h2 className="flex items-center gap-2.5 text-base font-medium text-slate-dark">
                   {icon && (
@@ -99,10 +99,10 @@ export function Modal({
             </div>
 
             {/* pb-2 proposital: o hover com escala excede a borda e faria a barra de rolagem aparecer. */}
-            <div className="min-h-0 flex-1 overflow-y-auto px-6 pb-2">{children}</div>
+            <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-2 sm:px-6">{children}</div>
 
             {footer ? (
-              <div className="pb-safe shrink-0 border-t border-chalk-dust px-6 pt-4">
+              <div className="pb-safe shrink-0 border-t border-chalk-dust px-4 pt-4 sm:px-6">
                 {footer}
               </div>
             ) : (
