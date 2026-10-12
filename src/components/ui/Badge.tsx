@@ -11,7 +11,8 @@ const VARIANT_CLASSES: Record<BadgeVariant, string> = {
   danger: 'bg-crayon-red-bg text-crayon-red',
   info: 'bg-crayon-blue-bg text-crayon-blue',
   // wood-bg, não wood-warm: com texto pequeno o wood-warm fica abaixo de 4,5:1.
-  tag: 'bg-wood-bg text-wood',
+  // A borda separa o badge de fundos claros parecidos (chalk), onde o wood-bg sumia.
+  tag: 'border border-wood-light bg-wood-bg text-wood',
 }
 
 export interface BadgeProps extends HTMLAttributes<HTMLSpanElement> {
