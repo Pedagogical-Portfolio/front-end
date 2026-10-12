@@ -14,6 +14,7 @@ import { listAnnouncements, type Announcement } from '@/services/announcementsSe
 import { listMyClassrooms } from '@/services/myClassroomsService'
 import { formatDate } from '@/utils/format'
 import { ReadReceiptModal } from '@/pages/coordinator/ReadReceiptModal'
+import { AnnouncementDetailModal } from '@/pages/coordinator/AnnouncementDetailModal'
 
 const DEFAULT_PAGE_SIZE = 20
 const LOOKUP_SIZE = 100
@@ -25,6 +26,7 @@ export function TeacherAnnouncementsPage() {
   const [page, setPage] = useUrlNumberState('page', 1)
   const [pageSize, setPageSize] = useUrlNumberState('pageSize', DEFAULT_PAGE_SIZE)
   const [receiptFor, setReceiptFor] = useState<Announcement | null>(null)
+  const [opened, setOpened] = useState<Announcement | null>(null)
   const { sort, toggleSort } = useTableSort('createdAt')
 
   const query = useQuery({
@@ -52,10 +54,16 @@ export function TeacherAnnouncementsPage() {
       header: 'Título',
       sortKey: 'title',
       render: (item) => (
-        <div className="min-w-0">
-          <p className="font-medium text-slate-dark">{item.title}</p>
-          <p className="line-clamp-1 text-xs text-slate-mid">{item.body}</p>
-        </div>
+        <button
+          type="button"
+          onClick={() => setOpened(item)}
+          className="min-w-0 cursor-pointer text-left"
+        >
+          <span className="block font-medium text-chalkboard underline-offset-2 hover:underline">
+            {item.title}
+          </span>
+          <span className="line-clamp-1 text-xs text-slate-mid">{item.body}</span>
+        </button>
       ),
     },
     {
@@ -157,6 +165,17 @@ export function TeacherAnnouncementsPage() {
             onSortChange={toggleSort}
           />
         )}
+
+        <AnnouncementDetailModal
+          announcement={opened}
+          audienceLabel={
+            opened?.classroomId
+              ? (classroomNameById.get(opened.classroomId) ?? 'Turma')
+              : 'Escola toda'
+          }
+          canWithdraw={opened?.authorId === user?.userId}
+          onClose={() => setOpened(null)}
+        />
 
         <ReadReceiptModal
           announcementId={receiptFor?.id ?? null}

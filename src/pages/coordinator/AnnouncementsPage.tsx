@@ -14,6 +14,7 @@ import { listAnnouncements, type Announcement } from '@/services/announcementsSe
 import { listClassrooms } from '@/services/classroomsService'
 import { formatDate } from '@/utils/format'
 import { ReadReceiptModal } from './ReadReceiptModal'
+import { AnnouncementDetailModal } from './AnnouncementDetailModal'
 
 const DEFAULT_PAGE_SIZE = 20
 const LOOKUP_SIZE = 100
@@ -24,6 +25,7 @@ export function AnnouncementsPage() {
   const [pageSize, setPageSize] = useUrlNumberState('pageSize', DEFAULT_PAGE_SIZE)
   const [searchInput, setSearchInput] = useUrlState('search')
   const [receiptFor, setReceiptFor] = useState<Announcement | null>(null)
+  const [opened, setOpened] = useState<Announcement | null>(null)
   const { sort, toggleSort } = useTableSort('createdAt')
 
   const search = useDebouncedValue(searchInput.trim(), 350)
@@ -64,10 +66,21 @@ export function AnnouncementsPage() {
       header: 'Título',
       sortKey: 'title',
       render: (item) => (
-        <div className="min-w-0">
-          <p className="font-medium text-slate-dark">{item.title}</p>
-          <p className="line-clamp-1 text-xs text-slate-mid">{item.body}</p>
-        </div>
+        <button
+          type="button"
+          onClick={() => setOpened(item)}
+          className="min-w-0 cursor-pointer text-left"
+        >
+          <span className="block font-medium text-chalkboard underline-offset-2 hover:underline">
+            {item.title}
+            {item.status === 'inactive' && (
+              <Badge variant="neutral" className="ml-2">
+                Retirado
+              </Badge>
+            )}
+          </span>
+          <span className="line-clamp-1 text-xs text-slate-mid">{item.body}</span>
+        </button>
       ),
     },
     {
@@ -174,6 +187,17 @@ export function AnnouncementsPage() {
             onSortChange={toggleSort}
           />
         )}
+
+        <AnnouncementDetailModal
+          announcement={opened}
+          audienceLabel={
+            opened?.classroomId
+              ? (classroomNameById.get(opened.classroomId) ?? 'Turma')
+              : 'Escola toda'
+          }
+          canWithdraw
+          onClose={() => setOpened(null)}
+        />
 
         <ReadReceiptModal
           announcementId={receiptFor?.id ?? null}

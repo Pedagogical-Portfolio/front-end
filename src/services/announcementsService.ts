@@ -88,3 +88,8 @@ export async function previewAnnouncementAudience(
 export async function getReadReceiptPanel(announcementId: string): Promise<ReadReceiptPanel> {
   return apiRequest<ReadReceiptPanel>(`/announcements/${announcementId}/read-receipts`)
 }
+
+// Definitivo: o comunicado some para professores e responsáveis; para corrigir, publica-se outro.
+export async function withdrawAnnouncement(id: string): Promise<Announcement> {
+  return apiRequest<Announcement>(`/announcements/${id}/withdraw`, { method: 'PATCH' })
+}
