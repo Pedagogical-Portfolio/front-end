@@ -13,7 +13,7 @@ import { MoreNavigationSheet } from './MoreNavigationSheet'
 import { NotificationBell } from './NotificationBell'
 import { Avatar, ConfirmDialog, FontSizeControl } from '@/components/ui'
 import { useAuth } from '@/hooks/useAuth'
-import { ROLE_LABELS } from '@/services/authService'
+import { ROLE_LABELS, profilePathFor } from '@/services/authService'
 import { useOfflineRecordSync } from '@/hooks/useOfflineRecordSync'
 import { useOfflineDailyLogSync } from '@/hooks/useOfflineDailyLogSync'
 import { HOME_ENTRY, NAV_BY_ROLE, activeKeyFor, splitMobileEntries } from './navigation'
@@ -38,6 +38,9 @@ export function AppLayout() {
   )
   const activeKey = activeKeyFor(location.pathname, entries)
   const activeEntry = entries.find((entry) => entry.key === activeKey)
+  const profilePath = user ? profilePathFor(user.role) : '/'
+  const sectionLabel =
+    location.pathname === '/meu-perfil' ? 'Meu perfil' : (activeEntry?.label ?? 'Início')
   const userName = user?.name ?? (user ? ROLE_LABELS[user.role] : undefined)
   const roleLabel = user ? ROLE_LABELS[user.role] : undefined
 
@@ -83,13 +86,18 @@ export function AppLayout() {
         footer={
           user && (
             <div className="flex flex-col gap-2">
-              <div className="flex items-center gap-2.5 px-2 pb-1">
+              <button
+                type="button"
+                onClick={() => navigate(profilePath)}
+                aria-label={`Meu perfil: ${userName ?? ''}`}
+                className="flex w-full cursor-pointer items-center gap-2.5 rounded-lg px-2 py-2 text-left transition-colors hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+              >
                 <Avatar name={userName ?? ''} size="sm" />
-                <div className="min-w-0">
-                  <p className="truncate text-sm font-medium text-white">{userName}</p>
-                  <p className="text-xs text-white/65">{roleLabel}</p>
-                </div>
-              </div>
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-sm font-medium text-white">{userName}</span>
+                  <span className="block text-xs text-white/65">{roleLabel} · Meu perfil</span>
+                </span>
+              </button>
               <FontSizeControl variant="dark" className="justify-center" />
               <button
                 type="button"
@@ -114,9 +122,10 @@ export function AppLayout() {
 
       <div className="min-h-screen flex-1 pb-20 lg:pb-0">
         <MobileHeader
-          sectionLabel={activeEntry?.label ?? 'Início'}
+          sectionLabel={sectionLabel}
           userName={userName}
           roleLabel={roleLabel}
+          onProfileClick={() => navigate(profilePath)}
           onChangePasswordClick={() => navigate('/trocar-senha')}
           onLogoutClick={() => setConfirmingLogout(true)}
         />

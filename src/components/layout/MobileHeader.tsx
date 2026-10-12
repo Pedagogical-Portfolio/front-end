@@ -1,6 +1,11 @@
 import { useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
-import { HiAcademicCap, HiArrowRightOnRectangle, HiOutlineKey } from 'react-icons/hi2'
+import {
+  HiAcademicCap,
+  HiArrowRightOnRectangle,
+  HiOutlineKey,
+  HiOutlineUserCircle,
+} from 'react-icons/hi2'
 import { Avatar, FontSizeControl } from '@/components/ui'
 import { NotificationBell } from './NotificationBell'
 import { useDismissOnOutsideOrEscape } from '@/hooks/useDismissOnOutsideOrEscape'
@@ -9,6 +14,7 @@ export interface MobileHeaderProps {
   sectionLabel: string
   userName?: string
   roleLabel?: string
+  onProfileClick?: () => void
   onChangePasswordClick?: () => void
   onLogoutClick?: () => void
 }
@@ -17,6 +23,7 @@ export function MobileHeader({
   sectionLabel,
   userName,
   roleLabel,
+  onProfileClick,
   onChangePasswordClick,
   onLogoutClick,
 }: MobileHeaderProps) {
@@ -60,6 +67,17 @@ export function MobileHeader({
                     <p className="truncate text-sm font-medium text-slate-dark">{userName}</p>
                     {roleLabel && <p className="text-xs text-slate-mid">{roleLabel}</p>}
                   </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setIsOpen(false)
+                      onProfileClick?.()
+                    }}
+                    className="flex w-full cursor-pointer items-center gap-2.5 px-3 py-2 text-left text-sm text-slate-dark transition-colors hover:bg-chalkboard-bg"
+                  >
+                    <HiOutlineUserCircle className="h-4 w-4 shrink-0 text-slate-mid" />
+                    Meu perfil
+                  </button>
                   <button
                     type="button"
                     onClick={() => {

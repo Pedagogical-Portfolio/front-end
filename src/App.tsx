@@ -50,6 +50,7 @@ import { MyAnnouncementsPage } from '@/pages/guardian/MyAnnouncementsPage'
 import { TimelinePage } from '@/pages/guardian/TimelinePage'
 import { AcceptInvitePage } from '@/pages/guardian/AcceptInvitePage'
 import { ProfilePage } from '@/pages/guardian/ProfilePage'
+import { MyProfilePage } from '@/pages/MyProfilePage'
 import { ReportCyclesPage } from '@/pages/report-cycles/ReportCyclesPage'
 import { ReportCycleFormPage } from '@/pages/report-cycles/ReportCycleFormPage'
 import { ReportCycleDetailPage } from '@/pages/report-cycles/ReportCycleDetailPage'
@@ -229,6 +230,7 @@ function App() {
                 <Route path="/my-announcements" element={<MyAnnouncementsPage />} />
                 <Route path="/timeline" element={<TimelinePage />} />
                 <Route path="/perfil" element={<ProfilePage />} />
+                <Route path="/meu-perfil" element={<MyProfilePage />} />
                 <Route path="/dashboard" element={<DashboardRouter />} />
                 <Route path="/report-cycles" element={<ReportCyclesPage />} />
                 <Route path="/report-cycles/turmas" element={<ClassroomReportsPage />} />

@@ -1,0 +1,119 @@
+import { useEffect } from 'react'
+import { useNavigate } from 'react-router-dom'
+import { useForm } from 'react-hook-form'
+import { zodResolver } from '@hookform/resolvers/zod'
+import { z } from 'zod'
+import { HiOutlineKey } from 'react-icons/hi2'
+import { Badge, Button, Card, Input } from '@/components/ui'
+import { PageContainer, PageHeader, PageTransition } from '@/components/layout'
+import { useAuth } from '@/hooks/useAuth'
+import { useToast } from '@/hooks/useToast'
+import { ApiError } from '@/services/apiClient'
+import { ROLE_LABELS, updateOwnProfile } from '@/services/authService'
+import { formatPhoneInput, PHONE_FORMAT_REGEX } from '@/utils/formatPhone'
+
+const profileSchema = z.object({
+  name: z.string().trim().min(1, 'Informe o nome'),
+  phone: z
+    .string()
+    .min(1, 'Informe o telefone')
+    .refine((value) => PHONE_FORMAT_REGEX.test(value), 'Telefone incompleto'),
+})
+
+type ProfileValues = z.infer<typeof profileSchema>
+
+export function MyProfilePage() {
+  const { user, refreshSession } = useAuth()
+  const navigate = useNavigate()
+  const { showToast } = useToast()
+
+  const {
+    register,
+    handleSubmit,
+    reset,
+    formState: { errors, isSubmitting, isDirty },
+  } = useForm<ProfileValues>({
+    resolver: zodResolver(profileSchema),
+    defaultValues: { name: '', phone: '' },
+  })
+
+  useEffect(() => {
+    if (!user) return
+    reset({ name: user.name ?? '', phone: user.phone ?? '' })
+  }, [user, reset])
+
+  const submit = handleSubmit(async (values) => {
+    try {
+      await updateOwnProfile(values)
+      await refreshSession()
+      showToast({ message: 'Seus dados foram atualizados.', variant: 'success' })
+    } catch (error) {
+      showToast({
+        message: error instanceof ApiError ? error.message : 'Não foi possível salvar seus dados.',
+        variant: 'error',
+      })
+    }
+  })
+
+  if (!user) return null
+
+  // O e-mail é a identidade de login: quem troca é quem cria a conta.
+  const emailOwner = user.role === 'coordinator' ? 'o Suporte' : 'a coordenação da escola'
+
+  return (
+    <PageTransition>
+      <PageContainer width="narrow">
+        <PageHeader title="Meu perfil" subtitle="Seus dados de acesso ao sistema." />
+
+        <div className="flex flex-col gap-4">
+          <Card>
+            <div className="mb-3 flex items-center justify-between gap-2">
+              <h2 className="text-base font-medium text-slate-dark">Dados da conta</h2>
+              <Badge variant="tag">{ROLE_LABELS[user.role]}</Badge>
+            </div>
+            <form onSubmit={submit} noValidate className="flex flex-col gap-1">
+              <Input label="Nome" error={errors.name?.message} {...register('name')} />
+              <Input
+                label="Telefone"
+                type="tel"
+                error={errors.phone?.message}
+                {...register('phone', {
+                  onChange: (event: React.ChangeEvent<HTMLInputElement>) => {
+                    event.target.value = formatPhoneInput(event.target.value)
+                  },
+                })}
+              />
+              <Input
+                label="E-mail"
+                type="email"
+                value={user.email ?? ''}
+                disabled
+                readOnly
+                helperText={`É o e-mail que você usa para entrar. Para trocá-lo, fale com ${emailOwner}.`}
+              />
+              <div className="mt-3 flex justify-end">
+                <Button type="submit" isLoading={isSubmitting} disabled={!isDirty}>
+                  Salvar dados
+                </Button>
+              </div>
+            </form>
+          </Card>
+
+          <Card>
+            <h2 className="mb-1 text-base font-medium text-slate-dark">Senha</h2>
+            <p className="mb-3 text-sm text-slate-mid">
+              Troque a senha quando quiser; você vai precisar da senha atual.
+            </p>
+            <Button
+              variant="secondary"
+              leftIcon={<HiOutlineKey className="h-4 w-4" />}
+              onClick={() => navigate('/trocar-senha')}
+            >
+              Alterar senha
+            </Button>
+          </Card>
+        </div>
+      </PageContainer>
+    </PageTransition>
+  )
+}

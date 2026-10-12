@@ -21,6 +21,8 @@ export const ROLE_LABELS: Record<UserRole, string> = {
 export interface AuthenticatedUser {
   userId: string
   name?: string
+  email?: string
+  phone?: string | null
   role: UserRole
   schoolId: string | null
   mustChangePassword: boolean
@@ -57,4 +59,18 @@ export async function changePassword(input: ChangePasswordInput): Promise<TokenP
   })
   setTokens(tokens)
   return tokens
+}
+
+export interface UpdateOwnProfileInput {
+  name: string
+  phone: string
+}
+
+export async function updateOwnProfile(input: UpdateOwnProfileInput): Promise<AuthenticatedUser> {
+  return apiRequest<AuthenticatedUser>('/auth/me', { method: 'PATCH', body: input })
+}
+
+// O Responsável tem a própria tela de perfil (com os filhos); a equipe usa "Meu perfil".
+export function profilePathFor(role: UserRole): string {
+  return role === 'guardian' ? '/perfil' : '/meu-perfil'
 }
