@@ -90,6 +90,11 @@ export function AcademicYearFormModal({
         />
         <DatePicker label="Início" error={errors.startDate?.message} {...register('startDate')} />
         <DatePicker label="Término" error={errors.endDate?.message} {...register('endDate')} />
+        <p className="rounded-lg border-soft border-chalk-dust bg-chalk px-3 py-2 text-sm text-slate-mid">
+          {isEditing
+            ? 'Se alguma das 3 etapas ficar fora do novo período, as etapas são redistribuídas e os prazos de relatório e o calendário acompanham.'
+            : 'As 3 etapas são criadas automaticamente, dividindo o período em partes iguais. Dá para ajustar depois em Etapas.'}
+        </p>
       </form>
     </Modal>
   )

@@ -72,8 +72,16 @@ export function AcademicYearsPage() {
   const saveMutation = useMutation({
     mutationFn: (values: CreateAcademicYearInput) =>
       editing ? updateAcademicYear(editing.id, values) : createAcademicYear(values),
-    onSuccess: () => {
-      showToast({ message: editing ? 'Ano letivo atualizado.' : 'Ano letivo criado.', variant: 'success' })
+    onSuccess: (saved) => {
+      const redistributed = 'termsRedistributed' in saved && saved.termsRedistributed
+      showToast({
+        message: redistributed
+          ? 'Ano letivo atualizado. As etapas ficaram fora do novo período e foram redistribuídas; confira em Etapas.'
+          : editing
+            ? 'Ano letivo atualizado.'
+            : 'Ano letivo criado.',
+        variant: 'success',
+      })
       invalidate()
     },
   })

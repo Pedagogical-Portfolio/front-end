@@ -59,8 +59,11 @@ export async function createAcademicYear(input: CreateAcademicYearInput): Promis
 export async function updateAcademicYear(
   id: string,
   input: UpdateAcademicYearInput,
-): Promise<AcademicYear> {
-  return apiRequest<AcademicYear>(`/academic-years/${id}`, { method: 'PATCH', body: input })
+): Promise<AcademicYear & { termsRedistributed?: boolean }> {
+  return apiRequest<AcademicYear & { termsRedistributed?: boolean }>(`/academic-years/${id}`, {
+    method: 'PATCH',
+    body: input,
+  })
 }
 
 export async function toggleAcademicYearStatus(
