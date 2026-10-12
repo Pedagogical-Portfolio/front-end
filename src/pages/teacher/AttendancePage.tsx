@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { useParams } from 'react-router-dom'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import {
@@ -16,6 +16,7 @@ import {
   EmptyState,
   Input,
   PencilLoader,
+  Tooltip,
 } from '@/components/ui'
 import { Breadcrumb, PageContainer, PageTransition } from '@/components/layout'
 import { TablePagination } from '@/components/data/TablePagination'
@@ -794,20 +795,21 @@ export function AttendancePage() {
                         return (
                           <th
                             key={day.date}
-                            title={describeDay(day) || undefined}
                             className={cn(
                               'px-1.5 py-2 text-center font-medium',
                               colored ??
                                 (day.kind === 'weekend' ? 'bg-chalk text-slate-mid' : 'text-slate-mid'),
                             )}
                           >
-                            <span className="flex flex-col items-center gap-0.5">
-                              {Number(day.date.slice(8, 10))}
-                              <AttendanceStatusMark
-                                status={day.attendanceStatus === 'complete' ? null : day.attendanceStatus}
-                                onColor={Boolean(colored)}
-                              />
-                            </span>
+                            <DayHeaderContent description={describeDay(day)}>
+                              <span className="flex flex-col items-center gap-0.5">
+                                {Number(day.date.slice(8, 10))}
+                                <AttendanceStatusMark
+                                  status={day.attendanceStatus === 'complete' ? null : day.attendanceStatus}
+                                  onColor={Boolean(colored)}
+                                />
+                              </span>
+                            </DayHeaderContent>
                           </th>
                         )
                       })}
@@ -905,3 +907,10 @@ export function AttendancePage() {
     </PageTransition>
   )
 }
+
+// Dia com motivo (feriado, recesso, evento) ganha a dica no padrão do sistema; os demais ficam como estão.
+function DayHeaderContent({ description, children }: { description: string; children: ReactNode }) {
+  if (!description) return <>{children}</>
+  return <Tooltip content={description}>{children}</Tooltip>
+}
+

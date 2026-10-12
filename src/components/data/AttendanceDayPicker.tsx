@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { HiOutlineCalendarDays, HiOutlineChevronLeft, HiOutlineChevronRight } from 'react-icons/hi2'
-import { Modal, PencilLoader } from '@/components/ui'
+import { Modal, PencilLoader, Tooltip } from '@/components/ui'
 import { getMonthlyAttendance } from '@/services/attendanceService'
 import { attendanceDayClasses, describeDay } from '@/utils/attendanceDays'
 import { AttendanceLegend, AttendanceStatusMark } from './AttendanceLegend'
@@ -98,12 +98,11 @@ export function AttendanceDayPicker({
               const isFuture = dayIso > todayIso
               const description = describeDay(day)
               const { classes, isColored } = attendanceDayClasses(day)
-              return (
+              const dayButton = (
                 <button
                   key={dayIso}
                   type="button"
                   disabled={isFuture}
-                  title={description || undefined}
                   aria-label={`${date.getDate()} de ${MONTH_LABELS[monthIndex]}${description ? ` — ${description}` : ''}`}
                   aria-current={dayIso === selectedIso ? 'date' : undefined}
                   onClick={() => {
@@ -111,7 +110,7 @@ export function AttendanceDayPicker({
                     onClose()
                   }}
                   className={cn(
-                    'flex h-11 cursor-pointer flex-col items-center justify-center gap-0.5 rounded-lg border-soft text-sm transition-colors',
+                    'flex h-11 w-full cursor-pointer flex-col items-center justify-center gap-0.5 rounded-lg border-soft text-sm transition-colors',
                     'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-chalkboard',
                     classes,
                     isColored ? 'hover:opacity-90' : 'hover:bg-chalkboard-bg',
@@ -122,6 +121,13 @@ export function AttendanceDayPicker({
                   {date.getDate()}
                   <AttendanceStatusMark status={day.attendanceStatus} onColor={isColored} />
                 </button>
+              )
+              return description ? (
+                <Tooltip key={dayIso} content={description} focusable={false} className="flex">
+                  {dayButton}
+                </Tooltip>
+              ) : (
+                dayButton
               )
             })}
           </div>
