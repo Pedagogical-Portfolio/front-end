@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
@@ -40,6 +40,8 @@ export interface CreateAccountModalProps {
   showSchoolSelect?: boolean
   showRoleSelect?: boolean
   roleOptions?: CreateAccountRoleOption[]
+  // Detalhe do perfil escolhido, mostrado logo abaixo do campo (ex.: o que ele acessa).
+  renderRoleDetails?: (role: string) => ReactNode
   onSubmit: (values: CreateAccountValues) => Promise<CreateAccountResult>
 }
 
@@ -50,6 +52,7 @@ export function CreateAccountModal({
   showSchoolSelect = false,
   showRoleSelect = false,
   roleOptions = [],
+  renderRoleDetails,
   onSubmit,
 }: CreateAccountModalProps) {
   const [created, setCreated] = useState<CreateAccountResult | null>(null)
@@ -179,6 +182,7 @@ export function CreateAccountModal({
               {...register('role')}
             />
           )}
+          {showRoleSelect && selectedRole && renderRoleDetails?.(selectedRole)}
           <Input
             label="Nome"
             placeholder="Nome completo"

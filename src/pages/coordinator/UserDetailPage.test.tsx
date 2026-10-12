@@ -150,7 +150,7 @@ describe('UserDetailPage', () => {
     expect(screen.getByRole('button', { name: 'Trocar perfil' })).toBeDisabled()
     await userEvent.selectOptions(screen.getByLabelText('Perfil'), 'pedagogue')
     expect(
-      screen.getByText('Acompanha e revisa os relatórios de todas as turmas da escola.'),
+      screen.getByText('Relatórios de todas as turmas: revisa, aprova ou devolve as entregas'),
     ).toBeInTheDocument()
     await userEvent.click(screen.getByRole('button', { name: 'Trocar perfil' }))
 
@@ -265,7 +265,8 @@ describe('UserDetailPage', () => {
     expect(await screen.findByRole('heading', { name: 'Diretora Carla' })).toBeInTheDocument()
     expect(screen.getByText('Dados da conta')).toBeInTheDocument()
     expect(screen.getByText('Perfil de acesso')).toBeInTheDocument()
-    expect(screen.getByText('O que o Diretor acompanha')).toBeInTheDocument()
+    expect(screen.getByText(/O Diretor não recebe turmas/)).toBeInTheDocument()
+    expect(screen.getByText('Altera, encerra ou cancela os ciclos de relatório')).toBeInTheDocument()
     expect(screen.queryByText('Turmas do professor')).not.toBeInTheDocument()
   })
 })

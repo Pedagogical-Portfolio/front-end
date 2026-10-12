@@ -115,8 +115,9 @@ describe('UsersPage', () => {
 
     await userEvent.click(screen.getByRole('button', { name: 'Nova conta' }))
     await userEvent.selectOptions(screen.getByLabelText('Perfil de acesso'), 'pedagogue')
+    expect(screen.getByText('O que o Pedagogo acessa')).toBeInTheDocument()
     expect(
-      screen.getByText('Acompanha e revisa os relatórios de todas as turmas da escola.'),
+      screen.getByText('Relatórios de todas as turmas: revisa, aprova ou devolve as entregas'),
     ).toBeInTheDocument()
     await userEvent.type(screen.getByLabelText('Nome'), 'Pedagoga Bia')
     await userEvent.type(screen.getByLabelText('E-mail'), 'bia@escola.dev')
@@ -210,5 +211,28 @@ describe('UsersPage', () => {
     expect(await screen.findByText('Diretora Carla')).toBeInTheDocument()
     expect(screen.getAllByText('Diretor').length).toBeGreaterThan(0)
     expect(screen.getAllByRole('button', { name: 'Editar' })).toHaveLength(2)
+  })
+
+  it('explains what every profile can access, on demand, without pushing the list down', async () => {
+    vi.mocked(teachersService.listTeachers).mockResolvedValue({
+      data: [],
+      meta: { page: 1, pageSize: 100, total: 0 },
+    })
+    vi.mocked(pedagoguesService.listPedagogues).mockResolvedValue({
+      data: [],
+      meta: { page: 1, pageSize: 100, total: 0 },
+    })
+
+    renderPage()
+    const toggle = await screen.findByRole('button', { name: 'O que cada perfil acessa' })
+    expect(toggle).toHaveAttribute('aria-expanded', 'false')
+    expect(screen.queryByText(/Não vê alunos de outras turmas/)).not.toBeInTheDocument()
+
+    await userEvent.click(toggle)
+
+    expect(toggle).toHaveAttribute('aria-expanded', 'true')
+    expect(screen.getByText(/Não vê alunos de outras turmas/)).toBeInTheDocument()
+    expect(screen.getByText('Altera, encerra ou cancela os ciclos de relatório')).toBeInTheDocument()
+    expect(screen.getByText(/Contas de Coordenador são criadas pelo Suporte/)).toBeInTheDocument()
   })
 })

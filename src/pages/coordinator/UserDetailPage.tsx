@@ -33,7 +33,6 @@ import { useSchoolStaff } from '@/hooks/useSchoolStaff'
 import { ApiError } from '@/services/apiClient'
 import { formatPhoneInput, PHONE_FORMAT_REGEX } from '@/utils/formatPhone'
 import {
-  STAFF_ROLE_DESCRIPTION,
   STAFF_ROLE_LABEL,
   STAFF_ROLE_OPTIONS,
   toggleStaffStatus,
@@ -50,6 +49,7 @@ import {
 import { listClassrooms } from '@/services/classroomsService'
 import { listAcademicYears } from '@/services/academicYearsService'
 import { TeacherAssignmentFormModal } from './TeacherAssignmentFormModal'
+import { StaffRoleAccessList } from './StaffRoleAccess'
 
 const LOOKUP_SIZE = 100
 
@@ -253,13 +253,13 @@ export function UserDetailPage() {
               <Select
                 label="Perfil"
                 options={STAFF_ROLE_OPTIONS.map(({ value, label }) => ({ value, label }))}
-                helperText={STAFF_ROLE_DESCRIPTION[selectedRole]}
                 value={selectedRole}
                 onChange={(event) => {
                   setSelectedRole(event.target.value as StaffRole)
                   setRoleBlockError(null)
                 }}
               />
+              <StaffRoleAccessList role={selectedRole} />
               <FormError message={roleBlockError} />
               <div className="mt-3 flex justify-end">
                 <Button
@@ -279,12 +279,10 @@ export function UserDetailPage() {
           <ClassroomsTab teacherId={user.id} teacherName={user.name} />
         ) : (
           <Card>
-            <h2 className="mb-1 text-base font-medium text-slate-dark">
-              O que o {STAFF_ROLE_LABEL[user.role]} acompanha
-            </h2>
+            <h2 className="mb-1 text-base font-medium text-slate-dark">Turmas</h2>
             <p className="text-sm text-slate-mid">
-              {STAFF_ROLE_DESCRIPTION[user.role]} Não recebe turmas: só o perfil Professor tem
-              turmas atribuídas.
+              O {STAFF_ROLE_LABEL[user.role]} não recebe turmas: só o perfil Professor tem turmas
+              atribuídas. O que ele acessa está em Perfil de acesso, acima.
             </p>
           </Card>
         )}

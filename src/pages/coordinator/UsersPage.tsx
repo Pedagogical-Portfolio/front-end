@@ -36,6 +36,7 @@ import {
   type StaffMember,
 } from '@/services/staffService'
 import { useSchoolStaff } from '@/hooks/useSchoolStaff'
+import { SelectedRoleAccess, StaffRoleAccessPanel } from './StaffRoleAccess'
 
 const DEFAULT_PAGE_SIZE = 20
 const ROLE_FILTER_OPTIONS = [
@@ -229,6 +230,8 @@ export function UsersPage() {
           }
         />
 
+        <StaffRoleAccessPanel />
+
         <DataTable
           columns={columns}
           items={paginated}
@@ -257,7 +260,8 @@ export function UsersPage() {
           onClose={() => setModalOpen(false)}
           title="Nova conta da equipe"
           showRoleSelect
-          roleOptions={STAFF_ROLE_OPTIONS}
+          roleOptions={STAFF_ROLE_OPTIONS.map(({ value, label }) => ({ value, label }))}
+          renderRoleDetails={(role) => <SelectedRoleAccess role={role} />}
           onSubmit={handleCreate}
         />
 

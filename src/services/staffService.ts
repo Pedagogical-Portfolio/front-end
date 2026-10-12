@@ -34,6 +34,43 @@ export const STAFF_ROLE_DESCRIPTION = Object.fromEntries(
   STAFF_ROLE_OPTIONS.map((option) => [option.value, option.description]),
 ) as Record<StaffRole, string>
 
+export interface StaffRoleAccess {
+  can: string[]
+  cannot: string
+}
+
+// O que cada perfil vê no sistema, conferido contra o menu e as permissões do backend de cada perfil.
+export const STAFF_ROLE_ACCESS: Record<StaffRole, StaffRoleAccess> = {
+  teacher: {
+    can: [
+      'Só as turmas atribuídas a ele, em Professores por turma',
+      'Chamada, conteúdo diário e avaliação BNCC dessas turmas',
+      'Envio dos relatórios de cada etapa (Meus relatórios)',
+      'Calendário da escola e das turmas dele; cria datas importantes da própria turma',
+      'Comunicados das turmas dele',
+    ],
+    cannot: 'Não vê alunos de outras turmas nem cadastra alunos, turmas ou contas.',
+  },
+  pedagogue: {
+    can: [
+      'Relatórios de todas as turmas: revisa, aprova ou devolve as entregas',
+      'Calendário da escola, só para consulta',
+    ],
+    cannot:
+      'Não faz chamada nem avaliação, não cadastra nada e não altera os prazos dos relatórios.',
+  },
+  principal: {
+    can: [
+      'Relatórios de todas as turmas: acompanha, aprova ou devolve as entregas',
+      'Altera, encerra ou cancela os ciclos de relatório',
+      'Indicadores de entrega por turma e por professor, sem nome de aluno',
+      'Calendário da escola; cria eventos como festas e reuniões',
+    ],
+    cannot:
+      'Não faz chamada nem avaliação e não cadastra alunos, turmas ou contas. Feriados e recessos ficam com a coordenação.',
+  },
+}
+
 export interface UpdateAccountInput {
   name?: string
   email?: string
