@@ -1,9 +1,16 @@
 import { useEffect, useState } from 'react'
-import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { HiOutlinePencilSquare, HiOutlinePlus, HiOutlineShieldCheck } from 'react-icons/hi2'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import {
+  HiOutlineArchiveBox,
+  HiOutlineArrowPath,
+  HiOutlinePencilSquare,
+  HiOutlinePlus,
+  HiOutlineShieldCheck,
+} from 'react-icons/hi2'
 import {
   Avatar,
   Button,
+  ConfirmDialog,
   CreateAccountModal,
   EditAccountModal,
   EmptyState,
@@ -19,9 +26,11 @@ import { useUrlNumberState, useUrlState } from '@/hooks/useUrlState'
 import { useTableSort } from '@/hooks/useTableSort'
 import { ApiError } from '@/services/apiClient'
 import { useToast } from '@/hooks/useToast'
+import { useAuth } from '@/hooks/useAuth'
 import {
   createSupportAccount,
   listSupportAccounts,
+  toggleSupportAccountStatus,
   updateSupportAccount,
   type SupportAccount,
 } from '@/services/supportService'
@@ -37,6 +46,26 @@ export function SupportAccountsPage() {
   const [modalOpen, setModalOpen] = useState(false)
   const [editing, setEditing] = useState<SupportAccount | null>(null)
   const { showToast } = useToast()
+  const { user } = useAuth()
+  const [toDeactivate, setToDeactivate] = useState<SupportAccount | null>(null)
+
+  const statusMutation = useMutation({
+    mutationFn: (account: SupportAccount) =>
+      toggleSupportAccountStatus(account.id, account.status === 'active' ? 'inactive' : 'active'),
+    onSuccess: (_data, account) => {
+      showToast({
+        message: account.status === 'active' ? 'Conta inativada.' : 'Conta reativada.',
+        variant: 'success',
+      })
+      setToDeactivate(null)
+      queryClient.invalidateQueries({ queryKey: ['support-accounts'] })
+    },
+    onError: (error) =>
+      showToast({
+        message: error instanceof ApiError ? error.message : 'Não foi possível alterar a conta.',
+        variant: 'error',
+      }),
+  })
 
   const search = useDebouncedValue(searchInput.trim(), 350)
 
@@ -110,6 +139,26 @@ export function SupportAccountsPage() {
           >
             Editar
           </Button>
+          {/* A própria conta não se inativa: o Suporte ficaria trancado fora do sistema. */}
+          {item.id !== user?.userId && (
+            <Button
+              variant={item.status === 'active' ? 'danger' : 'primary'}
+              size="sm"
+              leftIcon={
+                item.status === 'active' ? (
+                  <HiOutlineArchiveBox className="h-4 w-4" />
+                ) : (
+                  <HiOutlineArrowPath className="h-4 w-4" />
+                )
+              }
+              isLoading={statusMutation.isPending && statusMutation.variables?.id === item.id}
+              onClick={() =>
+                item.status === 'active' ? setToDeactivate(item) : statusMutation.mutate(item)
+              }
+            >
+              {item.status === 'active' ? 'Inativar' : 'Reativar'}
+            </Button>
+          )}
         </div>
       ),
     },
@@ -168,6 +217,21 @@ export function SupportAccountsPage() {
           onClose={() => setModalOpen(false)}
           title="Criar conta de Suporte"
           onSubmit={handleCreate}
+        />
+
+        <ConfirmDialog
+          isOpen={toDeactivate !== null}
+          title="Inativar conta de Suporte"
+          description={
+            <>
+              <strong className="text-slate-dark">{toDeactivate?.name}</strong> perde o acesso a
+              todas as escolas até ser reativado.
+            </>
+          }
+          confirmLabel="Inativar"
+          isLoading={statusMutation.isPending}
+          onConfirm={() => toDeactivate && statusMutation.mutate(toDeactivate)}
+          onClose={() => setToDeactivate(null)}
         />
 
         <EditAccountModal

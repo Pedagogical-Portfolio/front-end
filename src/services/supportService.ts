@@ -61,6 +61,16 @@ export async function updateSupportAccount(
   return apiRequest<SupportAccount>(`/support/accounts/${id}`, { method: 'PATCH', body: input })
 }
 
+export async function toggleSupportAccountStatus(
+  id: string,
+  status: 'active' | 'inactive',
+): Promise<SupportAccount> {
+  return apiRequest<SupportAccount>(`/support/accounts/${id}/status`, {
+    method: 'PATCH',
+    body: { status },
+  })
+}
+
 export interface AuditLog {
   id: string
   userId: string
