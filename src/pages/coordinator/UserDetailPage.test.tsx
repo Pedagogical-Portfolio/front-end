@@ -180,8 +180,17 @@ describe('UserDetailPage', () => {
           status: 'active',
           createdAt: '2026-01-01T00:00:00.000Z',
         },
+        {
+          id: 'c-2',
+          name: 'Jardim II',
+          academicYearId: 'ay-1',
+          schoolId: 'school-1',
+          dailyLogEnabled: false,
+          status: 'active',
+          createdAt: '2026-01-01T00:00:00.000Z',
+        },
       ],
-      meta: { page: 1, pageSize: 100, total: 1 },
+      meta: { page: 1, pageSize: 100, total: 2 },
     })
     vi.mocked(academicYearsService.listAcademicYears).mockResolvedValue({
       data: [
@@ -222,7 +231,7 @@ describe('UserDetailPage', () => {
       {
         id: 'ta-3',
         teacherId: 't-1',
-        classroomId: 'c-1',
+        classroomId: 'c-2',
         schoolId: 'school-1',
         status: 'active',
         createdAt: '2026-01-01T00:00:00.000Z',
@@ -242,12 +251,14 @@ describe('UserDetailPage', () => {
     // Aberto pela página do professor, ele já vem escolhido; as turmas são seleção múltipla.
     expect(screen.getByLabelText('Professor')).toHaveValue('t-1')
     await userEvent.click(screen.getByRole('button', { name: 'Turmas' }))
-    await userEvent.click(screen.getByRole('option', { name: 'Jardim I' }))
+    // Jardim I já tem professor: uma turma tem um professor só, então ela nem aparece.
+    expect(screen.queryByRole('option', { name: 'Jardim I' })).not.toBeInTheDocument()
+    await userEvent.click(screen.getByRole('option', { name: 'Jardim II' }))
     await userEvent.click(screen.getByRole('button', { name: 'Atribuir' }))
 
     expect(teacherAssignmentsService.createTeacherAssignments).toHaveBeenCalledWith({
       teacherId: 't-1',
-      classroomIds: ['c-1'],
+      classroomIds: ['c-2'],
     })
   })
 

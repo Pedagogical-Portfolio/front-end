@@ -22,6 +22,7 @@ import {
 import { listTeachers } from '@/services/teachersService'
 import { listClassrooms } from '@/services/classroomsService'
 import { cn } from '@/utils/cn'
+import { useClassroomTeacherNames } from '@/hooks/useClassroomTeacherNames'
 import { TeacherAssignmentFormModal } from './TeacherAssignmentFormModal'
 
 const DEFAULT_PAGE_SIZE = 20
@@ -88,12 +89,14 @@ export function TeacherAssignmentsPage() {
         .map((item) => ({ value: item.id, label: item.name })),
     [teachers],
   )
+  // Uma turma tem um professor só: as que já têm ficam fora da escolha.
+  const teacherNamesByClassroomId = useClassroomTeacherNames()
   const classroomOptions = useMemo(
     () =>
       classrooms
-        .filter((item) => item.status === 'active')
+        .filter((item) => item.status === 'active' && !teacherNamesByClassroomId.has(item.id))
         .map((item) => ({ value: item.id, label: item.name })),
-    [classrooms],
+    [classrooms, teacherNamesByClassroomId],
   )
 
   const rows = useMemo<TeacherRow[]>(() => {
@@ -155,10 +158,11 @@ export function TeacherAssignmentsPage() {
     }
   }
 
+  const prerequisitesLoaded = !teachersQuery.isLoading && !classroomsQuery.isLoading
   const noPrerequisites =
-    !teachersQuery.isLoading &&
-    !classroomsQuery.isLoading &&
-    (teacherOptions.length === 0 || classroomOptions.length === 0)
+    prerequisitesLoaded &&
+    (teacherOptions.length === 0 || !classrooms.some((item) => item.status === 'active'))
+  const allClassroomsTaken = prerequisitesLoaded && !noPrerequisites && classroomOptions.length === 0
 
   const columns: DataTableColumn<TeacherRow>[] = [
     {
@@ -259,7 +263,7 @@ export function TeacherAssignmentsPage() {
             <Button
               leftIcon={<HiOutlinePlus className="h-4 w-4" />}
               onClick={() => setModalTeacherId('')}
-              disabled={noPrerequisites}
+              disabled={noPrerequisites || allClassroomsTaken}
             >
               Nova atribuição
             </Button>
@@ -269,6 +273,13 @@ export function TeacherAssignmentsPage() {
         {noPrerequisites && (
           <div className="mb-4 rounded-lg border-soft border-pencil-deep/30 bg-pencil-soft px-4 py-3 text-sm text-pencil-deep">
             É preciso ter professores e turmas ativos para atribuir.
+          </div>
+        )}
+
+        {allClassroomsTaken && (
+          <div className="mb-4 rounded-lg border-soft border-pencil-deep/30 bg-pencil-soft px-4 py-3 text-sm text-pencil-deep">
+            Todas as turmas ativas já têm professor. Para trocar o professor de uma turma, encerre a
+            atribuição atual no × da turma.
           </div>
         )}
 

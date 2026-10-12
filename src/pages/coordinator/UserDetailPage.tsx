@@ -365,12 +365,22 @@ function ClassroomsTab({ teacherId, teacherName }: { teacherId: string; teacherN
     () => new Map((academicYearsQuery.data?.data ?? []).map((item) => [item.id, item])),
     [academicYearsQuery.data],
   )
+  // Uma turma tem um professor só: as que já têm (deste ou de outro professor) ficam fora da escolha.
+  const occupiedClassroomIds = useMemo(
+    () =>
+      new Set(
+        (assignmentsQuery.data?.data ?? [])
+          .filter((item) => item.status === 'active')
+          .map((item) => item.classroomId),
+      ),
+    [assignmentsQuery.data],
+  )
   const classroomOptions = useMemo(
     () =>
       classrooms
-        .filter((item) => item.status === 'active')
+        .filter((item) => item.status === 'active' && !occupiedClassroomIds.has(item.id))
         .map((item) => ({ value: item.id, label: item.name })),
-    [classrooms],
+    [classrooms, occupiedClassroomIds],
   )
 
   const allAssignments = useMemo(

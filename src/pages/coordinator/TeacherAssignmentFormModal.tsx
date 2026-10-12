@@ -101,7 +101,10 @@ export function TeacherAssignmentFormModal({
             }}
           />
           <p className={cn('min-h-4 text-xs', classroomError ? 'text-crayon-red' : 'text-slate-muted')}>
-            {classroomError ?? 'O professor pode ter quantas turmas precisar.'}
+            {classroomError ??
+              (classroomOptions.length === 0
+                ? 'Todas as turmas ativas já têm professor. Para trocar, encerre a atribuição atual.'
+                : 'Só aparecem turmas sem professor. Para trocar o professor de uma turma, encerre a atribuição atual.')}
           </p>
         </div>
       </form>
