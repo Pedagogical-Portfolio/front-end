@@ -8,6 +8,7 @@ import { ClassroomsPage } from './ClassroomsPage'
 import * as classroomsService from '@/services/classroomsService'
 import * as academicYearsService from '@/services/academicYearsService'
 import type { Classroom } from '@/services/classroomsService'
+import { currentSchoolYear } from '@/utils/schoolYear'
 
 vi.mock('@/services/classroomsService')
 vi.mock('@/services/academicYearsService')
@@ -45,7 +46,7 @@ beforeEach(() => {
       {
         id: 'ay-1',
         schoolId: 'school-1',
-        year: 2026,
+        year: currentSchoolYear(),
         startDate: '2026-02-01T00:00:00.000Z',
         endDate: '2026-12-15T00:00:00.000Z',
         status: 'active',

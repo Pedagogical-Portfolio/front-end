@@ -31,6 +31,7 @@ import { listAcademicYears } from '@/services/academicYearsService'
 import { listEnrollments } from '@/services/enrollmentsService'
 import { formatDate } from '@/utils/format'
 import { ClassroomFormModal } from './ClassroomFormModal'
+import { currentSchoolYear } from '@/utils/schoolYear'
 
 const DEFAULT_PAGE_SIZE = 20
 const LOOKUP_SIZE = 100
@@ -83,9 +84,14 @@ export function ClassroomsPage() {
     () => new Map(academicYears.map((item) => [item.id, item.year])),
     [academicYears],
   )
+  // Turma nova só em ano letivo do ano corrente; na edição, o ano atual da turma continua na lista.
+  const currentYear = currentSchoolYear()
   const options = useMemo(
-    () => academicYears.map((item) => ({ value: item.id, label: String(item.year) })),
-    [academicYears],
+    () =>
+      academicYears
+        .filter((item) => item.year === currentYear || item.id === editing?.academicYearId)
+        .map((item) => ({ value: item.id, label: String(item.year) })),
+    [academicYears, currentYear, editing],
   )
 
   const enrollmentsQuery = useQuery({
@@ -145,7 +151,8 @@ export function ClassroomsPage() {
 
   const items = query.data?.data ?? []
   const total = query.data?.meta.total ?? 0
-  const noAcademicYears = !academicYearsQuery.isLoading && options.length === 0
+  const noAcademicYears =
+    !academicYearsQuery.isLoading && !academicYears.some((item) => item.year === currentYear)
   const isFiltered = Boolean(search || status)
 
   const columns: DataTableColumn<Classroom>[] = [
@@ -264,7 +271,8 @@ export function ClassroomsPage() {
 
         {noAcademicYears && (
           <div className="mb-4 rounded-lg border-soft border-pencil-deep/30 bg-pencil-soft px-4 py-3 text-sm text-pencil-deep">
-            Nenhum ano letivo cadastrado. Crie um ano letivo antes de adicionar turmas.
+            Nenhum ano letivo de {currentYear} cadastrado. Crie o ano letivo de {currentYear} antes de
+            adicionar turmas.
           </div>
         )}
 

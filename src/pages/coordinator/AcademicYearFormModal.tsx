@@ -5,24 +5,32 @@ import { z } from 'zod'
 import { HiOutlineCalendarDays } from 'react-icons/hi2'
 import { Button, DatePicker, Input, Modal } from '@/components/ui'
 import type { AcademicYear, CreateAcademicYearInput } from '@/services/academicYearsService'
+import { currentSchoolYear } from '@/utils/schoolYear'
 
-const currentYear = 2026
 
-const schema = z
-  .object({
-    year: z
-      .number({ message: 'Informe o ano' })
-      .int('Ano inválido')
-      .min(2000, 'Ano inválido'),
-    startDate: z.string().min(1, 'Informe a data de início'),
-    endDate: z.string().min(1, 'Informe a data de término'),
-  })
-  .refine((values) => values.endDate >= values.startDate, {
-    path: ['endDate'],
-    message: 'O término deve ser após o início',
-  })
+const baseSchema = z.object({
+  year: z
+    .number({ message: 'Informe o ano' })
+    .int('Ano inválido')
+    .min(2000, 'Ano inválido'),
+  startDate: z.string().min(1, 'Informe a data de início'),
+  endDate: z.string().min(1, 'Informe a data de término'),
+})
 
-type FormValues = z.infer<typeof schema>
+type FormValues = z.infer<typeof baseSchema>
+
+// Novo ano letivo só do ano corrente, começando nele; o término pode cair no ano seguinte.
+function buildSchema(isEditing: boolean, currentYear: number) {
+  return baseSchema
+    .refine((values) => values.endDate >= values.startDate, {
+      path: ['endDate'],
+      message: 'O término deve ser após o início',
+    })
+    .refine((values) => isEditing || values.startDate.startsWith(`${currentYear}-`), {
+      path: ['startDate'],
+      message: `O ano letivo novo precisa começar em ${currentYear}`,
+    })
+}
 
 export interface AcademicYearFormModalProps {
   isOpen: boolean
@@ -39,6 +47,7 @@ export function AcademicYearFormModal({
 }: AcademicYearFormModalProps) {
   const isEditing = Boolean(academicYear)
   const formId = useId()
+  const currentYear = currentSchoolYear()
 
   const {
     register,
@@ -46,7 +55,7 @@ export function AcademicYearFormModal({
     reset,
     formState: { errors, isSubmitting },
   } = useForm<FormValues>({
-    resolver: zodResolver(schema),
+    resolver: zodResolver(buildSchema(isEditing, currentYear)),
     defaultValues: { year: currentYear, startDate: '', endDate: '' },
   })
 
@@ -57,7 +66,7 @@ export function AcademicYearFormModal({
       startDate: academicYear?.startDate?.split('T')[0] ?? '',
       endDate: academicYear?.endDate?.split('T')[0] ?? '',
     })
-  }, [isOpen, academicYear, reset])
+  }, [isOpen, academicYear, currentYear, reset])
 
   const submit = handleSubmit(async (values) => {
     await onSubmit(values)
@@ -85,6 +94,8 @@ export function AcademicYearFormModal({
         <Input
           label="Ano"
           type="number"
+          readOnly={!isEditing}
+          helperText={isEditing ? undefined : `Novos anos letivos só podem ser de ${currentYear}, o ano corrente.`}
           error={errors.year?.message}
           {...register('year', { valueAsNumber: true })}
         />

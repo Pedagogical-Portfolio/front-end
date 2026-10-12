@@ -12,6 +12,7 @@ import {
 } from '@/services/studentsService'
 import { listClassrooms } from '@/services/classroomsService'
 import { listAcademicYears } from '@/services/academicYearsService'
+import { currentSchoolYear } from '@/utils/schoolYear'
 
 const LOOKUP_SIZE = 100
 
@@ -202,10 +203,13 @@ export function StudentImportModal({ isOpen, onClose, onImported }: StudentImpor
                   <Select
                     label="Ano letivo"
                     placeholder="Selecione o ano"
-                    options={(academicYearsQuery.data?.data ?? []).map((year) => ({
-                      value: year.id,
-                      label: String(year.year),
-                    }))}
+                    options={(academicYearsQuery.data?.data ?? [])
+                      .filter((year) => year.year === currentSchoolYear())
+                      .map((year) => ({
+                        value: year.id,
+                        label: String(year.year),
+                      }))}
+                    helperText={`A turma nova é criada no ano letivo de ${currentSchoolYear()}.`}
                     value={newClassroomYearId}
                     onChange={(event) => setNewClassroomYearId(event.target.value)}
                   />

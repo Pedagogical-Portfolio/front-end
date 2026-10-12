@@ -9,6 +9,7 @@ import * as classroomsService from '@/services/classroomsService'
 import * as academicYearsService from '@/services/academicYearsService'
 import type { Classroom } from '@/services/classroomsService'
 import type { AcademicYear } from '@/services/academicYearsService'
+import { currentSchoolYear } from '@/utils/schoolYear'
 
 vi.mock('@/services/studentsService')
 vi.mock('@/services/classroomsService')
@@ -31,7 +32,7 @@ function makeAcademicYear(overrides: Partial<AcademicYear> = {}): AcademicYear {
   return {
     id: 'year-1',
     schoolId: 'school-1',
-    year: 2026,
+    year: currentSchoolYear(),
     startDate: '2026-02-01',
     endDate: '2026-12-15',
     status: 'active',
