@@ -1,14 +1,15 @@
 import { useEffect, useMemo, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { HiOutlineArchiveBox, HiOutlineArrowPath, HiOutlineLink, HiOutlinePlus } from 'react-icons/hi2'
-import { Avatar, Button, ConfirmDialog, EmptyState, StatusDot } from '@/components/ui'
+import { HiOutlineArrowPath, HiOutlineLink, HiOutlinePlus, HiOutlineXMark } from 'react-icons/hi2'
+import { Avatar, Button, ConfirmDialog, EmptyState } from '@/components/ui'
 import { PageContainer, PageTransition } from '@/components/layout'
 import { DataTable, type DataTableColumn } from '@/components/data/DataTable'
 import { ListToolbar } from '@/components/data/ListToolbar'
 import { useToast } from '@/hooks/useToast'
 import { useDebouncedValue } from '@/hooks/useDebouncedValue'
 import { useUrlNumberState, useUrlState } from '@/hooks/useUrlState'
-import { useTableSort } from '@/hooks/useTableSort'
+import { statusFilterOptions, useStatusFilter } from '@/hooks/useStatusFilter'
 import { ApiError } from '@/services/apiClient'
 import {
   listTeacherAssignments,
@@ -20,38 +21,42 @@ import {
 } from '@/services/teacherAssignmentsService'
 import { listTeachers } from '@/services/teachersService'
 import { listClassrooms } from '@/services/classroomsService'
+import { cn } from '@/utils/cn'
 import { TeacherAssignmentFormModal } from './TeacherAssignmentFormModal'
 
 const DEFAULT_PAGE_SIZE = 20
 const LOOKUP_SIZE = 100
 
+interface TeacherRow {
+  teacherId: string
+  teacherName: string
+  assignments: TeacherAssignment[]
+}
+
+// Uma linha por professor, com todas as turmas dele (decisão do usuário): o agrupamento é feito aqui,
+// sobre a lista inteira de atribuições, que no piloto cabe numa página da API.
 export function TeacherAssignmentsPage() {
   const { showToast } = useToast()
   const queryClient = useQueryClient()
   const [page, setPage] = useUrlNumberState('page', 1)
   const [pageSize, setPageSize] = useUrlNumberState('pageSize', DEFAULT_PAGE_SIZE)
   const [searchInput, setSearchInput] = useUrlState('search')
-  const [status, setStatus] = useUrlState('status')
-  const { sort, toggleSort } = useTableSort('createdAt')
-  const [modalOpen, setModalOpen] = useState(false)
+  const { status, setStatus, apiStatus, isDefault: statusIsDefault } = useStatusFilter()
+  const [modalTeacherId, setModalTeacherId] = useState<string | null>(null)
   const [toEnd, setToEnd] = useState<TeacherAssignment | null>(null)
 
   const search = useDebouncedValue(searchInput.trim(), 350)
 
   useEffect(() => {
     setPage(1)
-  }, [search, status, sort.key, sort.direction, pageSize, setPage])
+  }, [search, status, pageSize, setPage])
 
   const query = useQuery({
-    queryKey: ['teacher-assignments', { page, pageSize, search, status, sort }],
+    queryKey: ['teacher-assignments', 'grouped', { status }],
     queryFn: () =>
       listTeacherAssignments({
-        page,
-        pageSize,
-        search: search || undefined,
-        status: (status || undefined) as TeacherAssignmentStatus | undefined,
-        sortBy: sort.key,
-        sortOrder: sort.direction,
+        pageSize: LOOKUP_SIZE,
+        status: apiStatus as TeacherAssignmentStatus | undefined,
       }),
   })
   const teachersQuery = useQuery({
@@ -91,6 +96,30 @@ export function TeacherAssignmentsPage() {
     [classrooms],
   )
 
+  const rows = useMemo<TeacherRow[]>(() => {
+    const byTeacher = new Map<string, TeacherAssignment[]>()
+    for (const assignment of query.data?.data ?? []) {
+      byTeacher.set(assignment.teacherId, [...(byTeacher.get(assignment.teacherId) ?? []), assignment])
+    }
+    const term = search.toLowerCase()
+    return [...byTeacher.entries()]
+      .map(([teacherId, assignments]) => ({
+        teacherId,
+        teacherName: teacherNameById.get(teacherId) ?? 'Professor',
+        assignments: [...assignments].sort((a, b) =>
+          (classroomNameById.get(a.classroomId) ?? '').localeCompare(
+            classroomNameById.get(b.classroomId) ?? '',
+            'pt-BR',
+          ),
+        ),
+      }))
+      .filter((row) => !term || row.teacherName.toLowerCase().includes(term))
+      .sort((a, b) => a.teacherName.localeCompare(b.teacherName, 'pt-BR'))
+  }, [query.data, teacherNameById, classroomNameById, search])
+
+  const total = rows.length
+  const paginated = rows.slice((page - 1) * pageSize, (page - 1) * pageSize + pageSize)
+
   const invalidate = () => queryClient.invalidateQueries({ queryKey: ['teacher-assignments'] })
   const notifyError = (error: unknown, fallback: string) =>
     showToast({ message: error instanceof ApiError ? error.message : fallback, variant: 'error' })
@@ -126,67 +155,88 @@ export function TeacherAssignmentsPage() {
     }
   }
 
-  const items = query.data?.data ?? []
-  const total = query.data?.meta.total ?? 0
   const noPrerequisites =
     !teachersQuery.isLoading &&
     !classroomsQuery.isLoading &&
     (teacherOptions.length === 0 || classroomOptions.length === 0)
 
-  const columns: DataTableColumn<TeacherAssignment>[] = [
+  const columns: DataTableColumn<TeacherRow>[] = [
     {
       key: 'teacher',
       header: 'Professor',
-      render: (item) => (
-        <span className="inline-flex items-center gap-3">
-          <Avatar name={teacherNameById.get(item.teacherId) ?? '?'} size="sm" />
-          <span className="font-medium text-slate-dark">
-            {teacherNameById.get(item.teacherId) ?? 'Professor'}
-          </span>
-        </span>
+      render: (row) => (
+        <Link
+          to={`/team/${row.teacherId}`}
+          className="inline-flex items-center gap-3 font-medium text-slate-dark transition-colors hover:text-chalkboard"
+        >
+          <Avatar name={row.teacherName} size="sm" />
+          {row.teacherName}
+        </Link>
       ),
     },
     {
-      key: 'classroom',
-      header: 'Turma',
-      render: (item) => (
-        <span className="text-slate-mid">{classroomNameById.get(item.classroomId) ?? 'Turma'}</span>
-      ),
-    },
-    {
-      key: 'status',
-      header: 'Status',
-      sortKey: 'status',
-      render: (item) => (
-        <StatusDot
-          active={item.status === 'active'}
-          activeLabel="Ativa"
-          inactiveLabel="Encerrada"
-        />
+      key: 'classrooms',
+      header: 'Turmas',
+      render: (row) => (
+        <ul className="flex flex-wrap gap-2">
+          {row.assignments.map((assignment) => {
+            const classroomName = classroomNameById.get(assignment.classroomId) ?? 'Turma'
+            const isActive = assignment.status === 'active'
+            return (
+              <li
+                key={assignment.id}
+                className={cn(
+                  'inline-flex items-center gap-1 rounded-full border py-0.5 pr-1 pl-3 text-sm',
+                  isActive
+                    ? 'border-chalkboard-light bg-chalkboard-bg text-chalkboard'
+                    : 'border-chalk-dust bg-chalk text-slate-mid',
+                )}
+              >
+                {classroomName}
+                {!isActive && <span className="text-xs">(encerrada)</span>}
+                <button
+                  type="button"
+                  aria-label={
+                    isActive
+                      ? `Encerrar ${row.teacherName} em ${classroomName}`
+                      : `Reativar ${row.teacherName} em ${classroomName}`
+                  }
+                  disabled={statusMutation.isPending}
+                  onClick={() => (isActive ? setToEnd(assignment) : statusMutation.mutate(assignment))}
+                  className={cn(
+                    'flex h-6 w-6 cursor-pointer items-center justify-center rounded-full transition-colors',
+                    'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-chalkboard',
+                    isActive
+                      ? 'hover:bg-crayon-red-bg hover:text-crayon-red'
+                      : 'hover:bg-chalkboard-bg hover:text-chalkboard',
+                  )}
+                >
+                  {isActive ? (
+                    <HiOutlineXMark className="h-4 w-4" />
+                  ) : (
+                    <HiOutlineArrowPath className="h-4 w-4" />
+                  )}
+                </button>
+              </li>
+            )
+          })}
+        </ul>
       ),
     },
     {
       key: 'actions',
       header: '',
       className: 'text-right',
-      render: (item) => (
+      render: (row) => (
         <div className="flex justify-end">
           <Button
-            variant={item.status === 'active' ? 'danger' : 'primary'}
+            variant="secondary"
             size="sm"
-            leftIcon={
-              item.status === 'active' ? (
-                <HiOutlineArchiveBox className="h-4 w-4" />
-              ) : (
-                <HiOutlineArrowPath className="h-4 w-4" />
-              )
-            }
-            isLoading={statusMutation.isPending && statusMutation.variables?.id === item.id}
-            onClick={() =>
-              item.status === 'active' ? setToEnd(item) : statusMutation.mutate(item)
-            }
+            leftIcon={<HiOutlinePlus className="h-4 w-4" />}
+            onClick={() => setModalTeacherId(row.teacherId)}
+            disabled={classroomOptions.length === 0}
           >
-            {item.status === 'active' ? 'Encerrar' : 'Reativar'}
+            Adicionar turmas
           </Button>
         </div>
       ),
@@ -204,10 +254,11 @@ export function TeacherAssignmentsPage() {
           searchPlaceholder="Buscar professor…"
           statusValue={status}
           onStatusChange={setStatus}
+          statusOptions={statusFilterOptions({ active: 'Ativas', inactive: 'Encerradas', all: 'Todas' })}
           action={
             <Button
               leftIcon={<HiOutlinePlus className="h-4 w-4" />}
-              onClick={() => setModalOpen(true)}
+              onClick={() => setModalTeacherId('')}
               disabled={noPrerequisites}
             >
               Nova atribuição
@@ -231,17 +282,21 @@ export function TeacherAssignmentsPage() {
         ) : (
           <DataTable
             columns={columns}
-            items={items}
-            getRowKey={(item) => item.id}
+            items={paginated}
+            getRowKey={(row) => row.teacherId}
             isLoading={query.isLoading}
-            itemNoun="atribuição(ões)"
-            isFiltered={Boolean(search || status)}
+            itemNoun="professor(es)"
+            isFiltered={Boolean(search) || !statusIsDefault}
             emptyState={
               <EmptyState
                 icon={<HiOutlineLink />}
-                title={status ? 'Nenhuma atribuição encontrada' : 'Nenhuma atribuição'}
+                title={
+                  search || !statusIsDefault ? 'Nenhuma atribuição encontrada' : 'Nenhuma atribuição'
+                }
                 description={
-                  status ? 'Ajuste o filtro de status.' : 'Atribua um professor a uma turma.'
+                  search || !statusIsDefault
+                    ? 'Ajuste a busca ou o filtro de status.'
+                    : 'Atribua um professor às turmas dele.'
                 }
               />
             }
@@ -250,16 +305,18 @@ export function TeacherAssignmentsPage() {
             total={total}
             onPageChange={setPage}
             onPageSizeChange={setPageSize}
-            sort={sort}
-            onSortChange={toggleSort}
           />
         )}
 
         <TeacherAssignmentFormModal
-          isOpen={modalOpen}
-          onClose={() => setModalOpen(false)}
+          isOpen={modalTeacherId !== null}
+          onClose={() => setModalTeacherId(null)}
           onSubmit={handleSubmit}
-          teacherOptions={teacherOptions}
+          teacherOptions={
+            modalTeacherId
+              ? teacherOptions.filter((option) => option.value === modalTeacherId)
+              : teacherOptions
+          }
           classroomOptions={classroomOptions}
         />
 
@@ -271,8 +328,11 @@ export function TeacherAssignmentsPage() {
               <strong className="text-slate-dark">
                 {toEnd ? (teacherNameById.get(toEnd.teacherId) ?? 'O professor') : ''}
               </strong>{' '}
-              perderá o acesso a esta turma e aos registros dos alunos dela. Você pode reativar
-              a atribuição depois.
+              perderá o acesso à turma{' '}
+              <strong className="text-slate-dark">
+                {toEnd ? (classroomNameById.get(toEnd.classroomId) ?? '') : ''}
+              </strong>{' '}
+              e aos registros dos alunos dela. Você pode reativar a atribuição depois.
             </>
           }
           confirmLabel="Encerrar"
