@@ -115,7 +115,9 @@ describe('UsersPage', () => {
 
     await userEvent.click(screen.getByRole('button', { name: 'Nova conta' }))
     await userEvent.selectOptions(screen.getByLabelText('Perfil de acesso'), 'pedagogue')
-    expect(screen.getByText('O que o Pedagogo acessa')).toBeInTheDocument()
+    const accessToggle = screen.getByRole('button', { name: 'O que o Pedagogo acessa' })
+    expect(accessToggle).toHaveAttribute('aria-expanded', 'false')
+    await userEvent.click(accessToggle)
     expect(
       screen.getByText('Relatórios de todas as turmas: revisa, aprova ou devolve as entregas'),
     ).toBeInTheDocument()

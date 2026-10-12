@@ -1,5 +1,12 @@
-import { HiOutlineCheck, HiOutlineInformationCircle, HiOutlineNoSymbol } from 'react-icons/hi2'
+import { useState } from 'react'
+import {
+  HiOutlineCheck,
+  HiOutlineChevronDown,
+  HiOutlineInformationCircle,
+  HiOutlineNoSymbol,
+} from 'react-icons/hi2'
 import { Badge, Button, Modal } from '@/components/ui'
+import { cn } from '@/utils/cn'
 import {
   STAFF_ROLE_ACCESS,
   STAFF_ROLE_LABEL,
@@ -27,15 +34,33 @@ export function StaffRoleAccessList({ role }: { role: StaffRole }) {
   )
 }
 
-// Usado no formulário "Nova conta": mostra o perfil escolhido antes de criar.
+// Usado no formulário "Nova conta": fechado por padrão para o formulário não crescer; a pessoa abre e fecha.
 export function SelectedRoleAccess({ role }: { role: string }) {
+  const [isOpen, setIsOpen] = useState(false)
   if (!(role in STAFF_ROLE_ACCESS)) return null
+  const roleLabel = STAFF_ROLE_LABEL[role as StaffRole]
   return (
-    <div className="mb-3 rounded-lg border-soft border-chalk-dust bg-chalk p-3">
-      <p className="mb-2 text-sm font-medium text-slate-dark">
-        O que o {STAFF_ROLE_LABEL[role as StaffRole]} acessa
-      </p>
-      <StaffRoleAccessList role={role as StaffRole} />
+    <div className="mb-3 rounded-lg border-soft border-chalk-dust bg-chalk">
+      <button
+        type="button"
+        onClick={() => setIsOpen((open) => !open)}
+        aria-expanded={isOpen}
+        className="flex w-full cursor-pointer items-center justify-between gap-2 px-3 py-2 text-left text-sm font-medium text-slate-dark focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-chalkboard"
+      >
+        <span className="flex items-center gap-2">
+          <HiOutlineInformationCircle className="h-4 w-4 shrink-0 text-chalkboard" aria-hidden />
+          O que o {roleLabel} acessa
+        </span>
+        <HiOutlineChevronDown
+          className={cn('h-4 w-4 shrink-0 text-slate-mid transition-transform', isOpen && 'rotate-180')}
+          aria-hidden
+        />
+      </button>
+      {isOpen && (
+        <div className="border-t border-chalk-dust px-3 py-2">
+          <StaffRoleAccessList role={role as StaffRole} />
+        </div>
+      )}
     </div>
   )
 }
