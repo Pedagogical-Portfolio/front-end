@@ -8,6 +8,7 @@ import { AssessmentFillPage } from './AssessmentFillPage'
 import * as assessmentsService from '@/services/assessmentsService'
 import * as myClassroomsService from '@/services/myClassroomsService'
 import { useAuth } from '@/hooks/useAuth'
+import { ApiError } from '@/services/apiClient'
 import type { AcademicTerm, ClassroomAssessmentMatrix } from '@/services/assessmentsService'
 
 vi.mock('@/services/assessmentsService', async (importOriginal) => {
@@ -70,6 +71,7 @@ function renderPage(
         <MemoryRouter initialEntries={[initialPath]}>
           <Routes>
             <Route path="/my-classrooms/:classroomId/avaliacao/preencher" element={<AssessmentFillPage />} />
+            <Route path="/avaliacao/:studentId/relatorio" element={<p>Relatório oficial</p>} />
           </Routes>
         </MemoryRouter>
       </ToastProvider>
@@ -235,5 +237,49 @@ describe('AssessmentFillPage', () => {
     expect(queryClient.getQueryState(['official-report', 's-1'])?.isInvalidated).toBe(
       true,
     )
+  })
+
+  it('saves what was marked before opening the PDF report, so the report shows it', async () => {
+    vi.mocked(assessmentsService.saveAssessmentEntries).mockResolvedValue([{ id: 'e-1' }])
+
+    renderPage('/my-classrooms/c-1/avaliacao/preencher?studentId=s-2')
+    await screen.findByText('AÇÃO 1')
+
+    const cellGroup = screen.getByRole('group', { name: 'AÇÃO 1' })
+    await userEvent.click(within(cellGroup).getByRole('button', { name: 'PC' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Gerar relatório em PDF' }))
+
+    expect(await screen.findByText('Relatório oficial')).toBeInTheDocument()
+    expect(assessmentsService.saveAssessmentEntries).toHaveBeenCalledWith('c-1', {
+      termId: 't-1',
+      entries: [{ studentId: 's-2', actionId: 'a-1', situation: 'PC' }],
+    })
+  })
+
+  it('stays on the form with the reason when saving before the PDF fails', async () => {
+    vi.mocked(assessmentsService.saveAssessmentEntries).mockRejectedValue(
+      new ApiError(400, { code: 'VALIDATION_ERROR', message: '2ª Etapa ainda não começou.' }),
+    )
+
+    renderPage('/my-classrooms/c-1/avaliacao/preencher?studentId=s-2')
+    await screen.findByText('AÇÃO 1')
+
+    const cellGroup = screen.getByRole('group', { name: 'AÇÃO 1' })
+    await userEvent.click(within(cellGroup).getByRole('button', { name: 'C' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Gerar relatório em PDF' }))
+
+    expect(await screen.findByText('2ª Etapa ainda não começou.')).toBeInTheDocument()
+    expect(screen.queryByText('Relatório oficial')).not.toBeInTheDocument()
+    expect(screen.getByText('1 alteração(ões) não salva(s)')).toBeInTheDocument()
+  })
+
+  it('opens the PDF report right away when there is nothing to save', async () => {
+    renderPage('/my-classrooms/c-1/avaliacao/preencher?studentId=s-2')
+    await screen.findByText('AÇÃO 1')
+
+    await userEvent.click(screen.getByRole('button', { name: 'Gerar relatório em PDF' }))
+
+    expect(await screen.findByText('Relatório oficial')).toBeInTheDocument()
+    expect(assessmentsService.saveAssessmentEntries).not.toHaveBeenCalled()
   })
 })

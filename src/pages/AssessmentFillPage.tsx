@@ -139,7 +139,7 @@ export function AssessmentFillPage() {
     affectedStudentIds: string[],
     successMessage: (count: number) => string,
     onSuccess: () => void,
-  ) => {
+  ): Promise<boolean> => {
     setIsSaving(true)
     try {
       const result = await saveAssessmentEntries(classroomId, { termId, entries })
@@ -154,19 +154,21 @@ export function AssessmentFillPage() {
           }),
         ),
       ])
+      return true
     } catch (error) {
       showToast({
         message:
           error instanceof ApiError ? error.message : 'Não foi possível salvar.',
         variant: 'error',
       })
+      return false
     } finally {
       setIsSaving(false)
     }
   }
 
-  const save = async () => {
-    if (!matrix) return
+  const save = async (): Promise<boolean> => {
+    if (!matrix) return false
 
     if (isBatchMode) {
       const entries = Object.entries(batchPending)
@@ -174,14 +176,13 @@ export function AssessmentFillPage() {
         .flatMap(([actionId, situation]) =>
           batchStudentIds.map((student) => ({ studentId: student, actionId, situation })),
         )
-      if (entries.length === 0) return
-      await submitEntries(
+      if (entries.length === 0) return true
+      return submitEntries(
         entries,
         batchStudentIds,
         (count) => `${count} lançamento(s) salvo(s) para ${batchStudentIds.length} aluno(s).`,
         () => setBatchPending({}),
       )
-      return
     }
 
     // Desmarcar (apagar lançamento) não é coberto pelo endpoint; sinalizado abaixo.
@@ -191,14 +192,20 @@ export function AssessmentFillPage() {
         const [student, action] = key.split(':')
         return { studentId: student, actionId: action, situation }
       })
-    if (entries.length === 0) return
+    if (entries.length === 0) return true
     const affectedStudentIds = [...new Set(entries.map((entry) => entry.studentId))]
-    await submitEntries(
+    return submitEntries(
       entries,
       affectedStudentIds,
       (count) => `${count} lançamento(s) salvo(s).`,
       () => setPending({}),
     )
+  }
+
+  // Salva antes de abrir o relatório, senão o PDF sairia sem o que acabou de ser marcado.
+  const generateReport = async () => {
+    if (pendingCount > 0 && !(await save())) return
+    navigate(`/avaliacao/${studentId}/relatorio`)
   }
 
   const termOptions = useMemo(
@@ -462,7 +469,8 @@ export function AssessmentFillPage() {
                 <Button
                   variant="secondary"
                   leftIcon={<HiOutlineDocumentArrowDown className="h-4 w-4" />}
-                  onClick={() => navigate(`/avaliacao/${studentId}/relatorio`)}
+                  onClick={generateReport}
+                  disabled={isSaving}
                 >
                   Gerar relatório em PDF
                 </Button>
