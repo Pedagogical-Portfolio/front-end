@@ -1,5 +1,5 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { apiRequest, ApiError, SessionExpiredError } from './apiClient'
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
+import { apiRequest, ApiError, SessionExpiredError, wakeApi } from './apiClient'
 import * as tokenStorage from './token-storage'
 import { getMaintenanceModeSnapshot } from './maintenanceSignal'
 
@@ -91,5 +91,104 @@ describe('apiClient', () => {
       active: true,
       message: 'Voltamos às 15h.',
     })
+  })
+})
+
+describe('apiClient while the API is waking up or a request hangs', () => {
+  beforeEach(() => {
+    vi.useFakeTimers()
+  })
+
+  afterEach(() => {
+    vi.useRealTimers()
+  })
+
+  it('retries a read silently after a network failure', async () => {
+    mockedFetch
+      .mockRejectedValueOnce(new TypeError('Failed to fetch'))
+      .mockResolvedValueOnce(jsonResponse(200, { data: 'ok' }))
+
+    const read = apiRequest('/students')
+    await vi.advanceTimersByTimeAsync(2_000)
+
+    await expect(read).resolves.toBe('ok')
+    expect(mockedFetch).toHaveBeenCalledTimes(2)
+  })
+
+  it('retries a read silently while the hosting gateway answers 502', async () => {
+    mockedFetch
+      .mockResolvedValueOnce(jsonResponse(502, {}))
+      .mockResolvedValueOnce(jsonResponse(200, { data: 'ok' }))
+
+    const read = apiRequest('/students')
+    await vi.advanceTimersByTimeAsync(2_000)
+
+    await expect(read).resolves.toBe('ok')
+  })
+
+  it('gives up on a hung read and tries again', async () => {
+    mockedFetch
+      .mockImplementationOnce(
+        (_url: string, init: RequestInit) =>
+          new Promise((_resolve, reject) => {
+            init.signal?.addEventListener('abort', () => reject(new DOMException('', 'AbortError')))
+          }),
+      )
+      .mockResolvedValueOnce(jsonResponse(200, { data: 'ok' }))
+
+    const read = apiRequest('/students')
+    await vi.advanceTimersByTimeAsync(27_000)
+
+    await expect(read).resolves.toBe('ok')
+    expect(mockedFetch).toHaveBeenCalledTimes(2)
+  })
+
+  it('stops retrying a read after the last attempt', async () => {
+    mockedFetch.mockRejectedValue(new TypeError('Failed to fetch'))
+
+    const assertion = expect(apiRequest('/students')).rejects.toBeInstanceOf(TypeError)
+    await vi.advanceTimersByTimeAsync(10_000)
+    await assertion
+
+    expect(mockedFetch).toHaveBeenCalledTimes(3)
+  })
+
+  it('never resends a write, which could record it twice', async () => {
+    mockedFetch.mockRejectedValue(new TypeError('Failed to fetch'))
+
+    const assertion = expect(apiRequest('/students', { method: 'POST', body: {} })).rejects.toBeInstanceOf(
+      TypeError,
+    )
+    await vi.advanceTimersByTimeAsync(10_000)
+    await assertion
+
+    expect(mockedFetch).toHaveBeenCalledTimes(1)
+  })
+
+  it('holds a write until the API answers, then sends it once', async () => {
+    let answerHealth: (response: Response) => void = () => {}
+    mockedFetch
+      .mockImplementationOnce(() => new Promise((resolve) => (answerHealth = resolve)))
+      .mockResolvedValueOnce(jsonResponse(201, { data: 'created' }))
+
+    void wakeApi()
+    const write = apiRequest('/students', { method: 'POST', body: {} })
+    await vi.advanceTimersByTimeAsync(1_000)
+    expect(mockedFetch).toHaveBeenCalledTimes(1)
+
+    answerHealth(jsonResponse(200, {}))
+
+    await expect(write).resolves.toBe('created')
+    expect(mockedFetch).toHaveBeenCalledTimes(2)
+    expect(String(mockedFetch.mock.calls[0][0])).toContain('/health')
+  })
+
+  it('wakeApi never rejects, even if the API does not come back', async () => {
+    mockedFetch.mockRejectedValue(new TypeError('Failed to fetch'))
+
+    const wake = wakeApi()
+    await vi.advanceTimersByTimeAsync(120_000)
+
+    await expect(wake).resolves.toBeUndefined()
   })
 })

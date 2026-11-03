@@ -9,6 +9,13 @@ import { triggerMaintenanceMode } from './maintenanceSignal'
 
 const BASE_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:3000'
 
+const READ_TIMEOUT_MS = 25_000
+const READ_MAX_ATTEMPTS = 3
+const RETRY_DELAY_MS = 1_500
+const WAKE_TIMEOUT_MS = 90_000
+// Respostas do proxy da hospedagem enquanto a API religa; o 503 fica de fora porque é o modo de manutenção.
+const WAKING_GATEWAY_STATUSES = new Set([502, 504])
+
 export interface ApiErrorDetail {
   field: string
   issue: string
@@ -86,11 +93,80 @@ async function rawFetch(path: string, options: RequestOptions): Promise<Response
   })
 }
 
+function delay(milliseconds: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, milliseconds))
+}
+
+function isOffline(): boolean {
+  return typeof navigator !== 'undefined' && navigator.onLine === false
+}
+
+let wakePromise: Promise<void> | null = null
+
+async function pollHealthUntilAnswered(): Promise<void> {
+  const deadline = Date.now() + WAKE_TIMEOUT_MS
+  while (Date.now() < deadline && !isOffline()) {
+    const controller = new AbortController()
+    const timer = setTimeout(() => controller.abort(), READ_TIMEOUT_MS)
+    try {
+      const response = await fetch(`${BASE_URL}/health`, { signal: controller.signal })
+      if (response.ok) return
+    } catch {
+      // API ainda religando: tenta de novo até o prazo acabar.
+    } finally {
+      clearTimeout(timer)
+    }
+    await delay(RETRY_DELAY_MS)
+  }
+}
+
+// Nunca rejeita: a hospedagem gratuita desliga a API sem uso, e religar deve passar despercebido para quem usa.
+export function wakeApi(): Promise<void> {
+  wakePromise ??= pollHealthUntilAnswered().finally(() => {
+    wakePromise = null
+  })
+  return wakePromise
+}
+
+async function fetchReadOnce(path: string, options: RequestOptions): Promise<Response> {
+  const controller = new AbortController()
+  const timer = setTimeout(() => controller.abort(), READ_TIMEOUT_MS)
+  const abortFromCaller = () => controller.abort()
+  options.signal?.addEventListener('abort', abortFromCaller)
+  try {
+    return await rawFetch(path, { ...options, signal: controller.signal })
+  } finally {
+    clearTimeout(timer)
+    options.signal?.removeEventListener('abort', abortFromCaller)
+  }
+}
+
+// Só leitura repete sozinha: reenviar uma escrita cuja resposta se perdeu poderia gravar duas vezes.
+async function sendRead(path: string, options: RequestOptions): Promise<Response> {
+  for (let attempt = 1; ; attempt += 1) {
+    const canRetry = attempt < READ_MAX_ATTEMPTS && !isOffline()
+    try {
+      const response = await fetchReadOnce(path, options)
+      if (!canRetry || !WAKING_GATEWAY_STATUSES.has(response.status)) return response
+    } catch (error) {
+      if (!canRetry || options.signal?.aborted) throw error
+    }
+    await delay(RETRY_DELAY_MS)
+  }
+}
+
+async function send(path: string, options: RequestOptions): Promise<Response> {
+  if ((options.method ?? 'GET') === 'GET') return sendRead(path, options)
+  // Escrita não repete, então espera a API responder antes de sair.
+  if (wakePromise) await wakePromise
+  return rawFetch(path, options)
+}
+
 async function performRefresh(): Promise<TokenPair> {
   const refreshToken = getRefreshToken()
   if (!refreshToken) throw new SessionExpiredError()
 
-  const response = await rawFetch('/auth/refresh', {
+  const response = await send('/auth/refresh', {
     method: 'POST',
     body: { refreshToken },
     auth: false,
@@ -131,12 +207,12 @@ async function parseError(response: Response): Promise<ApiError> {
 }
 
 async function requestEnvelope<T>(path: string, options: RequestOptions): Promise<Envelope<T>> {
-  let response = await rawFetch(path, options)
+  let response = await send(path, options)
 
   const isAuthRoute = path.startsWith('/auth/')
   if (response.status === 401 && options.auth !== false && !isAuthRoute) {
     await refreshTokens() // lança SessionExpiredError se não renovar
-    response = await rawFetch(path, options)
+    response = await send(path, options)
   }
 
   if (!response.ok) {
@@ -164,11 +240,11 @@ export async function apiRequestPaginated<T>(
 }
 
 export async function apiDownload(path: string): Promise<Blob> {
-  let response = await rawFetch(path, {})
+  let response = await send(path, {})
 
   if (response.status === 401) {
     await refreshTokens()
-    response = await rawFetch(path, {})
+    response = await send(path, {})
   }
 
   if (!response.ok) {

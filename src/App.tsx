@@ -67,6 +67,7 @@ import { CalendarEventFormPage } from '@/pages/CalendarEventFormPage'
 import { DailyLogPage } from '@/pages/teacher/DailyLogPage'
 import { OfficialReportPage } from '@/pages/OfficialReportPage'
 import { AssessmentFillPage } from '@/pages/AssessmentFillPage'
+import { useApiKeepAlive } from '@/hooks/useApiKeepAlive'
 import { BulkOfficialReportPage } from '@/pages/BulkOfficialReportPage'
 import { InstitutionalIdentityPage } from '@/pages/coordinator/InstitutionalIdentityPage'
 
@@ -107,6 +108,7 @@ function CacheResetOnLogout() {
 }
 
 function App() {
+  useApiKeepAlive()
   // Checado antes de tudo: a manutenção troca a árvore inteira, em qualquer tela.
   const maintenance = useMaintenanceMode()
   if (maintenance.active) {
