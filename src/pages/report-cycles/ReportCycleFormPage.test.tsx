@@ -53,6 +53,17 @@ beforeEach(() => {
 })
 
 describe('ReportCycleFormPage', () => {
+  it('shows the load failure instead of a blank form that could overwrite the data', async () => {
+    vi.mocked(reportCyclesService.fetchReportCycle).mockRejectedValue(new Error('offline'))
+
+    renderAt('/report-cycles/cycle-1/editar')
+
+    expect(
+      await screen.findByText('Não foi possível carregar o relatório da etapa'),
+    ).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Salvar alterações' })).not.toBeInTheDocument()
+  })
+
   it('pre-fills the form with the existing cycle title and description', async () => {
     vi.mocked(reportCyclesService.fetchReportCycle).mockResolvedValue(makeCycle())
 
@@ -61,7 +72,7 @@ describe('ReportCycleFormPage', () => {
     expect(await screen.findByDisplayValue('1ª Etapa')).toBeInTheDocument()
     expect(screen.getByDisplayValue('Orientações')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Salvar alterações' })).toBeInTheDocument()
-    expect(screen.queryByLabelText('Ciclo letivo')).not.toBeInTheDocument()
+    expect(screen.queryByLabelText('Ano letivo')).not.toBeInTheDocument()
     expect(screen.queryByLabelText('Início')).not.toBeInTheDocument()
     expect(screen.queryByLabelText('Prazo final')).not.toBeInTheDocument()
   })

@@ -17,7 +17,7 @@ vi.mock('@/services/authService', async (importOriginal) => ({
 
 const refreshSession = vi.fn()
 
-function renderAs(role: 'coordinator' | 'teacher') {
+function renderAs(role: 'coordinator' | 'teacher', { profileFails = false } = {}) {
   const serverProfile = {
     userId: 'u-1',
     role,
@@ -27,7 +27,11 @@ function renderAs(role: 'coordinator' | 'teacher') {
     email: 'ana@escola.dev',
     phone: '(11) 98765-4321',
   }
-  vi.mocked(authService.fetchCurrentUser).mockResolvedValue(serverProfile)
+  if (profileFails) {
+    vi.mocked(authService.fetchCurrentUser).mockRejectedValue(new Error('offline'))
+  } else {
+    vi.mocked(authService.fetchCurrentUser).mockResolvedValue(serverProfile)
+  }
   vi.mocked(useAuth).mockReturnValue({
     status: 'authenticated',
     // Sessão do login, antiga: sem e-mail nem telefone. A página precisa mostrar os do servidor.
@@ -53,6 +57,13 @@ beforeEach(() => {
 })
 
 describe('MyProfilePage', () => {
+  it('shows the load failure instead of an empty form', async () => {
+    renderAs('teacher', { profileFails: true })
+
+    expect(await screen.findByText('Não foi possível carregar seus dados')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Salvar dados' })).not.toBeInTheDocument()
+  })
+
   it('saves the own name and phone and refreshes the signed-in user', async () => {
     vi.mocked(authService.updateOwnProfile).mockResolvedValue({
       userId: 'u-1',

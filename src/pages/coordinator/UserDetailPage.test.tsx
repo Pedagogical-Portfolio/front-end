@@ -77,6 +77,34 @@ beforeEach(() => {
 })
 
 describe('UserDetailPage', () => {
+  it('does not claim the account is missing when the staff lists failed to load', async () => {
+    vi.mocked(teachersService.listTeachers).mockRejectedValue(new Error('offline'))
+    vi.mocked(pedagoguesService.listPedagogues).mockResolvedValue({
+      data: [],
+      meta: { page: 1, pageSize: 100, total: 0 },
+    })
+
+    renderAt()
+
+    expect(await screen.findByText('Não foi possível carregar a conta')).toBeInTheDocument()
+    expect(screen.queryByText('Conta não encontrada')).not.toBeInTheDocument()
+  })
+
+  it('still says the account is missing when the lists load without it', async () => {
+    vi.mocked(teachersService.listTeachers).mockResolvedValue({
+      data: [],
+      meta: { page: 1, pageSize: 100, total: 0 },
+    })
+    vi.mocked(pedagoguesService.listPedagogues).mockResolvedValue({
+      data: [],
+      meta: { page: 1, pageSize: 100, total: 0 },
+    })
+
+    renderAt()
+
+    expect(await screen.findByText('Conta não encontrada')).toBeInTheDocument()
+  })
+
   it('saves the account data on its own, without touching the access profile', async () => {
     vi.mocked(teachersService.listTeachers).mockResolvedValue({
       data: [TEACHER],
@@ -282,7 +310,7 @@ describe('UserDetailPage', () => {
     expect(screen.getByText('Dados da conta')).toBeInTheDocument()
     expect(screen.getByText('Perfil de acesso')).toBeInTheDocument()
     expect(screen.getByText(/O Diretor não recebe turmas/)).toBeInTheDocument()
-    expect(screen.getByText('Altera, encerra ou cancela os ciclos de relatório')).toBeInTheDocument()
+    expect(screen.getByText('Altera, encerra ou cancela as entregas de cada etapa')).toBeInTheDocument()
     expect(screen.queryByText('Turmas do professor')).not.toBeInTheDocument()
   })
 

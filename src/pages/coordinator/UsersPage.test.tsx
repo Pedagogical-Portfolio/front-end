@@ -55,6 +55,27 @@ beforeEach(() => {
 })
 
 describe('UsersPage', () => {
+  it('shows a load failure instead of claiming the school has no accounts, and retries', async () => {
+    vi.mocked(teachersService.listTeachers).mockRejectedValue(new Error('offline'))
+    vi.mocked(pedagoguesService.listPedagogues).mockResolvedValue({
+      data: [],
+      meta: { page: 1, pageSize: 100, total: 0 },
+    })
+
+    renderPage()
+
+    expect(await screen.findByText('Não foi possível carregar a equipe')).toBeInTheDocument()
+    expect(screen.queryByText(/Nenhuma conta/)).not.toBeInTheDocument()
+
+    vi.mocked(teachersService.listTeachers).mockResolvedValue({
+      data: [TEACHER],
+      meta: { page: 1, pageSize: 100, total: 1 },
+    })
+    await userEvent.click(screen.getByRole('button', { name: 'Tentar de novo' }))
+
+    expect(await screen.findByText('Prof. Ana')).toBeInTheDocument()
+  })
+
   it('lists teachers and pedagogues merged in a single table', async () => {
     vi.mocked(teachersService.listTeachers).mockResolvedValue({
       data: [TEACHER],
@@ -233,7 +254,7 @@ describe('UsersPage', () => {
 
     const dialog = await screen.findByRole('dialog', { name: 'O que cada perfil acessa' })
     expect(dialog).toHaveTextContent('Não vê alunos de outras turmas')
-    expect(dialog).toHaveTextContent('Altera, encerra ou cancela os ciclos de relatório')
+    expect(dialog).toHaveTextContent('Altera, encerra ou cancela as entregas de cada etapa')
     expect(dialog).toHaveTextContent('Contas de Coordenador são criadas pelo Suporte')
 
     await userEvent.click(screen.getByRole('button', { name: 'Entendi' }))

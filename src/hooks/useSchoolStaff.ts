@@ -8,7 +8,15 @@ import type { StaffMember } from '@/services/staffService'
 const LOOKUP_SIZE = 100
 
 // Junta as listas por perfil no cliente: um endpoint que misture perfis seria risco desnecessário.
-export function useSchoolStaff(): { members: StaffMember[]; isLoading: boolean } {
+export interface SchoolStaff {
+  members: StaffMember[]
+  isLoading: boolean
+  isError: boolean
+  error: unknown
+  refetch: () => void
+}
+
+export function useSchoolStaff(): SchoolStaff {
   const [teachersQuery, pedagoguesQuery, principalsQuery] = useQueries({
     queries: [
       { queryKey: ['teachers', 'lookup'], queryFn: () => listTeachers({ pageSize: LOOKUP_SIZE }) },
@@ -38,8 +46,19 @@ export function useSchoolStaff(): { members: StaffMember[]; isLoading: boolean }
     [teachersQuery.data, pedagoguesQuery.data, principalsQuery.data],
   )
 
+  const queries = [teachersQuery, pedagoguesQuery, principalsQuery]
+  // Lista já em cache continua valendo se só a atualização falhar.
+  const failedQuery = queries.find((query) => query.isError && !query.data)
+
   return {
     members,
     isLoading: teachersQuery.isLoading || pedagoguesQuery.isLoading || principalsQuery.isLoading,
+    isError: Boolean(failedQuery),
+    error: failedQuery?.error ?? null,
+    refetch: () => {
+      for (const query of queries) {
+        if (query.isError) void query.refetch()
+      }
+    },
   }
 }

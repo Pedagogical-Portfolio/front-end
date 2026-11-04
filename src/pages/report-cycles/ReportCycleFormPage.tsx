@@ -4,7 +4,8 @@ import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Button, Input, PencilLoader, Textarea } from '@/components/ui'
+import { HiOutlineClipboardDocumentCheck } from 'react-icons/hi2'
+import { Button, EmptyState, Input, PencilLoader, Textarea } from '@/components/ui'
 import { Breadcrumb, PageContainer, PageHeader, PageTransition } from '@/components/layout'
 import { useToast } from '@/hooks/useToast'
 import { confirmDiscard, useUnsavedChangesGuard } from '@/hooks/useUnsavedChangesGuard'
@@ -50,7 +51,7 @@ export function ReportCycleFormPage() {
   const updateMutation = useMutation({
     mutationFn: (values: FormValues) => updateReportCycle(cycleId, values),
     onSuccess: (cycle) => {
-      showToast({ message: 'Ciclo de relatório atualizado.', variant: 'success' })
+      showToast({ message: 'Relatório da etapa atualizado.', variant: 'success' })
       queryClient.invalidateQueries({ queryKey: ['report-cycles'] })
       queryClient.invalidateQueries({ queryKey: ['report-cycles', cycleId] })
       navigate(`/report-cycles/${cycle.id}`)
@@ -58,7 +59,7 @@ export function ReportCycleFormPage() {
     onError: (error) =>
       showToast({
         message:
-          error instanceof ApiError ? error.message : 'Não foi possível atualizar o ciclo.',
+          error instanceof ApiError ? error.message : 'Não foi possível atualizar o relatório da etapa.',
         variant: 'error',
       }),
   })
@@ -70,8 +71,25 @@ export function ReportCycleFormPage() {
     return (
       <PageContainer width="narrow">
         <div className="flex justify-center py-10">
-          <PencilLoader label="Carregando ciclo" />
+          <PencilLoader label="Carregando a etapa" />
         </div>
+      </PageContainer>
+    )
+  }
+
+  if (cycleQuery.isError && !cycleQuery.data) {
+    return (
+      <PageContainer width="narrow">
+        <EmptyState
+          icon={<HiOutlineClipboardDocumentCheck />}
+          title="Não foi possível carregar o relatório da etapa"
+          description={cycleQuery.error instanceof ApiError ? cycleQuery.error.message : undefined}
+          action={
+            <Button size="sm" onClick={() => void cycleQuery.refetch()}>
+              Tentar de novo
+            </Button>
+          }
+        />
       </PageContainer>
     )
   }
@@ -82,12 +100,12 @@ export function ReportCycleFormPage() {
         <Breadcrumb
           items={[
             { label: 'Relatórios', to: '/report-cycles' },
-            { label: 'Editar ciclo' },
+            { label: 'Editar relatório da etapa' },
           ]}
         />
 
         <PageHeader
-          title="Editar ciclo de relatório"
+          title="Editar relatório da etapa"
           subtitle="Só título e descrição — as datas vêm da Etapa de origem e só mudam editando o ano letivo."
         />
 

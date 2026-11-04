@@ -4,8 +4,8 @@ import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
-import { HiOutlineKey } from 'react-icons/hi2'
-import { Badge, Button, Card, Input, PencilLoader } from '@/components/ui'
+import { HiOutlineKey, HiOutlineUserCircle } from 'react-icons/hi2'
+import { Badge, Button, Card, EmptyState, Input, PencilLoader } from '@/components/ui'
 import { PageContainer, PageHeader, PageTransition } from '@/components/layout'
 import { useAuth } from '@/hooks/useAuth'
 import { useToast } from '@/hooks/useToast'
@@ -73,6 +73,23 @@ export function MyProfilePage() {
         <div className="flex justify-center py-10">
           <PencilLoader label="Carregando seus dados" />
         </div>
+      </PageContainer>
+    )
+  }
+
+  if (profileQuery.isError && !profileQuery.data) {
+    return (
+      <PageContainer width="narrow">
+        <EmptyState
+          icon={<HiOutlineUserCircle />}
+          title="Não foi possível carregar seus dados"
+          description={profileQuery.error instanceof ApiError ? profileQuery.error.message : undefined}
+          action={
+            <Button size="sm" onClick={() => void profileQuery.refetch()}>
+              Tentar de novo
+            </Button>
+          }
+        />
       </PageContainer>
     )
   }

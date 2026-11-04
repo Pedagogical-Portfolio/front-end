@@ -98,6 +98,18 @@ beforeEach(() => {
   })
 })
 
+describe('CalendarEventFormPage — load failure', () => {
+  it('shows the failure instead of a blank form that could overwrite the event', async () => {
+    mockAuth('coordinator')
+    vi.mocked(calendarEventsService.fetchCalendarEvent).mockRejectedValue(new Error('offline'))
+
+    renderAt('/calendario/event-1/editar')
+
+    expect(await screen.findByText('Não foi possível carregar o evento')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Salvar alterações' })).not.toBeInTheDocument()
+  })
+})
+
 describe('CalendarEventFormPage — coordinator/principal', () => {
   it('shows category and audience pickers and creates a school-wide event', async () => {
     mockAuth('coordinator', 'coordinator-1')

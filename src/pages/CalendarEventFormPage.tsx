@@ -4,9 +4,11 @@ import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { HiOutlineCalendarDays } from 'react-icons/hi2'
 import {
   Button,
   Checkbox,
+  EmptyState,
   Input,
   MultiSelect,
   PencilLoader,
@@ -218,6 +220,23 @@ export function CalendarEventFormPage() {
     )
   }
 
+  if (eventQuery.isError && !eventQuery.data) {
+    return (
+      <PageContainer width="narrow">
+        <EmptyState
+          icon={<HiOutlineCalendarDays />}
+          title="Não foi possível carregar o evento"
+          description={eventQuery.error instanceof ApiError ? eventQuery.error.message : undefined}
+          action={
+            <Button size="sm" onClick={() => void eventQuery.refetch()}>
+              Tentar de novo
+            </Button>
+          }
+        />
+      </PageContainer>
+    )
+  }
+
   return (
     <PageTransition>
       <PageContainer width="narrow">
@@ -239,8 +258,8 @@ export function CalendarEventFormPage() {
 
         {isSystemGenerated ? (
           <p className="rounded-lg border-soft border-chalk-dust bg-chalk px-4 py-3 text-sm text-slate-mid">
-            Este evento foi gerado automaticamente e não pode ser editado por aqui — altere o
-            Ciclo de Relatório ou o Ciclo Letivo de origem.
+            Este evento foi gerado automaticamente e não pode ser editado por aqui — altere em
+            Relatórios ou em Anos letivos.
           </p>
         ) : (
           <form onSubmit={submit} noValidate className="flex flex-col gap-1">

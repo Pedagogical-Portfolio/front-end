@@ -7,11 +7,13 @@ import {
   HiOutlineInformationCircle,
   HiOutlinePencilSquare,
   HiOutlinePlus,
+  HiOutlineUserGroup,
 } from 'react-icons/hi2'
 import {
   Avatar,
   Badge,
   Button,
+  EmptyState,
   ConfirmDialog,
   CreateAccountModal,
   Select,
@@ -66,7 +68,7 @@ export function UsersPage() {
     setPage(1)
   }, [search, role, status, sort.key, sort.direction, pageSize, setPage])
 
-  const { members: allUsers, isLoading } = useSchoolStaff()
+  const { members: allUsers, isLoading, isError, error, refetch } = useSchoolStaff()
 
   const filtered = useMemo(() => {
     const term = search.toLowerCase()
@@ -208,7 +210,7 @@ export function UsersPage() {
     <PageTransition>
       <PageContainer width="wide">
         <ListToolbar
-          title="Equipe da escola"
+          title="Equipe"
           subtitle="Crie aqui as contas de Professor, Pedagogo e Diretor. Cada perfil vê partes diferentes do sistema."
           searchValue={searchInput}
           onSearchChange={setSearchInput}
@@ -242,28 +244,41 @@ export function UsersPage() {
           }
         />
 
-        <DataTable
-          columns={columns}
-          items={paginated}
-          getRowKey={(item) => item.id}
-          isLoading={isLoading}
-          itemNoun="conta(s)"
-          isFiltered={isFiltered}
-          emptyState={
-            <div className="text-center text-sm text-slate-mid">
-              {isFiltered
-                ? 'Nenhuma conta encontrada.'
-                : 'Nenhuma conta ainda. Use "Nova conta" para criar a primeira.'}
-            </div>
-          }
-          page={page}
-          pageSize={pageSize}
-          total={total}
-          onPageChange={setPage}
-          onPageSizeChange={setPageSize}
-          sort={sort}
-          onSortChange={toggleSort}
-        />
+        {isError ? (
+          <EmptyState
+            icon={<HiOutlineUserGroup />}
+            title="Não foi possível carregar a equipe"
+            description={error instanceof ApiError ? error.message : undefined}
+            action={
+              <Button size="sm" onClick={refetch}>
+                Tentar de novo
+              </Button>
+            }
+          />
+        ) : (
+          <DataTable
+            columns={columns}
+            items={paginated}
+            getRowKey={(item) => item.id}
+            isLoading={isLoading}
+            itemNoun="conta(s)"
+            isFiltered={isFiltered}
+            emptyState={
+              <div className="text-center text-sm text-slate-mid">
+                {isFiltered
+                  ? 'Nenhuma conta encontrada.'
+                  : 'Nenhuma conta ainda. Use "Nova conta" para criar a primeira.'}
+              </div>
+            }
+            page={page}
+            pageSize={pageSize}
+            total={total}
+            onPageChange={setPage}
+            onPageSizeChange={setPageSize}
+            sort={sort}
+            onSortChange={toggleSort}
+          />
+        )}
 
         <StaffRoleAccessModal isOpen={accessInfoOpen} onClose={() => setAccessInfoOpen(false)} />
 

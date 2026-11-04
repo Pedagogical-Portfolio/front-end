@@ -26,7 +26,7 @@ import {
   StatusDot,
   PasswordResetDialog,
 } from '@/components/ui'
-import { Breadcrumb, PageContainer, PageTransition } from '@/components/layout'
+import { Breadcrumb, PageContainer, PageHeader, PageTransition } from '@/components/layout'
 import { DataTable, type DataTableColumn } from '@/components/data/DataTable'
 import { ListToolbar } from '@/components/data/ListToolbar'
 import { useToast } from '@/hooks/useToast'
@@ -79,7 +79,7 @@ export function UserDetailPage() {
   const [selectedRole, setSelectedRole] = useState<StaffRole>('teacher')
   const [roleBlockError, setRoleBlockError] = useState<string | null>(null)
 
-  const { members, isLoading } = useSchoolStaff()
+  const { members, isLoading, isError, error, refetch } = useSchoolStaff()
   const user = useMemo(() => members.find((member) => member.id === userId), [members, userId])
 
   const {
@@ -162,6 +162,24 @@ export function UserDetailPage() {
     )
   }
 
+  // Sem a lista não dá para saber se a conta existe: não dizer "não encontrada" por engano.
+  if (!user && isError) {
+    return (
+      <PageContainer width="wide">
+        <EmptyState
+          icon={<HiOutlineUserGroup />}
+          title="Não foi possível carregar a conta"
+          description={error instanceof ApiError ? error.message : undefined}
+          action={
+            <Button size="sm" onClick={refetch}>
+              Tentar de novo
+            </Button>
+          }
+        />
+      </PageContainer>
+    )
+  }
+
   if (!user) {
     return (
       <PageContainer width="wide">
@@ -183,49 +201,47 @@ export function UserDetailPage() {
       <PageContainer width="wide">
         <Breadcrumb items={[{ label: 'Equipe', to: '/team' }, { label: user.name }]} />
 
-        <header className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-          <div className="flex items-center gap-3">
-            <Avatar name={user.name} size="lg" />
-            <div>
-              <h1 className="text-title font-medium text-slate-dark">{user.name}</h1>
-              <div className="mt-1 flex flex-wrap items-center gap-2 text-sm text-slate-mid">
-                <Badge variant="tag">{STAFF_ROLE_LABEL[user.role]}</Badge>
-                <StatusDot
-                  active={user.status === 'active'}
-                  activeLabel="Ativo"
-                  inactiveLabel="Inativo"
-                />
-              </div>
-            </div>
-          </div>
-          <div className="flex gap-2">
-            <Button
-              variant="secondary"
-              size="sm"
-              leftIcon={<HiOutlineKey className="h-4 w-4" />}
-              onClick={() => setResettingPassword(true)}
-            >
-              Redefinir senha
-            </Button>
-            <Button
-              variant={user.status === 'active' ? 'danger' : 'primary'}
-              size="sm"
-              leftIcon={
-                user.status === 'active' ? (
-                  <HiOutlineArchiveBox className="h-4 w-4" />
-                ) : (
-                  <HiOutlineArrowPath className="h-4 w-4" />
-                )
-              }
-              isLoading={statusMutation.isPending}
-              onClick={() =>
-                user.status === 'active' ? setToDeactivate(true) : statusMutation.mutate()
-              }
-            >
-              {user.status === 'active' ? 'Inativar' : 'Reativar'}
-            </Button>
-          </div>
-        </header>
+        <PageHeader
+          leading={<Avatar name={user.name} size="lg" />}
+          title={user.name}
+          subtitle={
+            <span className="mt-1 flex flex-wrap items-center gap-2">
+              <Badge variant="tag">{STAFF_ROLE_LABEL[user.role]}</Badge>
+              <StatusDot
+                active={user.status === 'active'}
+                activeLabel="Ativo"
+                inactiveLabel="Inativo"
+              />
+            </span>
+          }
+          actions={
+            <>
+              <Button
+                variant="secondary"
+                leftIcon={<HiOutlineKey className="h-4 w-4" />}
+                onClick={() => setResettingPassword(true)}
+              >
+                Redefinir senha
+              </Button>
+              <Button
+                variant={user.status === 'active' ? 'danger' : 'primary'}
+                leftIcon={
+                  user.status === 'active' ? (
+                    <HiOutlineArchiveBox className="h-4 w-4" />
+                  ) : (
+                    <HiOutlineArrowPath className="h-4 w-4" />
+                  )
+                }
+                isLoading={statusMutation.isPending}
+                onClick={() =>
+                  user.status === 'active' ? setToDeactivate(true) : statusMutation.mutate()
+                }
+              >
+                {user.status === 'active' ? 'Inativar' : 'Reativar'}
+              </Button>
+            </>
+          }
+        />
 
         <div className="mb-6 grid gap-4 lg:grid-cols-2">
           <Card>
