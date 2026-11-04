@@ -140,7 +140,9 @@ function App() {
                   </RequireAuth>
                 }
               />
-              <Route path="/dev/components" element={<ComponentShowcasePage />} />
+              {import.meta.env.DEV && (
+                <Route path="/dev/components" element={<ComponentShowcasePage />} />
+              )}
               <Route
                 element={
                   <RequireAuth>
