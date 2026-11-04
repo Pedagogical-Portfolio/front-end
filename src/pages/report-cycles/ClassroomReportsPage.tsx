@@ -189,7 +189,7 @@ export function ClassroomReportsPage() {
                             <div className="flex flex-wrap items-center justify-between gap-2">
                               <div>
                                 <p className="flex items-center gap-2 font-medium text-slate-dark">
-                                  {cycle?.title ?? 'Ciclo de relatório'}
+                                  {cycle?.title ?? 'Etapa'}
                                   <Badge variant="tag">
                                     {REPORT_SUBMISSION_TYPE_LABELS[submission.type]}
                                   </Badge>

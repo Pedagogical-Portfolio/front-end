@@ -240,7 +240,7 @@ export function TeacherAssignmentsPage() {
             onClick={() => setModalTeacherId(row.teacherId)}
             disabled={classroomOptions.length === 0}
           >
-            Adicionar turmas
+            Atribuir turma
           </Button>
         </div>
       ),
@@ -265,7 +265,7 @@ export function TeacherAssignmentsPage() {
               onClick={() => setModalTeacherId('')}
               disabled={noPrerequisites || allClassroomsTaken}
             >
-              Nova atribuição
+              Atribuir turma
             </Button>
           }
         />

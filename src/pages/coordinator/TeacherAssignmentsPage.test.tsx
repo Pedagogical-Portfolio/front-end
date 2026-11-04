@@ -99,7 +99,7 @@ describe('TeacherAssignmentsPage', () => {
     expect(
       await screen.findByText('É preciso ter professores e turmas ativos para atribuir.'),
     ).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Nova atribuição' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Atribuir turma' })).toBeDisabled()
   })
 
   it('shows one row per teacher with all their classrooms, asking only active ones by default', async () => {

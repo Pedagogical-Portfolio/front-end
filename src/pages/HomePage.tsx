@@ -254,7 +254,7 @@ function TeacherHome() {
           to="/meus-relatorios"
           icon={<HiOutlineClipboardDocumentCheck />}
           title="Meus relatórios"
-          description="Entregas de ciclo por turma"
+          description="Entregas por etapa e turma"
           badge={
             awaitingMyAction > 0 ? <Badge variant="highlight">{awaitingMyAction}</Badge> : undefined
           }
@@ -447,7 +447,7 @@ function CoordinatorHome() {
         to="/report-cycles/turmas"
         icon={<HiOutlineClipboardDocumentCheck />}
         title="Relatórios"
-        description="Entregas dos professores, por turma e por ciclo"
+        description="Entregas dos professores, por turma e por etapa"
         badge={
           statsQuery.data && statsQuery.data.awaitingReview > 0 ? (
             <Badge variant="highlight">{statsQuery.data.awaitingReview}</Badge>
@@ -504,7 +504,7 @@ function PrincipalHome() {
           to="/report-cycles/turmas"
           icon={<HiOutlineClipboardDocumentCheck />}
           title="Relatórios"
-          description="Acompanhar as entregas, por turma e por ciclo"
+          description="Acompanhar as entregas, por turma e por etapa"
           badge={
             statsQuery.data?.deliveryRate != null ? (
               <Badge variant="success">{statsQuery.data.deliveryRate}% entregue</Badge>

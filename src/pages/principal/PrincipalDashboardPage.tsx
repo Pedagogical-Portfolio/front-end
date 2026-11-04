@@ -148,19 +148,19 @@ export function PrincipalDashboardPage() {
         <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
           <MetricCard
             title="Entrega de relatórios"
-            subtitle="Entregues, pendentes e atrasados por ciclo"
+            subtitle="Entregues, pendentes e atrasados por etapa"
             isLoading={reportCyclesQuery.isLoading || deliveryQuery.isLoading}
             isError={deliveryQuery.isError}
             errorMessage={errorMessageOf(deliveryQuery.error)}
             isEmpty={!effectiveCycleId || delivery.length === 0}
-            emptyMessage="Nenhum ciclo de relatório criado ainda."
+            emptyMessage="Nenhuma etapa com relatório ainda."
             icon={<HiOutlineClipboardDocumentCheck />}
             headerExtra={
               <div className="flex gap-2">
                 <Select
                   bare
                   size="sm"
-                  aria-label="Ciclo de relatório"
+                  aria-label="Etapa"
                   className="w-auto"
                   options={cycleOptions}
                   value={effectiveCycleId}
@@ -208,10 +208,10 @@ export function PrincipalDashboardPage() {
                 {lateDeliveryCount > 0 ? (
                   <>
                     <strong className="font-medium text-slate-dark">{lateDeliveryCount}</strong>{' '}
-                    entrega(s) atrasada(s) neste ciclo.
+                    entrega(s) atrasada(s) nesta etapa.
                   </>
                 ) : (
-                  'Nenhuma entrega atrasada neste ciclo.'
+                  'Nenhuma entrega atrasada nesta etapa.'
                 )}
               </ChartInsight>
             )}

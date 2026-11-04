@@ -62,7 +62,7 @@ export const STAFF_ROLE_ACCESS: Record<StaffRole, StaffRoleAccess> = {
   principal: {
     can: [
       'Relatórios de todas as turmas: acompanha, aprova ou devolve as entregas',
-      'Altera, encerra ou cancela os ciclos de relatório',
+      'Altera, encerra ou cancela as entregas de cada etapa',
       'Indicadores de entrega por turma e por professor, sem nome de aluno',
       'Calendário da escola; cria eventos como festas e reuniões',
     ],

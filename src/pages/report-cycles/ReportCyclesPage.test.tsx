@@ -66,6 +66,6 @@ describe('ReportCyclesPage', () => {
     renderPage()
 
     expect(await screen.findByText('1ª Etapa')).toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: /novo ciclo/i })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /nova etapa/i })).not.toBeInTheDocument()
   })
 })

@@ -22,7 +22,7 @@ export function ProfilePage() {
     <PageTransition>
       <PageContainer>
         <PageHeader isMenuPage
-          title="Meu perfil"
+          title="Perfil"
           subtitle="Seus dados e os alunos vinculados."
         />
 

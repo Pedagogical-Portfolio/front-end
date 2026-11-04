@@ -72,7 +72,7 @@ export function ReportCyclesPage() {
   const columns: DataTableColumn<ReportCycle>[] = [
     {
       key: 'title',
-      header: 'Ciclo',
+      header: 'Etapa',
       sortKey: 'title',
       render: (item) => (
         <div>
@@ -122,14 +122,14 @@ export function ReportCyclesPage() {
       <PageContainer width="wide">
         <PageHeader isMenuPage
           title="Relatórios"
-          subtitle="Cada etapa do ano letivo gera um ciclo, com o prazo de entrega dos professores."
+          subtitle="Cada etapa do ano letivo tem um prazo de entrega dos relatórios dos professores."
         />
 
         <ReportsTabs active="cycles" />
 
         <ListToolbar
           isSection
-          title="Ciclos"
+          title="Etapas"
           subtitle="Prazos de entrega por etapa."
           statusValue={status}
           onStatusChange={setStatus}
@@ -139,7 +139,7 @@ export function ReportCyclesPage() {
         {query.isError ? (
           <EmptyState
             icon={<HiOutlineClipboardDocumentCheck />}
-            title="Não foi possível carregar os ciclos"
+            title="Não foi possível carregar as etapas"
             description={query.error instanceof ApiError ? query.error.message : undefined}
             action={<Button size="sm" onClick={() => query.refetch()}>Tentar de novo</Button>}
           />
@@ -149,16 +149,16 @@ export function ReportCyclesPage() {
             items={items}
             getRowKey={(item) => item.id}
             isLoading={query.isLoading}
-            itemNoun="ciclo(s)"
+            itemNoun="etapa(s)"
             isFiltered={Boolean(status)}
             emptyState={
               <EmptyState
                 icon={<HiOutlineClipboardDocumentCheck />}
-                title={status ? 'Nenhum ciclo encontrado' : 'Nenhum ciclo ainda'}
+                title={status ? 'Nenhuma etapa encontrada' : 'Nenhuma etapa ainda'}
                 description={
                   status
                     ? 'Ajuste o filtro de status.'
-                    : 'O ciclo de relatório nasce sozinho junto com cada Etapa do ano letivo. Crie (ou confira) o ano letivo e suas etapas para os ciclos de relatório aparecerem aqui.'
+                    : 'O prazo de entrega nasce sozinho junto com cada etapa do ano letivo. Crie (ou confira) o ano letivo e suas etapas para elas aparecerem aqui.'
                 }
               />
             }

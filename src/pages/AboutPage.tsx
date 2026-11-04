@@ -40,7 +40,7 @@ const ROLE_ROWS: RoleRow[] = [
   {
     role: 'Diretor',
     read: 'Visão institucional consolidada (nunca conteúdo pedagógico individual)',
-    write: 'Cria ciclos de relatório e acompanha entregas',
+    write: 'Acompanha e encerra as entregas de relatório de cada etapa',
   },
   {
     role: 'Suporte',

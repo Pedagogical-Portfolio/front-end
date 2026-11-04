@@ -3,7 +3,7 @@ import { Tabs } from '@/components/ui'
 
 const REPORT_VIEWS = [
   { key: 'classrooms', label: 'Por turma', path: '/report-cycles/turmas' },
-  { key: 'cycles', label: 'Por ciclo', path: '/report-cycles' },
+  { key: 'cycles', label: 'Por etapa', path: '/report-cycles' },
 ] as const
 
 export type ReportsView = (typeof REPORT_VIEWS)[number]['key']

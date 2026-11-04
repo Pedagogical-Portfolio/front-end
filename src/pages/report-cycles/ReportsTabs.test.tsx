@@ -16,7 +16,7 @@ describe('ReportsTabs', () => {
     )
 
     expect(screen.getByRole('tab', { name: 'Por turma' })).toHaveAttribute('aria-selected', 'true')
-    await userEvent.click(screen.getByRole('tab', { name: 'Por ciclo' }))
+    await userEvent.click(screen.getByRole('tab', { name: 'Por etapa' }))
 
     expect(screen.getByText('Lista de ciclos')).toBeInTheDocument()
   })
