@@ -18,7 +18,7 @@ import {
   PencilLoader,
   Tooltip,
 } from '@/components/ui'
-import { Breadcrumb, PageContainer, PageTransition } from '@/components/layout'
+import { Breadcrumb, PageContainer, PageHeader, PageTransition } from '@/components/layout'
 import { TablePagination } from '@/components/data/TablePagination'
 import { useToast } from '@/hooks/useToast'
 import { ApiError } from '@/services/apiClient'
@@ -440,55 +440,58 @@ export function AttendancePage() {
           ]}
         />
 
-        <header className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <h1 className="text-title font-medium text-slate-dark">Frequência</h1>
-          <div className="flex flex-wrap items-center gap-2">
-            <div className="sm:w-56">
-              <Input
-                bare
-                type="search"
-                aria-label="Buscar aluno"
-                placeholder="Buscar aluno…"
-                leftIcon={<HiOutlineMagnifyingGlass className="h-4 w-4" />}
-                value={rosterSearch}
-                onChange={(event) => setRosterSearch(event.target.value)}
+        <PageHeader
+          title="Frequência"
+          actions={
+            <>
+              <div className="flex gap-1 rounded-lg border-soft border-chalk-dust bg-white p-1">
+                <button
+                  type="button"
+                  onClick={() => setView('daily')}
+                  className={cn(
+                    'cursor-pointer rounded-md px-3 py-1.5 text-sm font-medium transition-colors',
+                    view === 'daily' ? 'bg-chalkboard text-white' : 'text-slate-mid hover:bg-chalkboard-bg',
+                  )}
+                >
+                  Chamada do dia
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setView('monthly')}
+                  className={cn(
+                    'cursor-pointer rounded-md px-3 py-1.5 text-sm font-medium transition-colors',
+                    view === 'monthly' ? 'bg-chalkboard text-white' : 'text-slate-mid hover:bg-chalkboard-bg',
+                  )}
+                >
+                  Mês inteiro
+                </button>
+              </div>
+              <DownloadPdfButton
+                label={view === 'monthly' ? 'Baixar mês inteiro' : 'Baixar PDF'}
+                isLoading={downloadingAttendancePdf}
+                onClick={() => void handleDownloadAttendancePdf()}
               />
-            </div>
-            <div className="flex gap-1 rounded-lg border-soft border-chalk-dust bg-white p-1">
-              <button
-                type="button"
-                onClick={() => setView('daily')}
-                className={cn(
-                  'cursor-pointer rounded-md px-3 py-1.5 text-sm font-medium transition-colors',
-                  view === 'daily' ? 'bg-chalkboard text-white' : 'text-slate-mid hover:bg-chalkboard-bg',
-                )}
-              >
-                Chamada do dia
-              </button>
-              <button
-                type="button"
-                onClick={() => setView('monthly')}
-                className={cn(
-                  'cursor-pointer rounded-md px-3 py-1.5 text-sm font-medium transition-colors',
-                  view === 'monthly' ? 'bg-chalkboard text-white' : 'text-slate-mid hover:bg-chalkboard-bg',
-                )}
-              >
-                Mês inteiro
-              </button>
-            </div>
-            <DownloadPdfButton
-              label={view === 'monthly' ? 'Baixar mês inteiro' : 'Baixar PDF'}
-              isLoading={downloadingAttendancePdf}
-              onClick={() => void handleDownloadAttendancePdf()}
-            />
-            {/* Formato da planilha oficial (aluno × etapa + total anual). */}
-            <DownloadPdfButton
-              label="Controle de frequência anual"
-              isLoading={downloadingAnnualPdf}
-              onClick={() => void handleDownloadAnnualAttendancePdf()}
-            />
-          </div>
-        </header>
+              {/* Formato da planilha oficial (aluno × etapa + total anual). */}
+              <DownloadPdfButton
+                label="Controle de frequência anual"
+                isLoading={downloadingAnnualPdf}
+                onClick={() => void handleDownloadAnnualAttendancePdf()}
+              />
+            </>
+          }
+        />
+
+        <div className="mb-4 sm:w-56">
+          <Input
+            bare
+            type="search"
+            aria-label="Buscar aluno"
+            placeholder="Buscar aluno…"
+            leftIcon={<HiOutlineMagnifyingGlass className="h-4 w-4" />}
+            value={rosterSearch}
+            onChange={(event) => setRosterSearch(event.target.value)}
+          />
+        </div>
 
         {view === 'daily' ? (
           <>

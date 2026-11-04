@@ -21,6 +21,13 @@ describe('PageHeader', () => {
     expect(screen.getByText('Eventos da escola.')).not.toHaveClass('sr-only')
   })
 
+  it('shows the leading element beside the title', () => {
+    render(<PageHeader title="Ana Souza" leading={<span>Foto</span>} />)
+
+    expect(screen.getByText('Foto')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 1, name: 'Ana Souza' })).toBeInTheDocument()
+  })
+
   it('renders a section title as h2 inside another page', () => {
     render(<PageHeader isSection title="Turmas do professor" />)
 

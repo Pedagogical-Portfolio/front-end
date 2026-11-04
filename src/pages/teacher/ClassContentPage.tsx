@@ -23,7 +23,7 @@ import {
   PencilLoader,
   Textarea,
 } from '@/components/ui'
-import { Breadcrumb, PageContainer, PageTransition } from '@/components/layout'
+import { Breadcrumb, PageContainer, PageHeader, PageTransition } from '@/components/layout'
 import { useToast } from '@/hooks/useToast'
 import { ApiError } from '@/services/apiClient'
 import {
@@ -376,63 +376,66 @@ export function ClassContentPage() {
           ]}
         />
 
-        <header className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <h1 className="text-title font-medium text-slate-dark">Conteúdo diário</h1>
-          <div className="flex flex-wrap items-center gap-2">
-            <div className="sm:w-56">
-              <Input
-                bare
-                type="search"
-                aria-label="Buscar conteúdo"
-                placeholder="Buscar atividade…"
-                leftIcon={<HiOutlineMagnifyingGlass className="h-4 w-4" />}
-                value={contentSearch}
-                onChange={(event) => setContentSearch(event.target.value)}
+        <PageHeader
+          title="Conteúdo diário"
+          actions={
+            <>
+              <DownloadPdfButton
+                isLoading={downloadingPdf}
+                disabled={contentsQuery.isLoading}
+                onClick={() => void handleDownloadPdf()}
               />
-            </div>
-            <DownloadPdfButton
-              isLoading={downloadingPdf}
-              disabled={contentsQuery.isLoading}
-              onClick={() => void handleDownloadPdf()}
-            />
-            <div className="flex gap-1 rounded-lg border-soft border-chalk-dust bg-white p-1">
-              {(Object.keys(PERIOD_LABELS) as Period[]).map((value) => (
+              <div className="flex gap-1 rounded-lg border-soft border-chalk-dust bg-white p-1">
+                {(Object.keys(PERIOD_LABELS) as Period[]).map((value) => (
+                  <button
+                    key={value}
+                    type="button"
+                    onClick={() => setPeriod(value)}
+                    className={`cursor-pointer rounded-md px-3 py-1.5 text-sm font-medium transition-colors ${
+                      period === value
+                        ? 'bg-chalkboard text-white'
+                        : 'text-slate-mid hover:bg-chalkboard-bg'
+                    }`}
+                  >
+                    {PERIOD_LABELS[value]}
+                  </button>
+                ))}
+              </div>
+              <div className="flex gap-1 rounded-lg border-soft border-chalk-dust bg-white p-1">
                 <button
-                  key={value}
                   type="button"
-                  onClick={() => setPeriod(value)}
+                  onClick={() => setGroupBy('day')}
                   className={`cursor-pointer rounded-md px-3 py-1.5 text-sm font-medium transition-colors ${
-                    period === value
-                      ? 'bg-chalkboard text-white'
-                      : 'text-slate-mid hover:bg-chalkboard-bg'
+                    groupBy === 'day' ? 'bg-chalkboard text-white' : 'text-slate-mid hover:bg-chalkboard-bg'
                   }`}
                 >
-                  {PERIOD_LABELS[value]}
+                  Por Dia
                 </button>
-              ))}
-            </div>
-            <div className="flex gap-1 rounded-lg border-soft border-chalk-dust bg-white p-1">
-              <button
-                type="button"
-                onClick={() => setGroupBy('day')}
-                className={`cursor-pointer rounded-md px-3 py-1.5 text-sm font-medium transition-colors ${
-                  groupBy === 'day' ? 'bg-chalkboard text-white' : 'text-slate-mid hover:bg-chalkboard-bg'
-                }`}
-              >
-                Por Dia
-              </button>
-              <button
-                type="button"
-                onClick={() => setGroupBy('field')}
-                className={`cursor-pointer rounded-md px-3 py-1.5 text-sm font-medium transition-colors ${
-                  groupBy === 'field' ? 'bg-chalkboard text-white' : 'text-slate-mid hover:bg-chalkboard-bg'
-                }`}
-              >
-                Por Campo
-              </button>
-            </div>
-          </div>
-        </header>
+                <button
+                  type="button"
+                  onClick={() => setGroupBy('field')}
+                  className={`cursor-pointer rounded-md px-3 py-1.5 text-sm font-medium transition-colors ${
+                    groupBy === 'field' ? 'bg-chalkboard text-white' : 'text-slate-mid hover:bg-chalkboard-bg'
+                  }`}
+                >
+                  Por Campo
+                </button>
+              </div>
+            </>
+          }
+        />
+
+        <div className="mb-4 sm:w-56">
+          <Input
+            bare
+            type="search"
+            aria-label="Buscar conteúdo"
+            placeholder="Buscar atividade…"
+            leftIcon={<HiOutlineMagnifyingGlass className="h-4 w-4" />}
+            value={contentSearch}
+            onChange={(event) => setContentSearch(event.target.value)}
+          />
+        </div>
 
         <div className="mb-4 flex items-center gap-1">
           <button

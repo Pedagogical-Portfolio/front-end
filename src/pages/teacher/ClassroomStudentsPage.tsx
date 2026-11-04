@@ -22,7 +22,7 @@ import {
   PencilLoader,
   Spinner,
 } from '@/components/ui'
-import { Breadcrumb, PageContainer, PageTransition } from '@/components/layout'
+import { Breadcrumb, PageContainer, PageHeader, PageTransition } from '@/components/layout'
 import { SortableHeader } from '@/components/data/SortableHeader'
 import { TablePagination } from '@/components/data/TablePagination'
 import { useDismissOnOutsideOrEscape } from '@/hooks/useDismissOnOutsideOrEscape'
@@ -327,62 +327,59 @@ export function ClassroomStudentsPage() {
           ]}
         />
 
-        <header className="mb-6 flex flex-col gap-4">
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-            <div>
-              <h1 className="text-title font-medium text-slate-dark">Avaliação BNCC</h1>
-              <p className="text-sm text-slate-mid">
-                {classroomName ?? 'Turma'} ·{' '}
-                {selectionMode
-                  ? 'Marque os alunos e escolha: avaliar todos de uma vez ou baixar os relatórios oficiais deles em um único PDF.'
-                  : 'Veja como está a avaliação de cada aluno, etapa por etapa, e toque num aluno para avaliar.'}
-              </p>
-            </div>
-            <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-              <div className="sm:w-64">
-                <Input
-                  bare
-                  type="search"
-                  aria-label="Buscar aluno"
-                  placeholder="Buscar aluno…"
-                  leftIcon={<HiOutlineMagnifyingGlass className="h-4 w-4" />}
-                  value={searchInput}
-                  onChange={(event) => setSearchInput(event.target.value)}
-                />
-              </div>
+        <PageHeader
+          title="Avaliação BNCC"
+          subtitle={
+            <>
+              {classroomName ?? 'Turma'} ·{' '}
+              {selectionMode
+                ? 'Marque os alunos e escolha: avaliar todos de uma vez ou baixar os relatórios oficiais deles em um único PDF.'
+                : 'Veja como está a avaliação de cada aluno, etapa por etapa, e toque num aluno para avaliar.'}
+            </>
+          }
+          actions={
+            <>
+              <Button
+                variant={selectionMode ? 'secondary' : 'primary'}
+                leftIcon={<HiOutlineClipboardDocumentCheck className="h-4 w-4" />}
+                onClick={() => navigate(`/my-classrooms/${classroomId}/avaliacao/preencher`)}
+              >
+                Preencher avaliação
+              </Button>
+              <Button
+                variant={selectionMode ? 'primary' : 'secondary'}
+                aria-pressed={selectionMode}
+                leftIcon={
+                  selectionMode ? (
+                    <HiOutlineXMark className="h-4 w-4" />
+                  ) : (
+                    <HiOutlineCheckCircle className="h-4 w-4" />
+                  )
+                }
+                onClick={() => (selectionMode ? exit() : enter())}
+              >
+                {selectionMode ? 'Cancelar seleção' : 'Selecionar vários'}
+              </Button>
               <DownloadPdfButton
                 isLoading={downloadingAll}
                 disabled={students.length === 0}
                 onClick={() => void handleDownloadAllReports()}
               />
-            </div>
-          </div>
-          <div className="flex gap-2">
-            <Button
-              variant={selectionMode ? 'secondary' : 'primary'}
-              size="sm"
-              leftIcon={<HiOutlineClipboardDocumentCheck className="h-4 w-4" />}
-              onClick={() => navigate(`/my-classrooms/${classroomId}/avaliacao/preencher`)}
-            >
-              Preencher avaliação
-            </Button>
-            <Button
-              variant={selectionMode ? 'primary' : 'secondary'}
-              size="sm"
-              aria-pressed={selectionMode}
-              leftIcon={
-                selectionMode ? (
-                  <HiOutlineXMark className="h-4 w-4" />
-                ) : (
-                  <HiOutlineCheckCircle className="h-4 w-4" />
-                )
-              }
-              onClick={() => (selectionMode ? exit() : enter())}
-            >
-              {selectionMode ? 'Cancelar seleção' : 'Selecionar vários'}
-            </Button>
-          </div>
-        </header>
+            </>
+          }
+        />
+
+        <div className="mb-6 sm:w-64">
+          <Input
+            bare
+            type="search"
+            aria-label="Buscar aluno"
+            placeholder="Buscar aluno…"
+            leftIcon={<HiOutlineMagnifyingGlass className="h-4 w-4" />}
+            value={searchInput}
+            onChange={(event) => setSearchInput(event.target.value)}
+          />
+        </div>
 
         {studentsQuery.isLoading ? (
           <div className="flex justify-center py-10">

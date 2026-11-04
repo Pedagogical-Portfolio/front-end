@@ -27,7 +27,7 @@ import {
   Select,
   Textarea,
 } from '@/components/ui'
-import { Breadcrumb, PageContainer, PageTransition } from '@/components/layout'
+import { Breadcrumb, PageContainer, PageHeader, PageTransition } from '@/components/layout'
 import { CardGrid } from '@/components/data/CardGrid'
 import { useToast } from '@/hooks/useToast'
 import { useOnlineStatus } from '@/hooks/useOnlineStatus'
@@ -424,31 +424,30 @@ export function DailyLogPage() {
           ]}
         />
 
-        <header className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-          <div>
-            <h1 className="text-title font-medium text-slate-dark">Diário</h1>
-            <p className="text-sm text-slate-mid">
-              {selectionMode
-                ? 'Selecione os alunos para lançar o mesmo evento de uma vez.'
-                : 'Toque num ícone para registrar sono, alimentação, higiene ou humor.'}
-            </p>
-          </div>
-          <Button
-            variant="secondary"
-            size="sm"
-            aria-pressed={selectionMode}
-            leftIcon={
-              selectionMode ? (
-                <HiOutlineXMark className="h-4 w-4" />
-              ) : (
-                <HiOutlineCheckCircle className="h-4 w-4" />
-              )
-            }
-            onClick={() => (selectionMode ? exit() : enter())}
-          >
-            {selectionMode ? 'Cancelar seleção' : 'Selecionar vários'}
-          </Button>
-        </header>
+        <PageHeader
+          title="Diário"
+          subtitle={
+            selectionMode
+              ? 'Selecione os alunos para lançar o mesmo evento de uma vez.'
+              : 'Toque num ícone para registrar sono, alimentação, higiene ou humor.'
+          }
+          actions={
+            <Button
+              variant="secondary"
+              aria-pressed={selectionMode}
+              leftIcon={
+                selectionMode ? (
+                  <HiOutlineXMark className="h-4 w-4" />
+                ) : (
+                  <HiOutlineCheckCircle className="h-4 w-4" />
+                )
+              }
+              onClick={() => (selectionMode ? exit() : enter())}
+            >
+              {selectionMode ? 'Cancelar seleção' : 'Selecionar vários'}
+            </Button>
+          }
+        />
 
         <div className="mb-4 flex items-center justify-between gap-2">
           <div className="flex items-center gap-1">

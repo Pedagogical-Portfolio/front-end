@@ -3,7 +3,7 @@ import { useParams, useSearchParams, useNavigate } from 'react-router-dom'
 import { useQueries } from '@tanstack/react-query'
 import { HiOutlineArrowDownTray, HiOutlineDocumentText } from 'react-icons/hi2'
 import { Button, EmptyState, PencilLoader } from '@/components/ui'
-import { Breadcrumb, PageContainer, PageTransition } from '@/components/layout'
+import { Breadcrumb, PageContainer, PageHeader, PageTransition } from '@/components/layout'
 import {
   fetchStudentOfficialReport,
   fetchNetworkLogoDataUrl,
@@ -80,25 +80,20 @@ export function BulkOfficialReportPage() {
           ]}
         />
 
-        <header className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <h1 className="text-title font-medium text-slate-dark">
-              Relatórios oficiais ({studentIds.length}{' '}
-              {studentIds.length === 1 ? 'aluno' : 'alunos'})
-            </h1>
-            <p className="text-sm text-slate-mid">
-              Um único PDF, com o relatório de cada aluno em páginas próprias.
-            </p>
-          </div>
-          <Button
-            leftIcon={<HiOutlineArrowDownTray className="h-4 w-4" />}
-            onClick={download}
-            isLoading={isGenerating}
-            disabled={!allLoaded}
-          >
-            Baixar PDF
-          </Button>
-        </header>
+        <PageHeader
+          title={`Relatórios oficiais (${studentIds.length} ${studentIds.length === 1 ? 'aluno' : 'alunos'})`}
+          subtitle="Um único PDF, com o relatório de cada aluno em páginas próprias."
+          actions={
+            <Button
+              leftIcon={<HiOutlineArrowDownTray className="h-4 w-4" />}
+              onClick={download}
+              isLoading={isGenerating}
+              disabled={!allLoaded}
+            >
+              Baixar PDF
+            </Button>
+          }
+        />
 
         {anyErrored ? (
           <EmptyState

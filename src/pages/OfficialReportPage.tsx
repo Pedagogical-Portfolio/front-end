@@ -3,7 +3,7 @@ import { useParams, useNavigate } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { HiOutlineArrowDownTray, HiOutlineDocumentText } from 'react-icons/hi2'
 import { Button, EmptyState, PencilLoader } from '@/components/ui'
-import { BackLink, PageContainer, PageTransition } from '@/components/layout'
+import { BackLink, PageContainer, PageHeader, PageTransition } from '@/components/layout'
 import { OfficialReportDocument } from '@/components/print/OfficialReportDocument'
 import { ApiError } from '@/services/apiClient'
 import {
@@ -65,24 +65,20 @@ export function OfficialReportPage() {
         {/* BackLink com navigate(-1): a origem é dinâmica. */}
         <BackLink onClick={() => navigate(-1)} className="mb-4" />
 
-        <header className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <h1 className="text-title font-medium text-slate-dark">
-              Relatório de avaliação
-            </h1>
-            <p className="text-sm text-slate-mid">
-              Documento oficial por Campo de Experiência (BNCC).
-            </p>
-          </div>
-          <Button
-            leftIcon={<HiOutlineArrowDownTray className="h-4 w-4" />}
-            onClick={download}
-            isLoading={isGenerating}
-            disabled={!report || isWaitingForLogo || reportQuery.isFetching}
-          >
-            Baixar PDF
-          </Button>
-        </header>
+        <PageHeader
+          title="Relatório de avaliação"
+          subtitle="Documento oficial por Campo de Experiência (BNCC)."
+          actions={
+            <Button
+              leftIcon={<HiOutlineArrowDownTray className="h-4 w-4" />}
+              onClick={download}
+              isLoading={isGenerating}
+              disabled={!report || isWaitingForLogo || reportQuery.isFetching}
+            >
+              Baixar PDF
+            </Button>
+          }
+        />
 
         {reportQuery.isLoading || isWaitingForLogo ? (
           <div className="flex justify-center py-10">

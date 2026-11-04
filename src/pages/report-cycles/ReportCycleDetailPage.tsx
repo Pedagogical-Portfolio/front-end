@@ -11,7 +11,7 @@ import {
   HiOutlineXCircle,
 } from 'react-icons/hi2'
 import { Badge, Button, ConfirmDialog, EmptyState, PencilLoader, Select } from '@/components/ui'
-import { Breadcrumb, PageContainer, PageTransition } from '@/components/layout'
+import { Breadcrumb, PageContainer, PageHeader, PageTransition } from '@/components/layout'
 import { DataTable, type DataTableColumn } from '@/components/data/DataTable'
 import { ReturnReasonModal } from '@/components/data/ReturnReasonModal'
 import { useAuth } from '@/hooks/useAuth'
@@ -118,10 +118,10 @@ export function ReportCycleDetailPage() {
       showToast({
         message:
           status === 'open'
-            ? 'Ciclo reaberto.'
+            ? 'Entregas reabertas.'
             : status === 'closed'
-              ? 'Ciclo encerrado.'
-              : 'Ciclo cancelado.',
+              ? 'Entregas encerradas.'
+              : 'Entregas canceladas.',
         variant: 'success',
       })
       setPendingStatus(null)
@@ -236,7 +236,7 @@ export function ReportCycleDetailPage() {
     return (
       <PageContainer width="wide">
         <div className="flex justify-center py-10">
-          <PencilLoader label="Carregando o ciclo" />
+          <PencilLoader label="Carregando a etapa" />
         </div>
       </PageContainer>
     )
@@ -247,7 +247,7 @@ export function ReportCycleDetailPage() {
       <PageContainer width="wide">
         <EmptyState
           icon={<HiOutlineClipboardDocumentCheck />}
-          title="Ciclo não encontrado"
+          title="Etapa não encontrada"
           action={<Button size="sm" onClick={() => navigate('/report-cycles')}>Voltar</Button>}
         />
       </PageContainer>
@@ -261,65 +261,59 @@ export function ReportCycleDetailPage() {
           items={[{ label: 'Relatórios', to: '/report-cycles' }, { label: cycle.title }]}
         />
 
-        <header className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-          <div>
-            <div className="flex flex-wrap items-center gap-2">
-              <h1 className="text-title font-medium text-slate-dark">{cycle.title}</h1>
-              <Badge variant={REPORT_CYCLE_STATUS_BADGE_VARIANT[cycle.status]}>
-                {REPORT_CYCLE_STATUS_LABELS[cycle.status]}
-              </Badge>
-            </div>
-            <p className="text-sm text-slate-mid">
-              {REPORT_CYCLE_TYPE_LABELS[cycle.type]} · {formatDate(cycle.startDate)} até{' '}
-              {formatDate(cycle.dueDate)}
-            </p>
-            {cycle.description && (
-              <p className="mt-2 text-sm text-slate-mid">{cycle.description}</p>
-            )}
-          </div>
-
-          {user?.role === 'principal' && (
-            <div className="flex flex-wrap gap-2">
-              {cycle.status === 'open' ? (
-                <>
-                  <Button
-                    variant="secondary"
-                    size="sm"
-                    leftIcon={<HiOutlinePencilSquare className="h-4 w-4" />}
-                    onClick={() => navigate(`/report-cycles/${cycle.id}/editar`)}
-                  >
-                    Editar
-                  </Button>
-                  <Button
-                    variant="secondary"
-                    size="sm"
-                    leftIcon={<HiOutlineLockClosed className="h-4 w-4" />}
-                    onClick={() => setPendingStatus('closed')}
-                  >
-                    Encerrar ciclo
-                  </Button>
-                  <Button
-                    variant="danger-outline"
-                    size="sm"
-                    leftIcon={<HiOutlineXCircle className="h-4 w-4" />}
-                    onClick={() => setPendingStatus('canceled')}
-                  >
-                    Cancelar ciclo
-                  </Button>
-                </>
-              ) : (
+        <PageHeader
+          title={cycle.title}
+          subtitle={
+            <>
+              <span className="mt-1 flex flex-wrap items-center gap-2">
+                <span>
+                  {REPORT_CYCLE_TYPE_LABELS[cycle.type]} · {formatDate(cycle.startDate)} até{' '}
+                  {formatDate(cycle.dueDate)}
+                </span>
+                <Badge variant={REPORT_CYCLE_STATUS_BADGE_VARIANT[cycle.status]}>
+                  {REPORT_CYCLE_STATUS_LABELS[cycle.status]}
+                </Badge>
+              </span>
+              {cycle.description && <span className="mt-2 block">{cycle.description}</span>}
+            </>
+          }
+          actions={
+            user?.role === 'principal' &&
+            (cycle.status === 'open' ? (
+              <>
                 <Button
                   variant="secondary"
-                  size="sm"
-                  leftIcon={<HiOutlineArrowUturnLeft className="h-4 w-4" />}
-                  onClick={() => setPendingStatus('open')}
+                  leftIcon={<HiOutlinePencilSquare className="h-4 w-4" />}
+                  onClick={() => navigate(`/report-cycles/${cycle.id}/editar`)}
                 >
-                  Reabrir ciclo
+                  Editar
                 </Button>
-              )}
-            </div>
-          )}
-        </header>
+                <Button
+                  variant="secondary"
+                  leftIcon={<HiOutlineLockClosed className="h-4 w-4" />}
+                  onClick={() => setPendingStatus('closed')}
+                >
+                  Encerrar entregas
+                </Button>
+                <Button
+                  variant="danger-outline"
+                  leftIcon={<HiOutlineXCircle className="h-4 w-4" />}
+                  onClick={() => setPendingStatus('canceled')}
+                >
+                  Cancelar entregas
+                </Button>
+              </>
+            ) : (
+              <Button
+                variant="secondary"
+                leftIcon={<HiOutlineArrowUturnLeft className="h-4 w-4" />}
+                onClick={() => setPendingStatus('open')}
+              >
+                Reabrir entregas
+              </Button>
+            ))
+          }
+        />
 
         <div className="mb-4 sm:w-56">
           <Select
@@ -350,7 +344,7 @@ export function ReportCycleDetailPage() {
             emptyState={
               <EmptyState
                 icon={<HiOutlineClipboardDocumentCheck />}
-                title={status ? 'Nenhuma entrega com este status' : 'Nenhuma entrega neste ciclo'}
+                title={status ? 'Nenhuma entrega com este status' : 'Nenhuma entrega nesta etapa'}
                 description={
                   status
                     ? 'Ajuste o filtro de status.'
@@ -381,23 +375,23 @@ export function ReportCycleDetailPage() {
           isOpen={pendingStatus !== null}
           title={
             pendingStatus === 'closed'
-              ? 'Encerrar ciclo'
+              ? 'Encerrar entregas'
               : pendingStatus === 'canceled'
-                ? 'Cancelar ciclo'
-                : 'Reabrir ciclo'
+                ? 'Cancelar entregas'
+                : 'Reabrir entregas'
           }
           description={
             pendingStatus === 'closed'
-              ? 'Os professores continuam podendo ver as próprias entregas, mas o ciclo sai da lista de ciclos em aberto.'
+              ? 'Os professores continuam podendo ver as próprias entregas, mas esta etapa sai da lista de etapas em aberto. As datas da etapa no ano letivo não mudam.'
               : pendingStatus === 'canceled'
-                ? 'O ciclo e as entregas geradas para ele deixam de valer. Esta ação pode ser desfeita reabrindo o ciclo depois, se for engano.'
-                : 'O ciclo volta a valer como aberto.'
+                ? 'As entregas desta etapa deixam de valer. As datas da etapa no ano letivo não mudam. Esta ação pode ser desfeita reabrindo as entregas depois, se for engano.'
+                : 'As entregas desta etapa voltam a valer como abertas.'
           }
           confirmLabel={
             pendingStatus === 'closed'
               ? 'Encerrar'
               : pendingStatus === 'canceled'
-                ? 'Cancelar ciclo'
+                ? 'Cancelar entregas'
                 : 'Reabrir'
           }
           tone={pendingStatus === 'canceled' ? 'danger' : 'primary'}

@@ -83,7 +83,7 @@ describe('ReportCycleDetailPage status actions', () => {
 
     renderAs('principal')
 
-    const closeButton = await screen.findByRole('button', { name: 'Encerrar ciclo' })
+    const closeButton = await screen.findByRole('button', { name: 'Encerrar entregas' })
     await userEvent.click(closeButton)
     const confirmButton = await screen.findByRole('button', { name: 'Encerrar' })
     await userEvent.click(confirmButton)
@@ -94,23 +94,23 @@ describe('ReportCycleDetailPage status actions', () => {
     )
   })
 
-  it('offers "Reabrir ciclo" once the cycle is closed', async () => {
+  it('offers "Reabrir entregas" once the cycle is closed', async () => {
     vi.mocked(reportCyclesService.fetchReportCycle).mockResolvedValue(
       makeCycle({ status: 'closed' }),
     )
 
     renderAs('principal')
 
-    expect(await screen.findByRole('button', { name: 'Reabrir ciclo' })).toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: 'Encerrar ciclo' })).not.toBeInTheDocument()
+    expect(await screen.findByRole('button', { name: 'Reabrir entregas' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Encerrar entregas' })).not.toBeInTheDocument()
   })
 
   it('does not offer status actions to the coordinator', async () => {
     renderAs('coordinator')
 
     expect(await screen.findByRole('heading', { name: '1º Bimestre' })).toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: 'Encerrar ciclo' })).not.toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: 'Cancelar ciclo' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Encerrar entregas' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Cancelar entregas' })).not.toBeInTheDocument()
   })
 })
 

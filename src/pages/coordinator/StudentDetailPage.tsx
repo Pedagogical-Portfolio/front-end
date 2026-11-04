@@ -22,7 +22,7 @@ import {
   PencilLoader,
   StatusDot,
 } from '@/components/ui'
-import { Breadcrumb, PageContainer, PageTransition } from '@/components/layout'
+import { Breadcrumb, PageContainer, PageHeader, PageTransition } from '@/components/layout'
 import { useToast } from '@/hooks/useToast'
 import { ApiError } from '@/services/apiClient'
 import {
@@ -177,66 +177,61 @@ export function StudentDetailPage() {
       <PageContainer width="wide">
         <Breadcrumb items={[{ label: 'Alunos', to: '/students' }, { label: student.name }]} />
 
-        <header className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-          <div className="flex items-center gap-3">
-            <Avatar name={student.name} size="lg" />
-            <div>
-              <h1 className="text-title font-medium text-slate-dark">{student.name}</h1>
-              <div className="mt-1 flex flex-wrap items-center gap-2 text-sm text-slate-mid">
-                <span>{formatDateOfBirth(student.dateOfBirth)}</span>
-                {student.registrationNumber && (
-                  <span>Matrícula {student.registrationNumber}</span>
+        <PageHeader
+          leading={<Avatar name={student.name} size="lg" />}
+          title={student.name}
+          subtitle={
+            <span className="mt-1 flex flex-wrap items-center gap-2">
+              <span>{formatDateOfBirth(student.dateOfBirth)}</span>
+              {student.registrationNumber && <span>Matrícula {student.registrationNumber}</span>}
+              <StatusDot
+                active={student.status === 'active'}
+                activeLabel="Ativo"
+                inactiveLabel="Inativo"
+              />
+              <Badge variant={student.imageConsentGiven ? 'success' : 'highlight'}>
+                {student.imageConsentGiven ? (
+                  <>
+                    <HiOutlineCheckCircle className="mr-1 h-3.5 w-3.5" />
+                    Consentimento de imagem
+                  </>
+                ) : (
+                  <>
+                    <HiOutlineXCircle className="mr-1 h-3.5 w-3.5" />
+                    Sem consentimento de imagem
+                  </>
                 )}
-                <StatusDot
-                  active={student.status === 'active'}
-                  activeLabel="Ativo"
-                  inactiveLabel="Inativo"
-                />
-                <Badge variant={student.imageConsentGiven ? 'success' : 'highlight'}>
-                  {student.imageConsentGiven ? (
-                    <>
-                      <HiOutlineCheckCircle className="mr-1 h-3.5 w-3.5" />
-                      Consentimento de imagem
-                    </>
-                  ) : (
-                    <>
-                      <HiOutlineXCircle className="mr-1 h-3.5 w-3.5" />
-                      Sem consentimento de imagem
-                    </>
-                  )}
-                </Badge>
-              </div>
-            </div>
-          </div>
-          <div className="flex gap-2">
-            {RECORDS_FEATURE_ENABLED && (
+              </Badge>
+            </span>
+          }
+          actions={
+            <>
+              {RECORDS_FEATURE_ENABLED && (
+                <Button
+                  variant="secondary"
+                  leftIcon={<HiOutlineDocumentText className="h-4 w-4" />}
+                  onClick={() => navigate(`/relatorio/${student.id}`)}
+                >
+                  Portfólio pedagógico
+                </Button>
+              )}
               <Button
                 variant="secondary"
-                size="sm"
-                leftIcon={<HiOutlineDocumentText className="h-4 w-4" />}
-                onClick={() => navigate(`/relatorio/${student.id}`)}
+                leftIcon={<HiOutlineClipboardDocumentCheck className="h-4 w-4" />}
+                onClick={() => navigate(`/avaliacao/${student.id}/relatorio`)}
               >
-                Portfólio pedagógico
+                Relatório oficial (BNCC)
               </Button>
-            )}
-            <Button
-              variant="secondary"
-              size="sm"
-              leftIcon={<HiOutlineClipboardDocumentCheck className="h-4 w-4" />}
-              onClick={() => navigate(`/avaliacao/${student.id}/relatorio`)}
-            >
-              Relatório oficial (BNCC)
-            </Button>
-            <Button
-              variant="primary"
-              size="sm"
-              leftIcon={<HiOutlinePencilSquare className="h-4 w-4" />}
-              onClick={() => setEditing(true)}
-            >
-              Editar
-            </Button>
-          </div>
-        </header>
+              <Button
+                variant="primary"
+                leftIcon={<HiOutlinePencilSquare className="h-4 w-4" />}
+                onClick={() => setEditing(true)}
+              >
+                Editar
+              </Button>
+            </>
+          }
+        />
 
         <div className={cn('grid gap-4', GUARDIAN_FEATURE_ENABLED && 'lg:grid-cols-2')}>
           <Card>
