@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useMutation, useQuery } from '@tanstack/react-query'
 import { HiOutlineArrowDownTray, HiOutlineFlag } from 'react-icons/hi2'
-import { Button, Checkbox, Modal, PencilLoader, Select, Spinner, Tabs } from '@/components/ui'
+import { Button, Checkbox, FileDropzone, Modal, PencilLoader, Select, Spinner, Tabs } from '@/components/ui'
 import { useToast } from '@/hooks/useToast'
 import { ApiError } from '@/services/apiClient'
 import {
@@ -310,18 +310,15 @@ export function CalendarImportModal({
             </div>
 
             <div className="flex flex-col gap-2 rounded-lg border-soft border-chalk-dust bg-chalk p-3">
-              <label htmlFor="school-calendar-import-file" className="text-label font-medium text-slate-soft">
-                Planilha (.xlsx)
-              </label>
-              <input
+              <FileDropzone
                 id="school-calendar-import-file"
-                type="file"
+                label="Planilha (.xlsx)"
                 accept=".xlsx"
-                onChange={(event) => {
-                  setFile(event.target.files?.[0] ?? null)
+                file={file}
+                onFileSelect={(selectedFile) => {
+                  setFile(selectedFile)
                   previewMutation.reset()
                 }}
-                className="cursor-pointer rounded-lg border-soft border-slate-mid bg-white px-3 py-2 text-sm text-slate-dark"
               />
               <Button
                 onClick={() => file && previewMutation.mutate(file)}

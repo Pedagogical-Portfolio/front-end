@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { render, screen, waitFor, within } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { ToastProvider } from '@/contexts/ToastContext'
@@ -153,6 +153,24 @@ describe('StudentImportModal', () => {
     expect(vi.mocked(studentsService.confirmStudentImport).mock.calls[0][0].students).toEqual(
       validRows,
     )
+  })
+
+  it('processes a spreadsheet dropped on the file area', async () => {
+    vi.mocked(studentsService.previewStudentImport).mockResolvedValue({
+      totalRows: 1,
+      validRows: [{ name: 'Maria Silva', registrationNumber: '2026001' }],
+      rowErrors: [],
+    })
+    const file = new File(['dummy'], 'alunos.xlsx')
+
+    renderModal()
+    fireEvent.drop(screen.getByText(/Arraste o arquivo/).closest('label') as HTMLElement, {
+      dataTransfer: { files: [file] },
+    })
+    await userEvent.click(screen.getByRole('button', { name: 'Processar planilha' }))
+
+    expect(await screen.findByText('Alunos identificados (1)')).toBeInTheDocument()
+    expect(vi.mocked(studentsService.previewStudentImport).mock.calls[0][0]).toBe(file)
   })
 
   it('keeps confirm disabled until a preview is ready', async () => {

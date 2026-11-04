@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useMutation, useQuery } from '@tanstack/react-query'
 import { HiOutlineArrowDownTray, HiOutlineArrowUpTray } from 'react-icons/hi2'
-import { Button, Input, Modal, Select, Spinner, Tabs } from '@/components/ui'
+import { Button, FileDropzone, Input, Modal, Select, Spinner, Tabs } from '@/components/ui'
 import { useToast } from '@/hooks/useToast'
 import { ApiError } from '@/services/apiClient'
 import {
@@ -229,24 +229,16 @@ export function StudentImportModal({ isOpen, onClose, onImported }: StudentImpor
           <div className="flex flex-col gap-3 rounded-lg border-soft border-chalk-dust bg-chalk p-3">
             <p className="text-label font-medium text-slate-soft">Enviar arquivo</p>
 
-            <div className="flex flex-col gap-1.5">
-              <label
-                htmlFor="student-import-file"
-                className="text-label font-medium text-slate-soft"
-              >
-                Planilha (.xlsx)
-              </label>
-              <input
-                id="student-import-file"
-                type="file"
-                accept=".xlsx"
-                onChange={(event) => {
-                  setFile(event.target.files?.[0] ?? null)
-                  previewMutation.reset()
-                }}
-                className="cursor-pointer rounded-lg border-soft border-slate-mid bg-white px-3 py-2 text-sm text-slate-dark"
-              />
-            </div>
+            <FileDropzone
+              id="student-import-file"
+              label="Planilha (.xlsx)"
+              accept=".xlsx"
+              file={file}
+              onFileSelect={(selectedFile) => {
+                setFile(selectedFile)
+                previewMutation.reset()
+              }}
+            />
 
             <Button
               onClick={() => file && previewMutation.mutate(file)}
