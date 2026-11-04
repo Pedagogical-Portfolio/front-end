@@ -87,6 +87,8 @@ describe('StudentImportModal', () => {
     expect(within(exampleTable).getByText('Matrícula')).toBeInTheDocument()
     expect(within(exampleTable).getByText('Maria Silva dos Santos')).toBeInTheDocument()
     expect(within(exampleTable).getByText('2026001')).toBeInTheDocument()
+    expect(within(exampleTable).getByText('Data de nascimento')).toBeInTheDocument()
+    expect(within(exampleTable).getByText('15/03/2021')).toBeInTheDocument()
 
     expect(
       heading.compareDocumentPosition(exampleTable) & Node.DOCUMENT_POSITION_FOLLOWING,
@@ -116,6 +118,41 @@ describe('StudentImportModal', () => {
     expect(screen.getByText('João Pedro')).toBeInTheDocument()
     expect(screen.getByText('Linha 4: Nome não preenchido.')).toBeInTheDocument()
     expect(studentsService.confirmStudentImport).not.toHaveBeenCalled()
+  })
+
+  it('shows each date of birth in the preview, flags a missing one and sends it on confirm', async () => {
+    const validRows = [
+      { name: 'Maria Silva', registrationNumber: '2026001', dateOfBirth: '2021-03-15' },
+      { name: 'João Pedro', registrationNumber: '2026002' },
+    ]
+    vi.mocked(studentsService.previewStudentImport).mockResolvedValue({
+      totalRows: 2,
+      validRows,
+      rowErrors: [],
+    })
+    vi.mocked(studentsService.confirmStudentImport).mockResolvedValue({
+      imported: 2,
+      enrolled: 0,
+      classroomId: null,
+    })
+
+    renderModal()
+    await selectFile()
+    await userEvent.click(screen.getByRole('button', { name: 'Processar planilha' }))
+    await screen.findByText('Alunos identificados (2)')
+
+    const previewList = screen.getByRole('list')
+    expect(within(previewList).getByText('15/03/2021')).toBeInTheDocument()
+    expect(within(previewList).getByText('Sem nascimento')).toBeInTheDocument()
+
+    await userEvent.click(screen.getByRole('button', { name: 'Confirmar e salvar' }))
+
+    await waitFor(() => {
+      expect(studentsService.confirmStudentImport).toHaveBeenCalled()
+    })
+    expect(vi.mocked(studentsService.confirmStudentImport).mock.calls[0][0].students).toEqual(
+      validRows,
+    )
   })
 
   it('keeps confirm disabled until a preview is ready', async () => {

@@ -13,6 +13,7 @@ import {
 import { listClassrooms } from '@/services/classroomsService'
 import { listAcademicYears } from '@/services/academicYearsService'
 import { currentSchoolYear } from '@/utils/schoolYear'
+import { formatDateOfBirth } from '@/utils/format'
 
 const LOOKUP_SIZE = 100
 
@@ -128,10 +129,12 @@ export function StudentImportModal({ isOpen, onClose, onImported }: StudentImpor
         <div className="rounded-lg border-soft border-chalk-dust bg-chalk p-3">
           <p className="text-label font-medium text-slate-soft">Formato da planilha</p>
           <p className="mt-1 text-xs text-slate-mid">
-            Duas colunas: a <strong className="text-slate-dark">primeira é o nome</strong>{' '}
-            completo do aluno e a{' '}
-            <strong className="text-slate-dark">segunda é a matrícula</strong>. A primeira
-            linha é o cabeçalho.
+            Três colunas, nesta ordem:{' '}
+            <strong className="font-medium text-slate-dark">nome completo</strong>,{' '}
+            <strong className="font-medium text-slate-dark">matrícula</strong> e{' '}
+            <strong className="font-medium text-slate-dark">data de nascimento</strong> (opcional,
+            no formato DD/MM/AAAA). A primeira linha é o cabeçalho. Sem a data, ela precisa ser
+            informada depois, na edição do aluno.
           </p>
           <table className="mt-2 border-collapse text-2xs">
             <thead>
@@ -142,6 +145,9 @@ export function StudentImportModal({ isOpen, onClose, onImported }: StudentImpor
                 <th className="border border-chalk-dust px-2 py-1 text-left font-medium">
                   Matrícula
                 </th>
+                <th className="border border-chalk-dust px-2 py-1 text-left font-medium">
+                  Data de nascimento
+                </th>
               </tr>
             </thead>
             <tbody className="text-slate-mid">
@@ -150,12 +156,14 @@ export function StudentImportModal({ isOpen, onClose, onImported }: StudentImpor
                   Maria Silva dos Santos
                 </td>
                 <td className="border border-chalk-dust px-2 py-1">2026001</td>
+                <td className="border border-chalk-dust px-2 py-1">15/03/2021</td>
               </tr>
               <tr>
                 <td className="border border-chalk-dust px-2 py-1">
                   João Pedro Oliveira
                 </td>
                 <td className="border border-chalk-dust px-2 py-1">2026002</td>
+                <td className="border border-chalk-dust px-2 py-1">02/09/2021</td>
               </tr>
             </tbody>
           </table>
@@ -281,7 +289,14 @@ export function StudentImportModal({ isOpen, onClose, onImported }: StudentImpor
                         className="flex items-center justify-between gap-3 px-3 py-2 text-sm"
                       >
                         <span className="truncate text-slate-dark">{row.name}</span>
-                        <span className="shrink-0 text-slate-mid">{row.registrationNumber}</span>
+                        <span className="flex shrink-0 gap-3 text-slate-mid">
+                          <span>
+                            {row.dateOfBirth
+                              ? formatDateOfBirth(row.dateOfBirth)
+                              : 'Sem nascimento'}
+                          </span>
+                          <span>{row.registrationNumber}</span>
+                        </span>
                       </li>
                     ))}
                   </ul>

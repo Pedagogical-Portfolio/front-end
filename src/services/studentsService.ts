@@ -82,6 +82,7 @@ export type ImportRowError = ApiErrorDetail
 export interface ImportPreviewRow {
   name: string
   registrationNumber: string
+  dateOfBirth?: string
 }
 
 export interface StudentImportPreview {
