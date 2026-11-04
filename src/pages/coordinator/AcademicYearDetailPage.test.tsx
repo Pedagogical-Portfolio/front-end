@@ -57,6 +57,14 @@ describe('AcademicYearDetailPage', () => {
     expect(screen.getByText('3ª Etapa')).toBeInTheDocument()
   })
 
+  it('offers a single way back: the breadcrumb arrow', async () => {
+    renderAt()
+    await screen.findByText('1ª Etapa')
+
+    expect(screen.getAllByRole('link', { name: 'Voltar' })).toHaveLength(1)
+    expect(screen.queryByRole('button', { name: 'Voltar' })).not.toBeInTheDocument()
+  })
+
   it('saves the 3 etapas together when the dates are valid', async () => {
     vi.mocked(academicYearsService.updateAcademicYearTerms).mockResolvedValue(TERMS)
 

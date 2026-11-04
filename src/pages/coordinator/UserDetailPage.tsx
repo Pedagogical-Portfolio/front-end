@@ -199,9 +199,6 @@ export function UserDetailPage() {
             </div>
           </div>
           <div className="flex gap-2">
-            <Button variant="ghost" size="sm" onClick={() => navigate('/team')}>
-              Voltar
-            </Button>
             <Button
               variant="secondary"
               size="sm"

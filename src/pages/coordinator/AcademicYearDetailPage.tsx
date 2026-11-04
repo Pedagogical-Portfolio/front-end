@@ -6,7 +6,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { HiOutlineCalendarDays, HiOutlineUserGroup } from 'react-icons/hi2'
 import { Button, Card, DatePicker, EmptyState, PencilLoader, StatusDot } from '@/components/ui'
-import { Breadcrumb, PageContainer, PageTransition } from '@/components/layout'
+import { Breadcrumb, PageContainer, PageHeader, PageTransition } from '@/components/layout'
 import { useToast } from '@/hooks/useToast'
 import { ApiError } from '@/services/apiClient'
 import { fetchAcademicYear, updateAcademicYearTerms } from '@/services/academicYearsService'
@@ -174,12 +174,10 @@ export function AcademicYearDetailPage() {
           ]}
         />
 
-        <header className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-          <div>
-            <h1 className="text-title font-medium text-slate-dark">
-              Ano letivo {academicYear.year}
-            </h1>
-            <div className="mt-1 flex flex-wrap items-center gap-2 text-sm text-slate-mid">
+        <PageHeader
+          title={`Ano letivo ${academicYear.year}`}
+          subtitle={
+            <span className="flex flex-wrap items-center gap-2">
               <span>
                 {formatDate(academicYear.startDate)} – {formatDate(academicYear.endDate)}
               </span>
@@ -188,12 +186,9 @@ export function AcademicYearDetailPage() {
                 activeLabel="Ativo"
                 inactiveLabel="Inativo"
               />
-            </div>
-          </div>
-          <Button variant="ghost" size="sm" onClick={() => navigate('/academic-years')}>
-            Voltar
-          </Button>
-        </header>
+            </span>
+          }
+        />
 
         <Card>
           <div className="mb-4 flex items-center gap-2.5">
