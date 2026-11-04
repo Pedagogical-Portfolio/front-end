@@ -42,15 +42,15 @@ function semesterRange(): DateRangeValue {
 
 export function DashboardFilters({ value, onChange }: DashboardFiltersProps) {
   const classroomsQuery = useQuery({
-    queryKey: ['classrooms', 'lookup'],
+    queryKey: ['classrooms', 'lookup', 'active'],
     queryFn: () => listClassrooms({ pageSize: LOOKUP_SIZE, status: 'active' }),
   })
   const teachersQuery = useQuery({
-    queryKey: ['teachers', 'lookup'],
+    queryKey: ['teachers', 'lookup', 'active'],
     queryFn: () => listTeachers({ pageSize: LOOKUP_SIZE, status: 'active' }),
   })
   const academicYearsQuery = useQuery({
-    queryKey: ['academic-years', 'lookup'],
+    queryKey: ['academic-years', 'lookup', 'active'],
     queryFn: () => listAcademicYears({ pageSize: LOOKUP_SIZE, status: 'active' }),
   })
 

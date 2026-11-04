@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
-import { render, screen } from '@testing-library/react'
+import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { DashboardFilters, type DashboardFilterState } from './DashboardFilters'
@@ -11,7 +11,10 @@ vi.mock('@/services/classroomsService')
 vi.mock('@/services/teachersService')
 vi.mock('@/services/academicYearsService')
 
-function renderFilters(onChange: (value: DashboardFilterState) => void) {
+function renderFilters(
+  onChange: (value: DashboardFilterState) => void,
+  queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } }),
+) {
   vi.mocked(classroomsService.listClassrooms).mockResolvedValue({
     data: [],
     meta: { page: 1, pageSize: 100, total: 0 },
@@ -35,7 +38,6 @@ function renderFilters(onChange: (value: DashboardFilterState) => void) {
     meta: { page: 1, pageSize: 100, total: 1 },
   })
 
-  const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
   const initial: DashboardFilterState = { from: '', to: '', classroomIds: [], teacherIds: [] }
   return render(
     <QueryClientProvider client={queryClient}>
@@ -90,6 +92,43 @@ describe('DashboardFilters', () => {
     const onChange = vi.fn()
     renderFilters(onChange)
     await screen.findByText('Todas as turmas')
+    const user = userEvent.setup()
+
+    await openDateRangePicker(user)
+    await user.click(screen.getByRole('button', { name: 'Este ano letivo' }))
+
+    expect(onChange).toHaveBeenCalledWith(
+      expect.objectContaining({ from: '2026-02-02', to: '2026-07-20' }),
+    )
+  })
+
+  it('does not reuse the unfiltered academic years another screen left in the cache', async () => {
+    const queryClient = new QueryClient({
+      defaultOptions: { queries: { retry: false, staleTime: 60_000 } },
+    })
+    queryClient.setQueryData(['academic-years', 'lookup'], {
+      data: [
+        {
+          id: 'ay-old',
+          schoolId: 'school-1',
+          year: 2025,
+          startDate: '2025-02-03T00:00:00.000Z',
+          endDate: '2025-12-19T00:00:00.000Z',
+          status: 'inactive',
+          createdAt: '2025-01-01T00:00:00.000Z',
+        },
+      ],
+      meta: { page: 1, pageSize: 100, total: 1 },
+    })
+    const onChange = vi.fn()
+    renderFilters(onChange, queryClient)
+    await screen.findByText('Todas as turmas')
+    await waitFor(() =>
+      expect(academicYearsService.listAcademicYears).toHaveBeenCalledWith(
+        expect.objectContaining({ status: 'active' }),
+      ),
+    )
+    await waitFor(() => expect(queryClient.isFetching()).toBe(0))
     const user = userEvent.setup()
 
     await openDateRangePicker(user)
