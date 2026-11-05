@@ -15,7 +15,6 @@ import {
 export interface AnnualAttendanceTerm {
   id: string
   label: string
-  // 'YYYY-MM-DD'
   startDate: string
   endDate: string
 }
