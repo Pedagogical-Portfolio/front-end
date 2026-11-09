@@ -22,6 +22,11 @@ import {
 } from '@/services/assessmentsService'
 import { cn } from '@/utils/cn'
 
+// Larguras fixas, iguais em todos os campos: sem elas cada tabela mediria a coluna pelo texto mais
+// longo, sem quebrar linha, e a Ação ficaria larga e diferente de um campo para o outro.
+const ACTION_COLUMN_WIDTH = 'w-64'
+const STUDENT_COLUMN_WIDTH = 'w-28'
+
 type FillMode = 'grid' | 'student'
 
 function cellKey(studentId: string, actionId: string): string {
@@ -381,15 +386,15 @@ export function AssessmentFillPage() {
                     <table className="w-full border-collapse">
                       <thead>
                         <tr>
-                          <th className="sticky left-0 z-10 min-w-64 bg-chalk px-3 py-2 text-left text-2xs font-medium text-slate-soft uppercase">
-                            Ação
+                          <th className="sticky left-0 z-10 bg-chalk px-3 py-2 text-left text-2xs font-medium text-slate-soft uppercase">
+                            <div className={ACTION_COLUMN_WIDTH}>Ação</div>
                           </th>
                           {matrix.students.map((student) => (
                             <th
                               key={student.id}
-                              className="min-w-28 border-l border-chalk-dust px-2 py-2 text-center text-2xs font-medium text-slate-soft"
+                              className="border-l border-chalk-dust px-2 py-2 text-center text-2xs font-medium text-slate-soft"
                             >
-                              {student.name}
+                              <div className={STUDENT_COLUMN_WIDTH}>{student.name}</div>
                             </th>
                           ))}
                         </tr>
@@ -406,7 +411,7 @@ export function AssessmentFillPage() {
                                 actionIndex % 2 === 1 ? 'bg-chalk' : 'bg-white',
                               )}
                             >
-                              {action.text}
+                              <div className={ACTION_COLUMN_WIDTH}>{action.text}</div>
                             </td>
                             {matrix.students.map((student) => (
                               <td

@@ -247,6 +247,13 @@ describe('AssessmentFillPage', () => {
     }
     expect(screen.getByText('AÇÃO 1').closest('td')).toHaveClass('sticky', 'left-0')
     expect(screen.getByText('AÇÃO 3').closest('td')).toHaveClass('sticky', 'left-0')
+    // Mesma largura fixa em todos os campos: o texto quebra em linhas em vez de alargar a coluna.
+    for (const text of ['AÇÃO 1', 'AÇÃO 2', 'AÇÃO 3']) {
+      expect(screen.getByText(text)).toHaveClass('w-64')
+    }
+    for (const table of tables) {
+      expect(table.querySelector('thead th div')).toHaveClass('w-64')
+    }
     expect(screen.getByRole('heading', { name: 'Corpo, gestos e movimentos' })).toHaveClass(
       'sticky',
       'left-0',
