@@ -114,7 +114,7 @@ export function AppLayout() {
         }
       />
 
-      <div className="min-h-screen flex-1 pb-20 lg:pb-0">
+      <div className="min-h-screen min-w-0 flex-1 pb-20 lg:pb-0">
         <MobileHeader
           sectionLabel={sectionLabel}
           userName={userName}
