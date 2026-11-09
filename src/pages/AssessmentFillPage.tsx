@@ -230,6 +230,7 @@ export function AssessmentFillPage() {
         .map((student) => student.name),
     [matrix, batchStudentIds],
   )
+  const isGridView = mode === 'grid' && !isBatchMode
 
   return (
     <PageTransition>
@@ -360,18 +361,23 @@ export function AssessmentFillPage() {
             description="Matricule alunos nesta turma para avaliá-los."
           />
         ) : (
-          <div className="flex flex-col gap-6">
-            {matrix.fields.map((field) => (
-              <section
-                key={field.experienceField}
-                className="overflow-hidden rounded-xl border-soft border-chalk-dust bg-white"
-              >
-                <h2 className="border-b border-chalk-dust px-4 py-2.5 text-sm font-medium text-slate-dark">
-                  {field.experienceField}
-                </h2>
+          // Uma única rolagem lateral para todos os campos, para a coluna Ação ficar fixa enquanto se
+          // percorre os alunos. O corte dos cantos usa overflow-clip: overflow-hidden viraria o
+          // contêiner de referência do sticky e a coluna deixaria de fixar.
+          <div className={cn(isGridView && 'overflow-x-auto')}>
+            <div className={cn('flex flex-col gap-6', isGridView && 'w-max min-w-full')}>
+              {matrix.fields.map((field) => (
+                <section
+                  key={field.experienceField}
+                  className="overflow-clip rounded-xl border-soft border-chalk-dust bg-white"
+                >
+                  <div className="border-b border-chalk-dust">
+                    <h2 className="sticky left-0 w-fit px-4 py-2.5 text-sm font-medium text-slate-dark">
+                      {field.experienceField}
+                    </h2>
+                  </div>
 
-                {mode === 'grid' && !isBatchMode ? (
-                  <div className="overflow-x-auto">
+                  {isGridView ? (
                     <table className="w-full border-collapse">
                       <thead>
                         <tr>
@@ -395,9 +401,10 @@ export function AssessmentFillPage() {
                             className={actionIndex % 2 === 1 ? 'bg-chalk' : 'bg-white'}
                           >
                             <td
-                              className={`sticky left-0 z-10 px-3 py-2 text-xs text-slate-dark ${
-                                actionIndex % 2 === 1 ? 'bg-chalk' : 'bg-white'
-                              }`}
+                              className={cn(
+                                'sticky left-0 z-10 px-3 py-2 text-xs text-slate-dark',
+                                actionIndex % 2 === 1 ? 'bg-chalk' : 'bg-white',
+                              )}
                             >
                               {action.text}
                             </td>
@@ -419,41 +426,42 @@ export function AssessmentFillPage() {
                         ))}
                       </tbody>
                     </table>
-                  </div>
-                ) : (
-                  <ul className="divide-y divide-chalk-dust">
-                    {field.actions.map((action, actionIndex) => (
-                      <li
-                        key={action.id}
-                        className={`flex items-center gap-4 px-4 py-2.5 ${
-                          actionIndex % 2 === 1 ? 'bg-chalk' : 'bg-white'
-                        }`}
-                      >
-                        <span className="flex-1 text-xs text-slate-dark">
-                          {action.text}
-                        </span>
-                        <SituationPicker
-                          ariaLabel={action.text}
-                          value={
-                            isBatchMode
-                              ? (batchPending[action.id] ?? undefined)
-                              : situationOf(studentId, action.id)
-                          }
-                          onChange={(situation) =>
-                            isBatchMode
-                              ? setBatchPending((current) => ({
-                                  ...current,
-                                  [action.id]: situation,
-                                }))
-                              : setSituation(studentId, action.id, situation)
-                          }
-                        />
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </section>
-            ))}
+                  ) : (
+                    <ul className="divide-y divide-chalk-dust">
+                      {field.actions.map((action, actionIndex) => (
+                        <li
+                          key={action.id}
+                          className={cn(
+                            'flex items-center gap-4 px-4 py-2.5',
+                            actionIndex % 2 === 1 ? 'bg-chalk' : 'bg-white',
+                          )}
+                        >
+                          <span className="flex-1 text-xs text-slate-dark">
+                            {action.text}
+                          </span>
+                          <SituationPicker
+                            ariaLabel={action.text}
+                            value={
+                              isBatchMode
+                                ? (batchPending[action.id] ?? undefined)
+                                : situationOf(studentId, action.id)
+                            }
+                            onChange={(situation) =>
+                              isBatchMode
+                                ? setBatchPending((current) => ({
+                                    ...current,
+                                    [action.id]: situation,
+                                  }))
+                                : setSituation(studentId, action.id, situation)
+                            }
+                          />
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </section>
+              ))}
+            </div>
           </div>
         )}
 

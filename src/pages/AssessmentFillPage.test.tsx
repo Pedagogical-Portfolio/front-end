@@ -218,6 +218,50 @@ describe('AssessmentFillPage', () => {
     expect(firstRow?.className).not.toEqual(secondRow?.className)
   })
 
+  it('scrolls every field sideways in one shared area, keeping the action column pinned', async () => {
+    vi.mocked(assessmentsService.fetchClassroomMatrix).mockResolvedValue({
+      ...MATRIX,
+      fields: [
+        ...MATRIX.fields,
+        {
+          experienceField: 'Corpo, gestos e movimentos',
+          actions: [
+            { id: 'a-3', experienceField: 'Corpo, gestos e movimentos', text: 'AÇÃO 3', displayOrder: 3 },
+          ],
+        },
+      ],
+    })
+    renderPage()
+
+    await screen.findByText('AÇÃO 3')
+    const tables = screen.getAllByRole('table')
+    const scrollAreas = new Set(tables.map((table) => table.closest('.overflow-x-auto')))
+
+    expect(tables).toHaveLength(2)
+    expect(scrollAreas.size).toBe(1)
+    expect(scrollAreas.has(null)).toBe(false)
+    // Um ancestral com overflow-hidden/auto próprio tiraria a coluna do contêiner de rolagem único.
+    for (const table of tables) {
+      expect(table.closest('section')).not.toHaveClass('overflow-hidden')
+      expect(table.parentElement).toBe(table.closest('section'))
+    }
+    expect(screen.getByText('AÇÃO 1').closest('td')).toHaveClass('sticky', 'left-0')
+    expect(screen.getByText('AÇÃO 3').closest('td')).toHaveClass('sticky', 'left-0')
+    expect(screen.getByRole('heading', { name: 'Corpo, gestos e movimentos' })).toHaveClass(
+      'sticky',
+      'left-0',
+    )
+  })
+
+  it('does not force a wide scroll area in the per-student list, where there is no table', async () => {
+    renderPage('/my-classrooms/c-1/avaliacao/preencher?studentId=s-1')
+
+    await screen.findByText('AÇÃO 1')
+
+    expect(screen.queryByRole('table')).not.toBeInTheDocument()
+    expect(document.querySelector('.overflow-x-auto')).toBeNull()
+  })
+
   it('invalidates the official report cache of every affected student after saving', async () => {
     const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
     queryClient.setQueryData(['official-report', 's-1'], { situations: {} })
