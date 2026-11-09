@@ -1,5 +1,5 @@
 import { useMemo, useRef, useState } from 'react'
-import { Outlet, useLocation, useNavigate } from 'react-router-dom'
+import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import {
   HiArrowRightOnRectangle,
   HiOutlineEllipsisHorizontalCircle,
@@ -73,7 +73,9 @@ export function AppLayout() {
         onChange={goTo}
         header={
           <div className="flex items-center justify-between gap-2.5">
-            <BrandLogo variant="name-on-dark" className="w-36" />
+            <Link to="/" aria-label="Ir para o início" className="rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
+              <BrandLogo variant="name-on-dark" className="w-36" />
+            </Link>
             <NotificationBell variant="dark" />
           </div>
         }

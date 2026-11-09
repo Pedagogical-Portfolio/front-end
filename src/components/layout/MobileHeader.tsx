@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import { AnimatePresence, motion } from 'motion/react'
 import {
   HiArrowRightOnRectangle,
@@ -32,7 +33,9 @@ export function MobileHeader({
   return (
     <header className="safe-top sticky top-0 z-30 border-b border-chalkboard-light/30 bg-chalkboard lg:hidden">
       <div className="flex items-center gap-3 px-4 py-3">
-        <BrandLogo variant="symbol" alt="" className="h-8 w-8" />
+        <Link to="/" aria-label="Ir para o início" className="rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
+          <BrandLogo variant="symbol" alt="" className="h-8 w-8" />
+        </Link>
         <div className="min-w-0 flex-1">
           <p className="text-xs leading-tight text-white/60">SIPED</p>
           <p className="truncate text-sm leading-tight font-medium text-white">{sectionLabel}</p>

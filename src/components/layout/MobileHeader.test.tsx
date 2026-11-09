@@ -1,6 +1,7 @@
 import { describe, it, expect, vi } from 'vitest'
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { MemoryRouter } from 'react-router-dom'
 import { MobileHeader, type MobileHeaderProps } from './MobileHeader'
 import { FontScaleProvider } from '@/contexts/FontScaleContext'
 
@@ -8,13 +9,20 @@ vi.mock('./NotificationBell', () => ({ NotificationBell: () => null }))
 
 function renderHeader(props: MobileHeaderProps) {
   return render(
-    <FontScaleProvider>
-      <MobileHeader {...props} />
-    </FontScaleProvider>,
+    <MemoryRouter>
+      <FontScaleProvider>
+        <MobileHeader {...props} />
+      </FontScaleProvider>
+    </MemoryRouter>,
   )
 }
 
 describe('MobileHeader', () => {
+  it('links the logo to the home page', () => {
+    renderHeader({ sectionLabel: 'Calendário' })
+    expect(screen.getByRole('link', { name: 'Ir para o início' })).toHaveAttribute('href', '/')
+  })
+
   it('does not render the account menu without a user name', () => {
     renderHeader({ sectionLabel: 'Início' })
     expect(screen.queryByLabelText('Menu da conta')).not.toBeInTheDocument()
