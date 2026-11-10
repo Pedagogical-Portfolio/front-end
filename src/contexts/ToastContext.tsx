@@ -54,7 +54,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     <ToastContext.Provider value={value}>
       {children}
       {createPortal(
-        <div className="bottom-nav-offset fixed right-4 left-4 z-toast flex flex-col gap-2 sm:right-4 sm:bottom-4 sm:left-auto">
+        <div className="bottom-nav-offset fixed right-4 left-4 z-toast mb-3 flex flex-col gap-2 sm:right-4 sm:bottom-4 sm:left-auto sm:mb-0">
           <AnimatePresence>
             {toasts.map((toast) => (
               <ToastItem

@@ -1,6 +1,7 @@
-import type { ReactNode } from 'react'
+import { useRef, type ReactNode } from 'react'
 import { motion } from 'motion/react'
 import { cn } from '@/utils/cn'
+import { useBottomNavHeight } from '@/hooks/useBottomNavHeight'
 
 export interface BottomNavigationItem {
   key: string
@@ -21,8 +22,12 @@ export function BottomNavigation({
   onChange,
   className,
 }: BottomNavigationProps) {
+  const navRef = useRef<HTMLElement>(null)
+  useBottomNavHeight(navRef)
+
   return (
     <nav
+      ref={navRef}
       className={cn(
         'safe-bottom fixed inset-x-0 bottom-0 z-40 flex border-t border-chalk-dust bg-chalk',
         className,

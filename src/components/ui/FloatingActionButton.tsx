@@ -24,7 +24,7 @@ export const FloatingActionButton = forwardRef<HTMLButtonElement, FloatingAction
         transition={{ duration: 0.15 }}
         className={cn(
           // Sem safe-bottom: num botão de altura fixa o padding desloca o ícone.
-          'fixed right-4 bottom-20 z-40 flex h-12 w-12 items-center justify-center',
+          'bottom-nav-offset fixed right-4 z-40 mb-4 flex h-12 w-12 items-center justify-center',
           'rounded-full bg-pencil text-2xl text-slate-dark shadow-soft',
           'hover:bg-pencil-deep focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pencil-deep',
           className,

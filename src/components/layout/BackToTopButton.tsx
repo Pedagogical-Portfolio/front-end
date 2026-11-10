@@ -23,7 +23,7 @@ export function BackToTopButton() {
       aria-label="Voltar ao topo"
       title="Voltar ao topo"
       className={cn(
-        'bottom-nav-offset fixed right-4 z-40 flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border-soft border-chalk-dust bg-white text-slate-dark transition-colors hover:border-chalkboard-light hover:bg-chalkboard-bg hover:text-chalkboard focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-chalkboard lg:bottom-6',
+        'bottom-nav-offset fixed right-4 z-40 mb-3 flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border-soft border-chalk-dust bg-white text-slate-dark transition-colors hover:border-chalkboard-light hover:bg-chalkboard-bg hover:text-chalkboard focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-chalkboard lg:bottom-6 lg:mb-0',
       )}
     >
       <HiOutlineArrowUp className="h-5 w-5" />
