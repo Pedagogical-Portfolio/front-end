@@ -62,7 +62,7 @@ function ReviewSummary({
   rowErrors: ImportRowError[]
 }) {
   return (
-    <div className="flex-1 rounded-lg border-soft border-chalk-dust bg-chalk p-3">
+    <div className="rounded-lg border-soft border-chalk-dust bg-chalk p-3 md:flex-1">
       <p className="text-label font-medium text-slate-soft">Resumo</p>
       <dl className="mt-2 flex flex-col gap-1 text-sm text-slate-dark">
         <div className="flex justify-between">
@@ -239,8 +239,8 @@ export function CalendarImportModal({
                 {errorMessage(holidaysQuery.error, 'Não foi possível carregar os feriados.')}
               </p>
             ) : holidays ? (
-              <div className="flex gap-4">
-                <div className="flex flex-[2] flex-col rounded-lg border-soft border-chalk-dust bg-white">
+              <div className="flex flex-col gap-4 md:flex-row">
+                <div className="flex flex-col rounded-lg md:flex-2 border-soft border-chalk-dust bg-white">
                   <p className="border-b border-chalk-dust px-3 py-2 text-label font-medium text-slate-soft">
                     Feriados de {holidays.year} ({selectedHolidays.length} de {holidays.events.length}{' '}
                     novos marcados)
@@ -341,8 +341,8 @@ export function CalendarImportModal({
             </div>
 
             {spreadsheetPreview && (
-              <div className="flex gap-4">
-                <div className="flex flex-[2] flex-col rounded-lg border-soft border-chalk-dust bg-white">
+              <div className="flex flex-col gap-4 md:flex-row">
+                <div className="flex flex-col rounded-lg md:flex-2 border-soft border-chalk-dust bg-white">
                   <p className="border-b border-chalk-dust px-3 py-2 text-label font-medium text-slate-soft">
                     Eventos novos ({spreadsheetPreview.events.length})
                   </p>

@@ -178,7 +178,7 @@ export function StudentImportModal({ isOpen, onClose, onImported }: StudentImpor
           </Button>
         </div>
 
-        <div className="grid grid-cols-2 gap-4">
+        <div className="grid gap-4 md:grid-cols-2">
           <div className="rounded-lg border-soft border-chalk-dust bg-chalk p-3">
             <p className="text-label font-medium text-slate-soft">Turma</p>
             <Tabs
@@ -263,8 +263,8 @@ export function StudentImportModal({ isOpen, onClose, onImported }: StudentImpor
         </div>
 
         {preview && (
-          <div className="flex gap-4">
-            <div className="flex flex-[2] flex-col rounded-lg border-soft border-chalk-dust bg-white">
+          <div className="flex flex-col gap-4 md:flex-row">
+            <div className="flex flex-col rounded-lg md:flex-2 border-soft border-chalk-dust bg-white">
               <p className="border-b border-chalk-dust px-3 py-2 text-label font-medium text-slate-soft">
                 Alunos identificados ({preview.validRows.length})
               </p>
@@ -296,7 +296,7 @@ export function StudentImportModal({ isOpen, onClose, onImported }: StudentImpor
               </div>
             </div>
 
-            <div className="flex-1 rounded-lg border-soft border-chalk-dust bg-chalk p-3">
+            <div className="rounded-lg border-soft border-chalk-dust bg-chalk p-3 md:flex-1">
               <p className="text-label font-medium text-slate-soft">Resumo</p>
               <dl className="mt-2 flex flex-col gap-1 text-sm text-slate-dark">
                 <div className="flex justify-between">
