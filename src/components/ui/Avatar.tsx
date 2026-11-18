@@ -44,7 +44,7 @@ export function Avatar({ name, src, size = 'md', className }: AvatarProps) {
         src={src}
         alt={name}
         onError={() => setImageFailed(true)}
-        className={cn('shrink-0 rounded-full object-cover', SIZE_CLASSES[size], className)}
+        className={cn('rounded-full object-cover', SIZE_CLASSES[size], className)}
       />
     )
   }
@@ -54,7 +54,7 @@ export function Avatar({ name, src, size = 'md', className }: AvatarProps) {
       role="img"
       aria-label={name}
       className={cn(
-        'inline-flex shrink-0 items-center justify-center rounded-full font-medium',
+        'inline-flex items-center justify-center rounded-full font-medium',
         toneFor(name),
         SIZE_CLASSES[size],
         className,

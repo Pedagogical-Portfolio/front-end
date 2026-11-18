@@ -24,8 +24,7 @@ import { cn } from '@/utils/cn'
 
 // Larguras fixas, iguais em todos os campos: sem elas cada tabela mediria a coluna pelo texto mais
 // longo, sem quebrar linha, e a Ação ficaria larga e diferente de um campo para o outro.
-// No celular a Ação é mais estreita: fixa com 256px ela cobriria a tela e esconderia os alunos.
-const ACTION_COLUMN_WIDTH = 'w-40 sm:w-64'
+const ACTION_COLUMN_WIDTH = 'w-64'
 const STUDENT_COLUMN_WIDTH = 'w-28'
 
 type FillMode = 'grid' | 'student'
