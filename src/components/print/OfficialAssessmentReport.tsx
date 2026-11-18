@@ -1,7 +1,8 @@
 import { forwardRef } from 'react'
-import type {
-  ExperienceFieldBlock,
-  StudentOfficialReport,
+import {
+  NOT_ASSESSED_SITUATION,
+  type ExperienceFieldBlock,
+  type StudentOfficialReport,
 } from '@/services/assessmentsService'
 
 // Exceção consciente ao design system: reproduz a paleta do documento de governo (tokens --color-official-*).
@@ -61,6 +62,12 @@ function OfficialFooter({ report }: OfficialHeaderProps) {
   )
 }
 
+// "Não avaliado" em cinza e itálico: é uma decisão, não um grau, e não pode se confundir com C, PC ou NC.
+function SituationCell({ value }: { value?: string }) {
+  if (value === NOT_ASSESSED_SITUATION) return <span className="text-slate-mid italic">{value}</span>
+  return <>{value ?? ''}</>
+}
+
 // Bloco que nunca pode ser cortado entre páginas (a paginação é medida).
 function ExperienceFieldTable({
   block,
@@ -111,7 +118,7 @@ function ExperienceFieldTable({
                   key={term.id}
                   className="border border-official-border px-1 py-0.5 text-center text-xs"
                 >
-                  {report.situations[`${action.id}:${term.id}`] ?? ''}
+                  <SituationCell value={report.situations[`${action.id}:${term.id}`]} />
                 </td>
               ))}
             </tr>
@@ -174,7 +181,14 @@ const OFFICIAL_LEGEND_ROWS: { code: string; name: string; description: string }[
   },
 ]
 
-export function LegendBlock() {
+// Linha extra, só nos relatórios que têm "Não avaliado": os demais saem idênticos ao modelo oficial.
+const NOT_ASSESSED_LEGEND_ROW = {
+  code: 'NA',
+  name: 'Não avaliado',
+  description: 'Quando o professor optou por não avaliar a ação; a justificativa fica registrada no sistema.',
+}
+
+export function LegendBlock({ showNotAssessed = false }: { showNotAssessed?: boolean }) {
   return (
     <section className="mb-4">
       <table className="w-full border-collapse">
@@ -189,7 +203,7 @@ export function LegendBlock() {
           </tr>
         </thead>
         <tbody>
-          {OFFICIAL_LEGEND_ROWS.map((row) => (
+          {(showNotAssessed ? [...OFFICIAL_LEGEND_ROWS, NOT_ASSESSED_LEGEND_ROW] : OFFICIAL_LEGEND_ROWS).map((row) => (
             <tr key={row.code}>
               <td className="border border-official-border px-1 py-0.5 text-2xs font-medium">
                 {row.code} — {row.name}

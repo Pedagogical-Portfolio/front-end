@@ -120,6 +120,49 @@ describe('buildOfficialReportPdf', () => {
     )
   })
 
+  it('keeps the official legend unchanged when nothing was marked as "Não avaliado"', () => {
+    const rawContent = buildOfficialReportPdf([buildReport()]).output()
+
+    expect(rawContent).not.toContain('a justificativa fica registrada no sistema')
+  })
+
+  it('adds a legend row and shows "NA" only for the report that has a "Não avaliado" cell', () => {
+    const withNotAssessed = buildReport({
+      situations: { 'a-1:t-1': 'C', 'a-2:t-1': 'NA' },
+    })
+
+    const rawContent = buildOfficialReportPdf([withNotAssessed]).output()
+
+    expect(rawContent).toContain('Quando o professor optou por não avaliar a ação')
+    const legendBefore = buildOfficialReportPdf([buildReport()]).output()
+    expect(legendBefore).not.toContain('Quando o professor optou por não avaliar a ação')
+  })
+
+  it('draws the "NA" cell in grey italic, apart from C, PC and NC', () => {
+    vi.mocked(autoTable).mockClear()
+    buildOfficialReportPdf([
+      buildReport({ situations: { 'a-1:t-1': 'NA', 'a-2:t-1': 'PC' } }),
+    ])
+
+    const fieldTableOptions = vi
+      .mocked(autoTable)
+      .mock.calls.map(([, options]) => options)
+      .find((options) => (options.body as unknown as string[][]).some((row) => row.includes('NA')))
+    const styleOf = (raw: string) => {
+      const cell = { raw, styles: {} as Record<string, unknown> }
+      fieldTableOptions?.didParseCell?.({
+        section: 'body',
+        column: { index: 1 },
+        cell,
+      } as never)
+      return cell.styles
+    }
+
+    expect(styleOf('NA')).toEqual({ textColor: [110, 110, 110], fontStyle: 'italic' })
+    expect(styleOf('PC')).toEqual({})
+    expect(styleOf('NC')).toEqual({})
+  })
+
   it('embeds one signature row per term, not a single block', () => {
     const pdf = buildOfficialReportPdf([buildReport()])
     const rawContent = pdf.output()

@@ -6,7 +6,7 @@ import {
   HiOutlineDocumentArrowDown,
   HiOutlineUser,
 } from 'react-icons/hi2'
-import { Button, EmptyState, PencilLoader, Select, Tabs } from '@/components/ui'
+import { Button, EmptyState, Modal, PencilLoader, Select, Tabs, Textarea } from '@/components/ui'
 import { Breadcrumb, PageContainer, PageHeader, PageTransition } from '@/components/layout'
 import { useToast } from '@/hooks/useToast'
 import { useValidatedSelection } from '@/hooks/useValidatedSelection'
@@ -16,8 +16,11 @@ import {
   fetchClassroomMatrix,
   listAcademicTerms,
   saveAssessmentEntries,
+  ASSESSMENT_JUSTIFICATION_MAX_LENGTH,
   ASSESSMENT_SITUATIONS,
   ASSESSMENT_SITUATION_LABELS,
+  NOT_ASSESSED_SITUATION,
+  type AssessmentAction,
   type AssessmentSituation,
 } from '@/services/assessmentsService'
 import { cn } from '@/utils/cn'
@@ -25,40 +28,70 @@ import { cn } from '@/utils/cn'
 // Larguras fixas, iguais em todos os campos: sem elas cada tabela mediria a coluna pelo texto mais
 // longo, sem quebrar linha, e a Ação ficaria larga e diferente de um campo para o outro.
 const ACTION_COLUMN_WIDTH = 'w-64'
-const STUDENT_COLUMN_WIDTH = 'w-28'
+const STUDENT_COLUMN_WIDTH = 'w-36'
 
 type FillMode = 'grid' | 'student'
+
+// Marca em edição: a justificativa só existe junto com 'NA'; trocar de situação a descarta.
+interface Mark {
+  situation: AssessmentSituation | null
+  justification?: string
+}
+
+interface JustificationTarget {
+  action: AssessmentAction
+  // Sem aluno = lote: a justificativa vale para todos os selecionados.
+  student: { id: string; name: string } | null
+  initialText: string
+  isMarked: boolean
+}
 
 function cellKey(studentId: string, actionId: string): string {
   return `${studentId}:${actionId}`
 }
 
-// Clicar no código já marcado desmarca (volta a "não avaliada").
+// Clicar no código já marcado desmarca (volta a "ainda não avaliada"). "Não avaliado" pede a
+// justificativa: tocar nele, marcado ou não, abre o campo (onde também dá para limpar a marcação).
 function SituationPicker({
   value,
+  justification,
   onChange,
+  onNotAssessed,
   ariaLabel,
 }: {
   value?: string
+  justification?: string
   onChange: (situation: AssessmentSituation | null) => void
+  onNotAssessed: () => void
   ariaLabel: string
 }) {
   return (
     <div className="flex justify-center gap-0.5" role="group" aria-label={ariaLabel}>
       {ASSESSMENT_SITUATIONS.map((situation) => {
         const isActive = value === situation
+        const isNotAssessed = situation === NOT_ASSESSED_SITUATION
         return (
           <button
             key={situation}
             type="button"
             aria-pressed={isActive}
-            title={ASSESSMENT_SITUATION_LABELS[situation]}
-            onClick={() => onChange(isActive ? null : situation)}
+            title={
+              isNotAssessed && isActive && justification
+                ? `${ASSESSMENT_SITUATION_LABELS[situation]}: ${justification}`
+                : ASSESSMENT_SITUATION_LABELS[situation]
+            }
+            onClick={() => (isNotAssessed ? onNotAssessed() : onChange(isActive ? null : situation))}
             className={cn(
-              'h-7 w-9 cursor-pointer rounded border-soft text-2xs font-medium transition-colors',
+              'h-7 w-8 cursor-pointer rounded border-soft text-2xs font-medium transition-colors',
               'focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2',
               isActive
-                ? 'border-chalkboard bg-chalkboard text-white focus-visible:outline-white'
+                ? cn(
+                    'text-white focus-visible:outline-white',
+                    // Cinza escuro, distinto do verde de C, PC e NC: "não avaliado" não é um grau.
+                    isNotAssessed
+                      ? 'border-slate-dark bg-slate-dark'
+                      : 'border-chalkboard bg-chalkboard',
+                  )
                 : 'border-chalk-dust bg-white text-slate-mid hover:border-chalkboard-light hover:bg-chalkboard-bg hover:text-chalkboard focus-visible:outline-chalkboard',
             )}
           >
@@ -67,6 +100,85 @@ function SituationPicker({
         )
       })}
     </div>
+  )
+}
+
+function NotAssessedModal({
+  target,
+  onConfirm,
+  onClear,
+  onClose,
+}: {
+  target: JustificationTarget | null
+  onConfirm: (justification: string) => void
+  onClear: () => void
+  onClose: () => void
+}) {
+  // key: cada abertura recomeça do texto da marcação atual, nunca do rascunho anterior.
+  return (
+    <NotAssessedModalBody
+      key={target ? `${target.student?.id ?? 'lote'}:${target.action.id}` : 'fechado'}
+      target={target}
+      onConfirm={onConfirm}
+      onClear={onClear}
+      onClose={onClose}
+    />
+  )
+}
+
+function NotAssessedModalBody({
+  target,
+  onConfirm,
+  onClear,
+  onClose,
+}: {
+  target: JustificationTarget | null
+  onConfirm: (justification: string) => void
+  onClear: () => void
+  onClose: () => void
+}) {
+  const [text, setText] = useState(target?.initialText ?? '')
+  const trimmed = text.trim()
+
+  return (
+    <Modal
+      isOpen={target !== null}
+      onClose={onClose}
+      title="Ação não avaliada"
+      footer={
+        <div className="flex flex-wrap justify-end gap-2">
+          {target?.isMarked && (
+            <Button variant="ghost" onClick={onClear}>
+              Limpar marcação
+            </Button>
+          )}
+          <Button variant="ghost" onClick={onClose}>
+            Cancelar
+          </Button>
+          <Button disabled={trimmed.length === 0} onClick={() => onConfirm(trimmed)}>
+            Confirmar
+          </Button>
+        </div>
+      }
+    >
+      {target && (
+        <div className="flex flex-col gap-3">
+          <p className="text-sm text-slate-mid">
+            {target.student ? `${target.student.name} — ` : ''}
+            {target.action.text}
+          </p>
+          <Textarea
+            label="Justificativa"
+            placeholder="Por que esta ação não foi avaliada?"
+            maxLength={ASSESSMENT_JUSTIFICATION_MAX_LENGTH}
+            value={text}
+            onChange={(event) => setText(event.target.value)}
+            helperText={`${text.length} de ${ASSESSMENT_JUSTIFICATION_MAX_LENGTH} caracteres. Obrigatória para "Não avaliado".`}
+            autoFocus
+          />
+        </div>
+      )}
+    </Modal>
   )
 }
 
@@ -90,8 +202,9 @@ export function AssessmentFillPage() {
   const [mode, setMode] = useState<FillMode>(preselectedStudentId ? 'student' : 'grid')
   const [termId, setTermId] = useState(preselectedTermId ?? '')
   const [studentId, setStudentId] = useState(preselectedStudentId ?? '')
-  const [pending, setPending] = useState<Record<string, AssessmentSituation | null>>({})
-  const [batchPending, setBatchPending] = useState<Record<string, AssessmentSituation | null>>({})
+  const [pending, setPending] = useState<Record<string, Mark>>({})
+  const [batchPending, setBatchPending] = useState<Record<string, Mark>>({})
+  const [justificationTarget, setJustificationTarget] = useState<JustificationTarget | null>(null)
   const [isSaving, setIsSaving] = useState(false)
 
   // Ano letivo da TURMA, nunca o ciclo "vigente" por data (falhava em silêncio quando nenhum ciclo cobria hoje).
@@ -125,22 +238,63 @@ export function AssessmentFillPage() {
 
   const situationOf = (student: string, action: string): string | undefined => {
     const key = cellKey(student, action)
-    if (key in pending) return pending[key] ?? undefined
+    if (key in pending) return pending[key].situation ?? undefined
     return matrix?.situations[key]
+  }
+
+  const justificationOf = (student: string, action: string): string | undefined => {
+    const key = cellKey(student, action)
+    if (key in pending) return pending[key].justification
+    return matrix?.justifications?.[key]
   }
 
   const setSituation = (
     student: string,
     action: string,
     situation: AssessmentSituation | null,
+    justification?: string,
   ) => {
-    setPending((current) => ({ ...current, [cellKey(student, action)]: situation }))
+    setPending((current) => ({
+      ...current,
+      [cellKey(student, action)]: { situation, justification },
+    }))
+  }
+
+  const setBatchSituation = (
+    action: string,
+    situation: AssessmentSituation | null,
+    justification?: string,
+  ) => {
+    setBatchPending((current) => ({ ...current, [action]: { situation, justification } }))
+  }
+
+  const openJustification = (action: AssessmentAction, student: { id: string; name: string } | null) => {
+    const isMarked = (student ? situationOf(student.id, action.id) : batchPending[action.id]?.situation) === NOT_ASSESSED_SITUATION
+    const initialText = isMarked
+      ? ((student ? justificationOf(student.id, action.id) : batchPending[action.id]?.justification) ?? '')
+      : ''
+    setJustificationTarget({ action, student, initialText, isMarked })
+  }
+
+  const applyJustification = (justification: string | null) => {
+    if (!justificationTarget) return
+    const { action, student } = justificationTarget
+    const situation = justification === null ? null : NOT_ASSESSED_SITUATION
+    const text = justification ?? undefined
+    if (student) setSituation(student.id, action.id, situation, text)
+    else setBatchSituation(action.id, situation, text)
+    setJustificationTarget(null)
   }
 
   const pendingCount = isBatchMode ? Object.keys(batchPending).length : Object.keys(pending).length
 
   const submitEntries = async (
-    entries: { studentId: string; actionId: string; situation: AssessmentSituation }[],
+    entries: {
+      studentId: string
+      actionId: string
+      situation: AssessmentSituation
+      justification?: string
+    }[],
     affectedStudentIds: string[],
     successMessage: (count: number) => string,
     onSuccess: () => void,
@@ -177,9 +331,14 @@ export function AssessmentFillPage() {
 
     if (isBatchMode) {
       const entries = Object.entries(batchPending)
-        .filter((entry): entry is [string, AssessmentSituation] => entry[1] !== null)
-        .flatMap(([actionId, situation]) =>
-          batchStudentIds.map((student) => ({ studentId: student, actionId, situation })),
+        .filter(([, mark]) => mark.situation !== null)
+        .flatMap(([actionId, mark]) =>
+          batchStudentIds.map((student) => ({
+            studentId: student,
+            actionId,
+            situation: mark.situation as AssessmentSituation,
+            ...(mark.situation === NOT_ASSESSED_SITUATION && { justification: mark.justification }),
+          })),
         )
       if (entries.length === 0) return true
       return submitEntries(
@@ -192,10 +351,15 @@ export function AssessmentFillPage() {
 
     // Desmarcar (apagar lançamento) não é coberto pelo endpoint; sinalizado abaixo.
     const entries = Object.entries(pending)
-      .filter((entry): entry is [string, AssessmentSituation] => entry[1] !== null)
-      .map(([key, situation]) => {
+      .filter(([, mark]) => mark.situation !== null)
+      .map(([key, mark]) => {
         const [student, action] = key.split(':')
-        return { studentId: student, actionId: action, situation }
+        return {
+          studentId: student,
+          actionId: action,
+          situation: mark.situation as AssessmentSituation,
+          ...(mark.situation === NOT_ASSESSED_SITUATION && { justification: mark.justification }),
+        }
       })
     if (entries.length === 0) return true
     const affectedStudentIds = [...new Set(entries.map((entry) => entry.studentId))]
@@ -236,6 +400,13 @@ export function AssessmentFillPage() {
     [matrix, batchStudentIds],
   )
   const isGridView = mode === 'grid' && !isBatchMode
+  const notAssessedNoteOf = (action: string): string | undefined =>
+    (isBatchMode ? batchPending[action]?.situation : situationOf(studentId, action)) ===
+    NOT_ASSESSED_SITUATION
+      ? isBatchMode
+        ? batchPending[action]?.justification
+        : justificationOf(studentId, action)
+      : undefined
 
   return (
     <PageTransition>
@@ -421,9 +592,11 @@ export function AssessmentFillPage() {
                                 <SituationPicker
                                   ariaLabel={`${student.name} — ${action.text}`}
                                   value={situationOf(student.id, action.id)}
+                                  justification={justificationOf(student.id, action.id)}
                                   onChange={(situation) =>
                                     setSituation(student.id, action.id, situation)
                                   }
+                                  onNotAssessed={() => openJustification(action, student)}
                                 />
                               </td>
                             ))}
@@ -443,21 +616,32 @@ export function AssessmentFillPage() {
                         >
                           <span className="flex-1 text-xs text-slate-dark">
                             {action.text}
+                            {notAssessedNoteOf(action.id) && (
+                              <span className="mt-0.5 block text-2xs text-slate-mid italic">
+                                Não avaliado: {notAssessedNoteOf(action.id)}
+                              </span>
+                            )}
                           </span>
                           <SituationPicker
                             ariaLabel={action.text}
                             value={
                               isBatchMode
-                                ? (batchPending[action.id] ?? undefined)
+                                ? (batchPending[action.id]?.situation ?? undefined)
                                 : situationOf(studentId, action.id)
                             }
+                            justification={notAssessedNoteOf(action.id)}
                             onChange={(situation) =>
                               isBatchMode
-                                ? setBatchPending((current) => ({
-                                    ...current,
-                                    [action.id]: situation,
-                                  }))
+                                ? setBatchSituation(action.id, situation)
                                 : setSituation(studentId, action.id, situation)
+                            }
+                            onNotAssessed={() =>
+                              openJustification(
+                                action,
+                                isBatchMode
+                                  ? null
+                                  : { id: studentId, name: currentStudentName ?? 'Aluno' },
+                              )
                             }
                           />
                         </li>
@@ -469,6 +653,13 @@ export function AssessmentFillPage() {
             </div>
           </div>
         )}
+
+        <NotAssessedModal
+          target={justificationTarget}
+          onConfirm={applyJustification}
+          onClear={() => applyJustification(null)}
+          onClose={() => setJustificationTarget(null)}
+        />
 
         <div className="bottom-nav-offset fixed inset-x-0 z-40 border-t border-chalk-dust bg-white/95 px-4 py-3 backdrop-blur lg:static lg:mt-6 lg:border-0 lg:bg-transparent lg:p-0">
           <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 lg:mx-0 lg:max-w-none">

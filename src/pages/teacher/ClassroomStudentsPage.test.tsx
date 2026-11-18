@@ -70,6 +70,7 @@ function buildMatrix(termId: string, situations: Record<string, string>): Classr
     students: [STUDENT_1, STUDENT_2],
     fields: FIELDS,
     situations,
+    justifications: {},
   }
 }
 

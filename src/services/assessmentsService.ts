@@ -1,14 +1,19 @@
 import { apiRequest, apiDownload } from './apiClient'
 
-// Célula vazia (etapa não avaliada) é ausência de lançamento, não um código.
-export type AssessmentSituation = 'C' | 'PC' | 'NC'
+// Célula vazia (etapa ainda não avaliada) é ausência de lançamento. 'NA' é diferente: o professor
+// decidiu, com justificativa, não avaliar aquela ação.
+export type AssessmentSituation = 'C' | 'PC' | 'NC' | 'NA'
 
-export const ASSESSMENT_SITUATIONS: AssessmentSituation[] = ['C', 'PC', 'NC']
+export const ASSESSMENT_SITUATIONS: AssessmentSituation[] = ['C', 'PC', 'NC', 'NA']
+
+export const NOT_ASSESSED_SITUATION: AssessmentSituation = 'NA'
+export const ASSESSMENT_JUSTIFICATION_MAX_LENGTH = 500
 
 export const ASSESSMENT_SITUATION_LABELS: Record<AssessmentSituation, string> = {
   C: 'Consolidado',
   PC: 'Parcialmente Consolidado',
   NC: 'Não Consolidado',
+  NA: 'Não avaliado',
 }
 
 export interface AssessmentAction {
@@ -39,6 +44,8 @@ export interface ClassroomAssessmentMatrix {
   fields: ExperienceFieldBlock[]
   // Indexado por "studentId:actionId".
   situations: Record<string, string>
+  // Mesma chave; só existe para a situação 'NA' (Não avaliado).
+  justifications: Record<string, string>
 }
 
 export interface StudentOfficialReport {
@@ -61,6 +68,11 @@ export interface StudentOfficialReport {
   schoolName: string
 }
 
+// A linha extra da legenda só entra no relatório que tem "Não avaliado": os demais seguem o modelo oficial.
+export function reportHasNotAssessed(report: Pick<StudentOfficialReport, 'situations'>): boolean {
+  return Object.values(report.situations).includes(NOT_ASSESSED_SITUATION)
+}
+
 // Sem academicYearId o backend usa o ciclo vigente (o Professor não acessa a rota de ciclos).
 export async function listAcademicTerms(academicYearId?: string): Promise<AcademicTerm[]> {
   const query = academicYearId ? `?academicYearId=${academicYearId}` : ''
@@ -78,7 +90,13 @@ export async function fetchClassroomMatrix(
 
 export interface SaveAssessmentEntriesInput {
   termId: string
-  entries: { studentId: string; actionId: string; situation: AssessmentSituation }[]
+  entries: {
+    studentId: string
+    actionId: string
+    situation: AssessmentSituation
+    // Obrigatória se, e somente se, a situação for 'NA'.
+    justification?: string
+  }[]
 }
 
 export async function saveAssessmentEntries(

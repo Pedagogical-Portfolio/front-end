@@ -1,6 +1,10 @@
 import { jsPDF } from 'jspdf'
 import { autoTable } from 'jspdf-autotable'
-import type { StudentOfficialReport } from '@/services/assessmentsService'
+import {
+  NOT_ASSESSED_SITUATION,
+  reportHasNotAssessed,
+  type StudentOfficialReport,
+} from '@/services/assessmentsService'
 import {
   PAGE_HEIGHT_MM,
   MARGIN_LEFT_MM,
@@ -31,6 +35,14 @@ const OFFICIAL_LEGEND_ROWS: [string, string][] = [
   ],
   ['C — Consolidado', 'Quando demonstra o domínio total da ação sugerida pelo objetivo.'],
 ]
+
+// Linha extra, só nos relatórios que têm "Não avaliado": os demais saem idênticos ao modelo.
+const NOT_ASSESSED_LEGEND_ROW: [string, string] = [
+  'NA — Não avaliado',
+  'Quando o professor optou por não avaliar a ação; a justificativa fica registrada no sistema.',
+]
+
+const COLOR_NOT_ASSESSED: [number, number, number] = [110, 110, 110]
 
 function pageChromeHook(doc: jsPDF, report: StudentOfficialReport, logoDataUrl?: string | null) {
   return pdfPageChromeHook(doc, report.network, report.schoolName, logoDataUrl)
@@ -84,7 +96,9 @@ function drawLegendAndSignatures(
     startY,
     margin: { left: MARGIN_LEFT_MM, right: MARGIN_RIGHT_MM, top: MARGIN_TOP_MM + HEADER_HEIGHT_MM },
     head: [['Legenda', 'Descrição da avaliação']],
-    body: OFFICIAL_LEGEND_ROWS,
+    body: reportHasNotAssessed(report)
+      ? [...OFFICIAL_LEGEND_ROWS, NOT_ASSESSED_LEGEND_ROW]
+      : OFFICIAL_LEGEND_ROWS,
     theme: 'grid',
     styles: {
       fontSize: 7,
@@ -191,6 +205,11 @@ function drawExperienceField(
     },
     columnStyles,
     didParseCell: (data) => {
+      // Cinza e itálico: "Não avaliado" é uma decisão, não um grau, e não pode se confundir com C, PC ou NC.
+      if (data.section === 'body' && data.column.index > 0 && data.cell.raw === NOT_ASSESSED_SITUATION) {
+        data.cell.styles.textColor = COLOR_NOT_ASSESSED
+        data.cell.styles.fontStyle = 'italic'
+      }
       if (data.section !== 'head') return
       // Linha 0 do head é o título; só a linha 1 recebe as cores por coluna.
       if (data.row.index !== 1) return

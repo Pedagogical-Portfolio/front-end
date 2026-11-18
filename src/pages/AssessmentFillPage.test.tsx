@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { render, screen, within } from '@testing-library/react'
+import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Routes, Route } from 'react-router-dom'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
@@ -59,6 +59,7 @@ const MATRIX: ClassroomAssessmentMatrix = {
     },
   ],
   situations: {},
+  justifications: {},
 }
 
 function renderPage(
@@ -267,6 +268,122 @@ describe('AssessmentFillPage', () => {
 
     expect(screen.queryByRole('table')).not.toBeInTheDocument()
     expect(document.querySelector('.overflow-x-auto')).toBeNull()
+  })
+
+  describe('Não avaliado', () => {
+    async function openNotAssessedFor(groupName: string) {
+      const cellGroup = await screen.findByRole('group', { name: groupName })
+      await userEvent.click(within(cellGroup).getByRole('button', { name: 'NA' }))
+      return screen.findByRole('textbox', { name: /justificativa/i })
+    }
+
+    it('offers "Não avaliado" next to C, PC and NC', async () => {
+      renderPage()
+
+      const cellGroup = await screen.findByRole('group', { name: 'Ana — AÇÃO 1' })
+
+      expect(within(cellGroup).getAllByRole('button').map((button) => button.textContent)).toEqual([
+        'C',
+        'PC',
+        'NC',
+        'NA',
+      ])
+      expect(within(cellGroup).getByRole('button', { name: 'NA' })).toHaveAttribute(
+        'title',
+        'Não avaliado',
+      )
+    })
+
+    it('asks for the justification and keeps Confirmar disabled while it is blank', async () => {
+      renderPage()
+
+      const textbox = await openNotAssessedFor('Ana — AÇÃO 1')
+      const confirm = screen.getByRole('button', { name: 'Confirmar' })
+      expect(confirm).toBeDisabled()
+
+      await userEvent.type(textbox, '   ')
+      expect(confirm).toBeDisabled()
+
+      await userEvent.type(textbox, 'Aluna faltou')
+      expect(confirm).toBeEnabled()
+    })
+
+    it('saves "NA" together with the trimmed justification', async () => {
+      vi.mocked(assessmentsService.saveAssessmentEntries).mockResolvedValue([{ id: 'e-1' }])
+      renderPage()
+
+      const textbox = await openNotAssessedFor('Ana — AÇÃO 1')
+      await userEvent.type(textbox, '  Aluna faltou na semana  ')
+      await userEvent.click(screen.getByRole('button', { name: 'Confirmar' }))
+      await userEvent.click(screen.getByRole('button', { name: 'Salvar' }))
+
+      await waitFor(() => {
+        expect(assessmentsService.saveAssessmentEntries).toHaveBeenCalledWith('c-1', {
+          termId: 't-1',
+          entries: [
+            { studentId: 's-1', actionId: 'a-1', situation: 'NA', justification: 'Aluna faltou na semana' },
+          ],
+        })
+      })
+    })
+
+    it('discards the justification when the teacher switches the cell to another situation', async () => {
+      vi.mocked(assessmentsService.saveAssessmentEntries).mockResolvedValue([{ id: 'e-1' }])
+      renderPage()
+
+      const textbox = await openNotAssessedFor('Ana — AÇÃO 1')
+      await userEvent.type(textbox, 'Aluna faltou')
+      await userEvent.click(screen.getByRole('button', { name: 'Confirmar' }))
+      const cellGroup = screen.getByRole('group', { name: 'Ana — AÇÃO 1' })
+      await userEvent.click(within(cellGroup).getByRole('button', { name: 'PC' }))
+      await userEvent.click(screen.getByRole('button', { name: 'Salvar' }))
+
+      await waitFor(() => {
+        expect(assessmentsService.saveAssessmentEntries).toHaveBeenCalled()
+      })
+      const [, input] = vi.mocked(assessmentsService.saveAssessmentEntries).mock.calls[0]
+      expect(input.entries).toEqual([{ studentId: 's-1', actionId: 'a-1', situation: 'PC' }])
+      expect(input.entries[0]).not.toHaveProperty('justification')
+    })
+
+    it('shows the saved justification on reopening, and lets the teacher clear the mark', async () => {
+      vi.mocked(assessmentsService.fetchClassroomMatrix).mockResolvedValue({
+        ...MATRIX,
+        situations: { 's-1:a-1': 'NA' },
+        justifications: { 's-1:a-1': 'Sem condições de observar' },
+      })
+      renderPage()
+
+      const textbox = await openNotAssessedFor('Ana — AÇÃO 1')
+      expect(textbox).toHaveValue('Sem condições de observar')
+
+      await userEvent.click(screen.getByRole('button', { name: 'Limpar marcação' }))
+      const cellGroup = screen.getByRole('group', { name: 'Ana — AÇÃO 1' })
+      expect(within(cellGroup).getByRole('button', { name: 'NA' })).toHaveAttribute(
+        'aria-pressed',
+        'false',
+      )
+    })
+
+    it('applies one justification to every selected student in batch mode', async () => {
+      vi.mocked(assessmentsService.saveAssessmentEntries).mockResolvedValue([{ id: 'e-1' }])
+      renderPage('/my-classrooms/c-1/avaliacao/preencher?studentIds=s-1,s-2')
+
+      const textbox = await openNotAssessedFor('AÇÃO 1')
+      await userEvent.type(textbox, 'Atividade não aplicada')
+      await userEvent.click(screen.getByRole('button', { name: 'Confirmar' }))
+      await userEvent.click(screen.getByRole('button', { name: 'Salvar' }))
+
+      await waitFor(() => {
+        expect(assessmentsService.saveAssessmentEntries).toHaveBeenCalledWith('c-1', {
+          termId: 't-1',
+          entries: [
+            { studentId: 's-1', actionId: 'a-1', situation: 'NA', justification: 'Atividade não aplicada' },
+            { studentId: 's-2', actionId: 'a-1', situation: 'NA', justification: 'Atividade não aplicada' },
+          ],
+        })
+      })
+    })
   })
 
   it('invalidates the official report cache of every affected student after saving', async () => {

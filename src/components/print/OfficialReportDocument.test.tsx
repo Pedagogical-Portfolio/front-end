@@ -34,6 +34,36 @@ function buildReport(): StudentOfficialReport {
   }
 }
 
+describe('OfficialReportDocument — Não avaliado', () => {
+  async function renderedText(report: StudentOfficialReport) {
+    const { container } = render(<OfficialReportDocument report={report} />)
+    await waitFor(() => {
+      expect(container.querySelector('[aria-hidden="true"]')).not.toBeInTheDocument()
+    })
+    return container
+  }
+
+  it('shows "NA" apart from C, PC and NC, and adds its legend row', async () => {
+    const container = await renderedText({
+      ...buildReport(),
+      situations: { 'a-1:t-1': 'NA' },
+    })
+
+    const cell = Array.from(container.querySelectorAll('td span')).find(
+      (element) => element.textContent === 'NA',
+    )
+    expect(cell).toHaveClass('italic')
+    expect(container.textContent).toContain('NA — Não avaliado')
+  })
+
+  it('leaves the legend as in the official model when there is no "Não avaliado"', async () => {
+    const container = await renderedText(buildReport())
+
+    expect(container.textContent).not.toContain('NA — Não avaliado')
+    expect(container.textContent).toContain('NC — Não Consolidado')
+  })
+})
+
 describe('OfficialReportDocument', () => {
   // Renderizado em <StrictMode>: sem ele o teste não pega a execução dupla dos efeitos.
   it('leaves the measuring pass and reports pages ready, instead of staying stuck forever', async () => {

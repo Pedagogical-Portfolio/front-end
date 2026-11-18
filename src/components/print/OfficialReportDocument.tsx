@@ -1,5 +1,5 @@
 import { useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
-import type { StudentOfficialReport } from '@/services/assessmentsService'
+import { reportHasNotAssessed, type StudentOfficialReport } from '@/services/assessmentsService'
 import {
   ExperienceFieldTable,
   IdentificationBlock,
@@ -37,7 +37,7 @@ function buildBlocks(report: StudentOfficialReport): DocumentBlock[] {
     key: 'legend-and-signatures',
     node: (
       <>
-        <LegendBlock />
+        <LegendBlock showNotAssessed={reportHasNotAssessed(report)} />
         <SignatureBlock report={report} />
       </>
     ),
