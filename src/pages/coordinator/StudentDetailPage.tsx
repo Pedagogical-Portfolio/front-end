@@ -184,6 +184,7 @@ export function StudentDetailPage() {
             <span className="mt-1 flex flex-wrap items-center gap-2">
               <span>{formatDateOfBirth(student.dateOfBirth)}</span>
               {student.registrationNumber && <span>Matrícula {student.registrationNumber}</span>}
+              {student.contactPhone && <span>Contato {student.contactPhone}</span>}
               <StatusDot
                 active={student.status === 'active'}
                 activeLabel="Ativo"

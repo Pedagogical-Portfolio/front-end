@@ -129,12 +129,14 @@ export function StudentImportModal({ isOpen, onClose, onImported }: StudentImpor
         <div className="rounded-lg border-soft border-chalk-dust bg-chalk p-3">
           <p className="text-label font-medium text-slate-soft">Formato da planilha</p>
           <p className="mt-1 text-xs text-slate-mid">
-            Três colunas, nesta ordem:{' '}
+            Quatro colunas, nesta ordem:{' '}
             <strong className="font-medium text-slate-dark">nome completo</strong>,{' '}
             <strong className="font-medium text-slate-dark">matrícula</strong> e{' '}
             <strong className="font-medium text-slate-dark">data de nascimento</strong> (opcional,
-            no formato DD/MM/AAAA). A primeira linha é o cabeçalho. Sem a data, ela precisa ser
-            informada depois, na edição do aluno.
+            DD/MM/AAAA) e{' '}
+            <strong className="font-medium text-slate-dark">número de contato</strong> (opcional,
+            com DDD). A primeira linha é o cabeçalho. O que ficar em branco pode ser preenchido
+            depois, na edição do aluno.
           </p>
           <table className="mt-2 border-collapse text-2xs">
             <thead>
@@ -148,6 +150,9 @@ export function StudentImportModal({ isOpen, onClose, onImported }: StudentImpor
                 <th className="border border-chalk-dust px-2 py-1 text-left font-medium">
                   Data de nascimento
                 </th>
+                <th className="border border-chalk-dust px-2 py-1 text-left font-medium">
+                  Número de contato
+                </th>
               </tr>
             </thead>
             <tbody className="text-slate-mid">
@@ -157,6 +162,7 @@ export function StudentImportModal({ isOpen, onClose, onImported }: StudentImpor
                 </td>
                 <td className="border border-chalk-dust px-2 py-1">2026001</td>
                 <td className="border border-chalk-dust px-2 py-1">15/03/2021</td>
+                <td className="border border-chalk-dust px-2 py-1">(31) 98765-4321</td>
               </tr>
               <tr>
                 <td className="border border-chalk-dust px-2 py-1">
@@ -164,6 +170,7 @@ export function StudentImportModal({ isOpen, onClose, onImported }: StudentImpor
                 </td>
                 <td className="border border-chalk-dust px-2 py-1">2026002</td>
                 <td className="border border-chalk-dust px-2 py-1">02/09/2021</td>
+                <td className="border border-chalk-dust px-2 py-1">(31) 3456-7890</td>
               </tr>
             </tbody>
           </table>
@@ -287,6 +294,7 @@ export function StudentImportModal({ isOpen, onClose, onImported }: StudentImpor
                               ? formatDateOfBirth(row.dateOfBirth)
                               : 'Sem nascimento'}
                           </span>
+                          <span>{row.contactPhone ?? 'Sem contato'}</span>
                           <span>{row.registrationNumber}</span>
                         </span>
                       </li>

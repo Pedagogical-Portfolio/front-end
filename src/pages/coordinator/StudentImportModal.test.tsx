@@ -89,6 +89,8 @@ describe('StudentImportModal', () => {
     expect(within(exampleTable).getByText('2026001')).toBeInTheDocument()
     expect(within(exampleTable).getByText('Data de nascimento')).toBeInTheDocument()
     expect(within(exampleTable).getByText('15/03/2021')).toBeInTheDocument()
+    expect(within(exampleTable).getByText('Número de contato')).toBeInTheDocument()
+    expect(within(exampleTable).getByText('(31) 98765-4321')).toBeInTheDocument()
 
     expect(
       heading.compareDocumentPosition(exampleTable) & Node.DOCUMENT_POSITION_FOLLOWING,

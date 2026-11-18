@@ -177,4 +177,64 @@ describe('StudentFormModal', () => {
 
     expect(onSubmit.mock.calls[0][0]).not.toHaveProperty('registrationNumber')
   })
+
+  describe('contact phone', () => {
+    const renderForm = (props: Partial<React.ComponentProps<typeof StudentFormModal>> = {}) => {
+      const onSubmit = vi.fn().mockResolvedValue(undefined)
+      render(
+        <StudentFormModal
+          isOpen
+          onClose={vi.fn()}
+          onSubmit={onSubmit}
+          classroomOptions={classroomOptions}
+          {...props}
+        />,
+      )
+      return onSubmit
+    }
+
+    it('masks the number while typing and sends it formatted', async () => {
+      const onSubmit = renderForm()
+
+      await userEvent.type(screen.getByLabelText('Nome do aluno'), 'João')
+      await userEvent.type(screen.getByLabelText('Data de nascimento'), '2020-01-01')
+      const field = screen.getByLabelText('Número de contato (opcional)')
+      await userEvent.type(field, '31987654321')
+
+      expect(field).toHaveValue('(31) 98765-4321')
+      await userEvent.click(screen.getByRole('button', { name: 'Criar aluno' }))
+      expect(onSubmit).toHaveBeenCalledWith(
+        expect.objectContaining({ contactPhone: '(31) 98765-4321' }),
+      )
+    })
+
+    it('works without the number and does not send the field', async () => {
+      const onSubmit = renderForm({ student })
+
+      await userEvent.click(screen.getByRole('button', { name: 'Salvar' }))
+
+      expect(onSubmit.mock.calls[0][0]).not.toHaveProperty('contactPhone')
+    })
+
+    it('blocks an invalid number with a message under the field', async () => {
+      const onSubmit = renderForm({ student })
+
+      await userEvent.type(screen.getByLabelText('Número de contato (opcional)'), '3112345678')
+      await userEvent.click(screen.getByRole('button', { name: 'Salvar' }))
+
+      expect(await screen.findByText(/Informe DDD \+ número/)).toBeInTheDocument()
+      expect(onSubmit).not.toHaveBeenCalled()
+    })
+
+    it('shows the saved number and sends null when it is cleared', async () => {
+      const onSubmit = renderForm({ student: { ...student, contactPhone: '(31) 98765-4321' } })
+      const field = screen.getByLabelText('Número de contato (opcional)')
+      expect(field).toHaveValue('(31) 98765-4321')
+
+      await userEvent.clear(field)
+      await userEvent.click(screen.getByRole('button', { name: 'Salvar' }))
+
+      expect(onSubmit).toHaveBeenCalledWith(expect.objectContaining({ contactPhone: null }))
+    })
+  })
 })

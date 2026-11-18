@@ -15,6 +15,8 @@ export interface Student {
   // Única na rede; nula em cadastros anteriores à adaptação para Secretaria.
   registrationNumber: string | null
   dateOfBirth: string
+  // Telefone da família, já formatado. Opcional também no tipo: uma API anterior ao campo não o envia.
+  contactPhone?: string | null
   schoolId: string
   imageConsentGiven: boolean
   imageConsentDate: string | null
@@ -26,6 +28,8 @@ export interface CreateStudentInput {
   name: string
   registrationNumber?: string
   dateOfBirth: string
+  // null (ou vazio) apaga o número na edição.
+  contactPhone?: string | null
   imageConsentGiven?: boolean
   classroomId?: string
 }
@@ -83,6 +87,7 @@ export interface ImportPreviewRow {
   name: string
   registrationNumber: string
   dateOfBirth?: string
+  contactPhone?: string
 }
 
 export interface StudentImportPreview {

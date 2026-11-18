@@ -22,6 +22,7 @@ function makeStudent(overrides: Partial<Student> = {}): Student {
     name: 'Maria Silva',
     dateOfBirth: '2019-05-10',
     registrationNumber: null,
+    contactPhone: null,
     schoolId: 'school-1',
     imageConsentGiven: true,
     imageConsentDate: null,
