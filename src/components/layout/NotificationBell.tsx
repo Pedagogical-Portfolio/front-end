@@ -45,6 +45,7 @@ function formatTime(iso: string): string {
 
 // A notificação de entrega não traz o id do ciclo, e o Professor não acessa /report-cycles.
 function destinationFor(notification: Notification, role: string | undefined): string {
+  if (notification.entityType === 'AttendanceAlert') return '/alertas-de-faltas'
   if (role === 'teacher') return '/meus-relatorios'
   if (notification.entityType === 'ReportCycle' && notification.entityId) {
     return `/report-cycles/${notification.entityId}`
@@ -58,7 +59,7 @@ export interface NotificationBellProps {
 }
 
 // Só os papéis que o backend deixa chamar /notifications; os outros levariam 403.
-const ELIGIBLE_ROLES = new Set(['teacher', 'principal', 'coordinator'])
+const ELIGIBLE_ROLES = new Set(['teacher', 'principal', 'coordinator', 'pedagogue'])
 
 export function NotificationBell({ variant = 'light', className }: NotificationBellProps) {
   const { user } = useAuth()

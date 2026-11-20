@@ -40,6 +40,7 @@ import { StudentReportPage } from '@/pages/teacher/StudentReportPage'
 import { ClassroomSheetPage } from '@/pages/teacher/ClassroomSheetPage'
 import { ClassPortfolioPage } from '@/pages/teacher/ClassPortfolioPage'
 import { AttendancePage } from '@/pages/teacher/AttendancePage'
+import { AttendanceAlertsPage } from '@/pages/AttendanceAlertsPage'
 import { ClassContentPage } from '@/pages/teacher/ClassContentPage'
 import { ClassroomWorkspacePage } from '@/pages/teacher/ClassroomWorkspacePage'
 import { MyReportSubmissionsPage } from '@/pages/teacher/MyReportSubmissionsPage'
@@ -189,6 +190,7 @@ function App() {
                 {/* Mesmo espaço da turma, em modo leitura para o Coordenador. */}
                 <Route path="/turmas/:classroomId" element={<ClassroomWorkspacePage />} />
                 <Route path="/turmas/:classroomId/frequencia" element={<AttendancePage />} />
+                <Route path="/alertas-de-faltas" element={<AttendanceAlertsPage />} />
                 <Route
                   path="/turmas/:classroomId/conteudo-diario"
                   element={<ClassContentPage />}

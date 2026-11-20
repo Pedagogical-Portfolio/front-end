@@ -28,6 +28,20 @@ describe('activeKeyFor', () => {
     const key = activeKeyFor('/uma-rota-que-nao-existe', NAV_BY_ROLE.teacher)
     expect(key).toBe('home')
   })
+  it('puts attendance alerts in the menu of the school staff that reviews them, but not of the teacher', () => {
+    const keysOf = (role: keyof typeof NAV_BY_ROLE) => NAV_BY_ROLE[role].map((entry) => entry.key)
+    expect(keysOf('coordinator')).toContain('attendance-alerts')
+    expect(keysOf('principal')).toContain('attendance-alerts')
+    expect(keysOf('pedagogue')).toContain('attendance-alerts')
+    // A barra inferior do Professor já tem 5 itens: mais um empurraria "Comunicados" para "Mais".
+    expect(keysOf('teacher')).not.toContain('attendance-alerts')
+    expect(keysOf('guardian')).not.toContain('attendance-alerts')
+  })
+
+  it('highlights the alerts entry on its own page', () => {
+    expect(activeKeyFor('/alertas-de-faltas', NAV_BY_ROLE.coordinator)).toBe('attendance-alerts')
+  })
+
   it('keeps the guardian links screen out of the coordinator menu while the feature is off', () => {
     expect(NAV_BY_ROLE.coordinator.map((entry) => entry.key)).not.toContain('guardian-links')
   })
@@ -41,6 +55,7 @@ describe('activeKeyFor', () => {
       'Equipe',
       'Professores por turma',
       'Relatórios',
+      'Alertas de faltas',
       'Calendário',
       'Dados da escola',
       'Comunicados',

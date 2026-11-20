@@ -1,11 +1,12 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { HomePage } from './HomePage'
 import { useAuth } from '@/hooks/useAuth'
 import * as myChildrenService from '@/services/myChildrenService'
+import * as attendanceAlertsService from '@/services/attendanceAlertsService'
 import * as myAnnouncementsService from '@/services/myAnnouncementsService'
 import * as studentsService from '@/services/studentsService'
 import * as teachersService from '@/services/teachersService'
@@ -34,6 +35,7 @@ vi.mock('@/services/classroomsService')
 vi.mock('@/services/enrollmentsService')
 vi.mock('@/services/reportSubmissionsService')
 vi.mock('@/services/myReportSubmissionsService')
+vi.mock('@/services/attendanceAlertsService')
 
 function renderAs(role: UserRole) {
   const user: AuthenticatedUser = {
@@ -61,9 +63,66 @@ function renderAs(role: UserRole) {
 
 beforeEach(() => {
   vi.clearAllMocks()
+  vi.mocked(attendanceAlertsService.fetchActiveAttendanceAlertCount).mockResolvedValue(0)
 })
 
 describe('HomePage', () => {
+  describe.each(['teacher', 'coordinator', 'principal', 'pedagogue'] as const)(
+    'attendance alerts card for %s',
+    (role) => {
+      beforeEach(() => {
+        vi.mocked(myClassroomsService.listAllMyStudents).mockResolvedValue([])
+        vi.mocked(announcementsService.listAnnouncements).mockResolvedValue({
+          data: [],
+          meta: { page: 1, pageSize: 100, total: 0 },
+        })
+        vi.mocked(myReportSubmissionsService.listMyReportSubmissions).mockResolvedValue({
+          data: [],
+          meta: { page: 1, pageSize: 100, total: 0 },
+        })
+        vi.mocked(studentsService.listStudents).mockResolvedValue({ data: [], meta: { page: 1, pageSize: 100, total: 0 } })
+        vi.mocked(teachersService.listTeachers).mockResolvedValue({ data: [], meta: { page: 1, pageSize: 1, total: 0 } })
+        vi.mocked(pedagoguesService.listPedagogues).mockResolvedValue({ data: [], meta: { page: 1, pageSize: 1, total: 0 } })
+        vi.mocked(principalsService.listPrincipals).mockResolvedValue({ data: [], meta: { page: 1, pageSize: 1, total: 0 } })
+        vi.mocked(classroomsService.listClassrooms).mockResolvedValue({ data: [], meta: { page: 1, pageSize: 1, total: 0 } })
+        vi.mocked(academicYearsService.listAcademicYears).mockResolvedValue({ data: [], meta: { page: 1, pageSize: 1, total: 0 } })
+        vi.mocked(enrollmentsService.listEnrollments).mockResolvedValue({ data: [], meta: { page: 1, pageSize: 1, total: 0 } })
+        vi.mocked(reportSubmissionsService.fetchReportSubmissionStats).mockResolvedValue({
+          total: 0, pending: 0, submitted: 0, inReview: 0, returned: 0, approved: 0, late: 0, awaitingReview: 0, deliveryRate: null,
+        } as never)
+      })
+
+      it('links to the alerts page, with the number of active alerts on it', async () => {
+        vi.mocked(attendanceAlertsService.fetchActiveAttendanceAlertCount).mockResolvedValue(3)
+
+        renderAs(role)
+
+        const card = (await screen.findByText('Alertas de faltas')).closest('a') as HTMLElement
+        expect(card).toHaveAttribute('href', '/alertas-de-faltas')
+        expect(await within(card).findByText('3')).toBeInTheDocument()
+      })
+
+      it('shows no number when there is no active alert', async () => {
+        renderAs(role)
+
+        const card = (await screen.findByText('Alertas de faltas')).closest('a') as HTMLElement
+        await vi.waitFor(() =>
+          expect(attendanceAlertsService.fetchActiveAttendanceAlertCount).toHaveBeenCalled(),
+        )
+        expect(within(card).queryByText('0')).not.toBeInTheDocument()
+      })
+    },
+  )
+
+  it('keeps the attendance alerts card away from the guardian', async () => {
+    vi.mocked(myChildrenService.listMyChildren).mockResolvedValue([])
+    vi.mocked(myAnnouncementsService.getPendingConfirmationCount).mockResolvedValue(0)
+
+    renderAs('guardian')
+
+    expect(screen.queryByText('Alertas de faltas')).not.toBeInTheDocument()
+  })
+
   it('shows the teacher cards in menu order, without the hidden records cards', () => {
     vi.mocked(myClassroomsService.listAllMyStudents).mockResolvedValue([])
     vi.mocked(announcementsService.listAnnouncements).mockResolvedValue({

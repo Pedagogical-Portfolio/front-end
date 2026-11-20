@@ -5,6 +5,7 @@ export type NotificationType =
   | 'report_submission_submitted'
   | 'report_submission_approved'
   | 'report_submission_returned'
+  | 'attendance_alert'
 
 export interface Notification {
   id: string

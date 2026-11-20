@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import {
   HiOutlineBell,
+  HiOutlineBellAlert,
   HiOutlineBuildingLibrary,
   HiOutlineCalendarDays,
   HiOutlineChartBar,
@@ -37,6 +38,15 @@ export interface NavEntry {
   matchPaths?: string[]
 }
 
+// Fica de fora do menu do Professor: com ele a barra inferior do celular passaria de 5 itens e
+// empurraria "Comunicados" para "Mais". O Professor chega pela tela inicial e pelo sino.
+const ATTENDANCE_ALERTS_ENTRY: NavEntry = {
+  key: 'attendance-alerts',
+  label: 'Alertas de faltas',
+  path: '/alertas-de-faltas',
+  icon: <HiOutlineBellAlert />,
+}
+
 export const HOME_ENTRY: NavEntry = {
   key: 'home',
   label: 'Início',
@@ -69,6 +79,7 @@ export const NAV_BY_ROLE: Record<UserRole, NavEntry[]> = {
       icon: <HiOutlineClipboardDocumentCheck />,
       matchPaths: ['/report-cycles'],
     },
+    ATTENDANCE_ALERTS_ENTRY,
     ...(COORDINATOR_METRICS_ENABLED
       ? [{ key: 'dashboard', label: 'Indicadores', path: '/dashboard', icon: <HiOutlineChartBar /> }]
       : []),
@@ -157,6 +168,7 @@ export const NAV_BY_ROLE: Record<UserRole, NavEntry[]> = {
       icon: <HiOutlineClipboardDocumentCheck />,
       matchPaths: ['/report-cycles'],
     },
+    ATTENDANCE_ALERTS_ENTRY,
     {
       key: 'calendar',
       label: 'Calendário',
@@ -173,6 +185,7 @@ export const NAV_BY_ROLE: Record<UserRole, NavEntry[]> = {
       icon: <HiOutlineClipboardDocumentCheck />,
       matchPaths: ['/report-cycles'],
     },
+    ATTENDANCE_ALERTS_ENTRY,
     { key: 'dashboard', label: 'Indicadores', path: '/dashboard', icon: <HiOutlineChartBar /> },
     {
       key: 'calendar',

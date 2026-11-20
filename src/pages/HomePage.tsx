@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query'
 import { useNavigate, Link } from 'react-router-dom'
 import {
   HiOutlineBell,
+  HiOutlineBellAlert,
   HiOutlineBookOpen,
   HiOutlineCake,
   HiOutlineChartBar,
@@ -32,6 +33,7 @@ import { listAcademicYears } from '@/services/academicYearsService'
 import { listClassrooms } from '@/services/classroomsService'
 import { listEnrollments } from '@/services/enrollmentsService'
 import { fetchReportSubmissionStats } from '@/services/reportSubmissionsService'
+import { fetchActiveAttendanceAlertCount } from '@/services/attendanceAlertsService'
 import { listMyReportSubmissions, type MyReportSubmission } from '@/services/myReportSubmissionsService'
 import { findBirthdaysThisWeek, findBirthdaysToday } from '@/utils/birthdays'
 import { COORDINATOR_METRICS_ENABLED, RECORDS_FEATURE_ENABLED } from '@/utils/featureFlags'
@@ -188,6 +190,24 @@ function QuickActions({ actions }: { actions: QuickAction[] }) {
   )
 }
 
+// Mesmo cartão para quem acompanha as faltas: o selo mostra quantos alertas estão ativos.
+function AttendanceAlertsNavCard() {
+  const countQuery = useQuery({
+    queryKey: ['attendance-alerts', 'count'],
+    queryFn: fetchActiveAttendanceAlertCount,
+  })
+  const count = countQuery.data ?? 0
+  return (
+    <NavCard
+      to="/alertas-de-faltas"
+      icon={<HiOutlineBellAlert />}
+      title="Alertas de faltas"
+      description="Alunos com muitas faltas, com o telefone da família"
+      badge={count > 0 ? <Badge variant="danger">{count}</Badge> : undefined}
+    />
+  )
+}
+
 function TeacherHome() {
   const [returnedModalDismissed, setReturnedModalDismissed] = useState(false)
   const studentsQuery = useQuery({
@@ -242,6 +262,7 @@ function TeacherHome() {
           title="Minhas turmas"
           description="Alunos e turmas vigentes"
         />
+        <AttendanceAlertsNavCard />
         {RECORDS_FEATURE_ENABLED && (
           <NavCard
             to="/records"
@@ -454,6 +475,7 @@ function CoordinatorHome() {
           ) : undefined
         }
       />
+      <AttendanceAlertsNavCard />
       {COORDINATOR_METRICS_ENABLED && (
         <NavCard
           to="/dashboard"
@@ -486,6 +508,7 @@ function PedagogueHome() {
           ) : undefined
         }
       />
+      <AttendanceAlertsNavCard />
     </div>
   )
 }
@@ -511,6 +534,7 @@ function PrincipalHome() {
             ) : undefined
           }
         />
+        <AttendanceAlertsNavCard />
         <NavCard
           to="/dashboard"
           icon={<HiOutlineChartBar />}

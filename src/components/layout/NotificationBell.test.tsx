@@ -123,6 +123,44 @@ describe('NotificationBell', () => {
     expect(Number.parseFloat(panel.style.left)).toBeGreaterThanOrEqual(16)
   })
 
+  it('shows the bell to the pedagogue, who also reviews attendance', async () => {
+    vi.mocked(notificationsService.fetchUnreadNotificationCount).mockResolvedValue(2)
+    vi.mocked(notificationsService.listMyNotifications).mockResolvedValue({
+      data: [],
+      meta: { page: 1, pageSize: 20, total: 0 },
+    })
+
+    renderBell('pedagogue')
+
+    expect(await screen.findByLabelText('Notificações, 2 não lida(s)')).toBeInTheDocument()
+  })
+
+  it.each(['teacher', 'coordinator', 'principal', 'pedagogue'] as const)(
+    'opens the attendance alerts page when %s selects an attendance alert',
+    async (role) => {
+      vi.mocked(notificationsService.fetchUnreadNotificationCount).mockResolvedValue(1)
+      vi.mocked(notificationsService.listMyNotifications).mockResolvedValue({
+        data: [
+          makeNotification({
+            type: 'attendance_alert',
+            title: 'Alerta de faltas',
+            body: 'Maria Silva (Jardim II): 5 faltas seguidas desde 02/03.',
+            entityType: 'AttendanceAlert',
+            entityId: 'alert-1',
+            readAt: '2026-08-31T09:00:00.000Z',
+          }),
+        ],
+        meta: { page: 1, pageSize: 20, total: 1 },
+      })
+
+      renderBell(role)
+      await userEvent.click(await screen.findByLabelText('Notificações, 1 não lida(s)'))
+      await userEvent.click(await screen.findByText('Alerta de faltas'))
+
+      expect(navigateMock).toHaveBeenCalledWith('/alertas-de-faltas')
+    },
+  )
+
   it('sends the teacher to "Meus relatórios" instead of the cycle detail page', async () => {
     vi.mocked(notificationsService.fetchUnreadNotificationCount).mockResolvedValue(1)
     vi.mocked(notificationsService.listMyNotifications).mockResolvedValue({
