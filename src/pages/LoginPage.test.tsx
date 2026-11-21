@@ -61,6 +61,20 @@ describe('LoginPage', () => {
     expect(navigateMock).not.toHaveBeenCalled()
   })
 
+  it('shows the lockout message with the remaining time', async () => {
+    const message =
+      'Muitas tentativas incorretas. Por segurança, o acesso está bloqueado. Tente de novo em 15 minutos.'
+    loginMock.mockRejectedValue(new ApiError(429, { code: 'LOGIN_LOCKED', message }))
+    renderLogin()
+
+    await userEvent.type(screen.getByLabelText('E-mail'), 'professor@escola.dev')
+    await userEvent.type(screen.getByLabelText('Senha'), 'senha-errada')
+    await userEvent.click(screen.getByRole('button', { name: 'Entrar' }))
+
+    expect(await screen.findByText(message)).toBeInTheDocument()
+    expect(navigateMock).not.toHaveBeenCalled()
+  })
+
   it('navigates home after a successful login', async () => {
     loginMock.mockResolvedValue(undefined)
     renderLogin()
