@@ -1,5 +1,6 @@
 import { apiRequest, apiRequestPaginated, type PaginationMeta } from './apiClient'
 import type { UpdateAccountInput } from './staffService'
+import type { UserRole } from './authService'
 
 export interface SupportAccount {
   id: string
@@ -75,6 +76,39 @@ export async function resetSupportAccountPassword(
   id: string,
 ): Promise<{ id: string; email: string; temporaryPassword: string }> {
   return apiRequest(`/support/accounts/${id}/password-reset`, { method: 'PATCH' })
+}
+
+// Qualquer perfil, de qualquer escola: a visão geral de contas do Suporte.
+export interface SupportUser {
+  id: string
+  name: string
+  email: string
+  phone: string | null
+  role: UserRole
+  status: string
+  mustChangePassword: boolean
+  schoolId: string | null
+  schoolName: string | null
+  createdAt: string
+}
+
+export interface ListSupportUsersParams extends ListSupportAccountsParams {
+  role?: string
+}
+
+export async function listSupportUsers(
+  params: ListSupportUsersParams = {},
+): Promise<{ data: SupportUser[]; meta: PaginationMeta }> {
+  const search = new URLSearchParams(buildAccountsQuery(params))
+  if (params.role) search.set('role', params.role)
+  const query = search.toString()
+  return apiRequestPaginated<SupportUser[]>(`/support/users${query ? `?${query}` : ''}`)
+}
+
+export async function resetSupportUserPassword(
+  id: string,
+): Promise<{ id: string; email: string; temporaryPassword: string }> {
+  return apiRequest(`/support/users/${id}/password-reset`, { method: 'PATCH' })
 }
 
 export interface AuditLog {

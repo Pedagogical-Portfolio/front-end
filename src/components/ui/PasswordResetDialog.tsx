@@ -86,8 +86,9 @@ export function PasswordResetDialog({ accountName, onConfirm, onClose }: Passwor
             Use quando <strong className="font-medium">{accountName}</strong> esqueceu a senha.
           </p>
           <p className="text-sm text-slate-mid">
-            A senha atual deixa de funcionar e o sistema gera uma senha temporária para você
-            repassar. No próximo acesso, a pessoa é obrigada a criar uma senha nova.
+            A senha atual deixa de funcionar, os acessos já abertos dessa pessoa são encerrados e o
+            sistema gera uma senha temporária para você repassar. No próximo acesso, a pessoa é
+            obrigada a criar uma senha nova.
           </p>
           <FormError message={error} />
         </div>

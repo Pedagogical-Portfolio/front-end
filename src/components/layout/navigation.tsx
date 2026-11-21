@@ -153,6 +153,7 @@ export const NAV_BY_ROLE: Record<UserRole, NavEntry[]> = {
   support: [
     HOME_ENTRY,
     { key: 'coordinators', label: 'Coordenadores', path: '/support/coordinators', icon: <HiOutlineUserPlus /> },
+    { key: 'support-users', label: 'Usuários', path: '/support/users', icon: <HiOutlineUsers /> },
     { key: 'schools', label: 'Escolas', path: '/support/schools', icon: <HiOutlineBuildingLibrary /> },
     { key: 'support-accounts', label: 'Contas de Suporte', path: '/support/accounts', icon: <HiOutlineShieldCheck /> },
     { key: 'audit-logs', label: 'Auditoria', path: '/support/audit-logs', icon: <HiOutlineDocumentMagnifyingGlass /> },

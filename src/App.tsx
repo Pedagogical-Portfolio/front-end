@@ -61,6 +61,7 @@ import { ErrorLogsPage } from '@/pages/support/ErrorLogsPage'
 import { CoordinatorsPage } from '@/pages/support/CoordinatorsPage'
 import { SchoolsPage } from '@/pages/support/SchoolsPage'
 import { SupportAccountsPage } from '@/pages/support/SupportAccountsPage'
+import { SupportUsersPage } from '@/pages/support/SupportUsersPage'
 import { MaintenanceSettingsPage } from '@/pages/support/MaintenanceSettingsPage'
 import { ComponentShowcasePage } from '@/pages/ComponentShowcasePage'
 import { CalendarPage } from '@/pages/CalendarPage'
@@ -247,6 +248,7 @@ function App() {
                 <Route path="/support/error-logs" element={<ErrorLogsPage />} />
                 <Route path="/support/coordinators" element={<CoordinatorsPage />} />
                 <Route path="/support/schools" element={<SchoolsPage />} />
+                <Route path="/support/users" element={<SupportUsersPage />} />
                 <Route path="/support/accounts" element={<SupportAccountsPage />} />
                 <Route path="/support/maintenance" element={<MaintenanceSettingsPage />} />
                 <Route path="/calendario" element={<CalendarPage />} />
