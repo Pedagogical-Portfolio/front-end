@@ -119,7 +119,7 @@ export function SupportUsersPage() {
     {
       key: 'actions',
       header: '',
-      className: 'text-right',
+      className: 'whitespace-nowrap text-right',
       render: (item) =>
         // Suporte não redefine a própria senha nem a de outra conta de Suporte por aqui.
         item.role === 'support' || item.id === user?.userId ? null : (
@@ -143,7 +143,7 @@ export function SupportUsersPage() {
           subtitle="Todas as contas de todas as escolas e perfis. Para quem não consegue entrar, redefina a senha."
           searchValue={searchInput}
           onSearchChange={setSearchInput}
-          searchPlaceholder="Buscar pelo nome ou e-mail…"
+          searchPlaceholder="Nome ou e-mail…"
           statusValue={status}
           onStatusChange={setStatus}
           statusOptions={statusFilterOptions(MASCULINE_STATUS_LABELS)}
