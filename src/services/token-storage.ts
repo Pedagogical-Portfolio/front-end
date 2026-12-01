@@ -1,4 +1,4 @@
-// localStorage para a sessão sobreviver a reloads (PWA); trade-off de XSS no DECISIONS.md.
+// localStorage para a sessão sobreviver a recarregamentos (PWA); o custo é expor o token a um eventual XSS.
 
 const ACCESS_TOKEN_KEY = 'pp.accessToken'
 const REFRESH_TOKEN_KEY = 'pp.refreshToken'

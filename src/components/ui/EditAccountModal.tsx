@@ -28,7 +28,6 @@ export interface EditAccountModalProps {
   onSubmit: (values: EditAccountValues) => Promise<unknown>
 }
 
-// Mesmos campos do "Dados da conta" da Equipe: nome, e-mail de acesso e telefone.
 export function EditAccountModal({ isOpen, onClose, title, account, onSubmit }: EditAccountModalProps) {
   const formId = useId()
   const {

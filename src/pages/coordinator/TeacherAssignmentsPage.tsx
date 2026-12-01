@@ -34,8 +34,8 @@ interface TeacherRow {
   assignments: TeacherAssignment[]
 }
 
-// Uma linha por professor, com todas as turmas dele (decisão do usuário): o agrupamento é feito aqui,
-// sobre a lista inteira de atribuições, que no piloto cabe numa página da API.
+// Uma linha por professor, com todas as turmas: o agrupamento é feito aqui, sobre a lista
+// inteira de atribuições, que no piloto cabe numa página da API.
 export function TeacherAssignmentsPage() {
   const { showToast } = useToast()
   const queryClient = useQueryClient()

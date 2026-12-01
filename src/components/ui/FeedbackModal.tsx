@@ -11,7 +11,7 @@ export interface FeedbackModalProps {
   onClose: () => void
 }
 
-// Exige clique para fechar (decisão do usuário): aviso de ação não pode passar despercebido.
+// Exige clique para fechar: o aviso de uma ação não pode passar despercebido.
 export function FeedbackModal({ isOpen, variant, message, onClose }: FeedbackModalProps) {
   const isError = variant === 'error'
 

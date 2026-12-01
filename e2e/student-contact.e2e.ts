@@ -1,7 +1,6 @@
 import { expect, test } from '@playwright/test'
 import { COORDINATOR, loginAs, takeEvidence } from './helpers'
 
-// RF04: número de contato do aluno, opcional, mas válido quando preenchido.
 test('UI-04: o cadastro de aluno recusa telefone incompleto e não envia nada ao servidor', async ({ page }) => {
   await loginAs(page, COORDINATOR)
   await page.goto('/students')

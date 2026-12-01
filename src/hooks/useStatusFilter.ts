@@ -31,8 +31,8 @@ export function statusFilterOptions(
   ]
 }
 
-// Toda lista abre só com os ativos (decisão do usuário): o inativado some da visão padrão e volta
-// pelo filtro. `apiStatus` é o que vai para a API; "todos" não filtra.
+// Toda lista abre só com os ativos: o inativado some da visão padrão e volta pelo filtro.
+// `apiStatus` é o que vai para a API; "todos" não filtra.
 export function useStatusFilter(defaultStatus = 'active') {
   const [status, setStatus] = useUrlState('status', defaultStatus)
   return {

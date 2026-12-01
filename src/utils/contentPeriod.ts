@@ -27,7 +27,6 @@ export function startOfWeek(date: Date): Date {
   return next
 }
 
-// Mês é o do calendário (1º ao último dia, 28 a 31); semana e quinzena contam a partir da segunda-feira.
 export function periodRange(period: Period, anchor: Date): { from: Date; to: Date } {
   if (period === 'month') {
     return {

@@ -1,7 +1,7 @@
 import { test } from '@playwright/test'
 import { COORDINATOR, loginAs, takeEvidence } from '../helpers'
 
-// Não é teste: só tira os prints das telas para o relatório (npm run test:prints).
+// Não é teste: só tira os prints das telas (npm run test:prints).
 test('prints das telas do Coordenador', async ({ page }) => {
   await page.goto('/login')
   await takeEvidence(page, 'TELA-01-login')

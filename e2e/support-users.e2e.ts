@@ -1,7 +1,6 @@
 import { expect, test } from '@playwright/test'
 import { SUPPORT, loginAs, takeEvidence } from './helpers'
 
-// RF03: o Suporte vê todos os usuários, de todos os perfis, e pode redefinir senhas.
 test('UI-03: o Suporte abre Usuários e vê contas de perfis diferentes com a ação de redefinir senha', async ({ page }) => {
   await loginAs(page, SUPPORT)
 

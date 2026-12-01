@@ -9,7 +9,7 @@ export const SUPPORT = { email: 'suporte@plataforma.dev', password: 'support123'
 
 const EVIDENCE_DIRECTORY = path.resolve(process.cwd(), '../docs/qualidade/prints')
 
-// Print de cada passo, usado como evidência no relatório de testes.
+// Prints guardados como evidência dos testes de interface.
 export async function takeEvidence(page: Page, name: string): Promise<void> {
   await page.screenshot({ path: path.join(EVIDENCE_DIRECTORY, `${name}.png`) })
 }

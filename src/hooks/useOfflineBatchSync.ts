@@ -57,9 +57,7 @@ export function useOfflineBatchSync<TPayload>(
       }
       syncing.current = false
     })()
-    // `options` é um objeto literal novo a cada render (cada hook
-    // específico o recria) — sua identidade não é o gatilho do efeito, só
-    // `isOnline`/`queued` importam aqui.
+    // `options` é um objeto novo a cada render; só `isOnline` e `queued` devem disparar a sincronização.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isOnline, queued])
 

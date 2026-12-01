@@ -4,13 +4,10 @@ import { cn } from '@/utils/cn'
 export interface PageHeaderProps {
   title: ReactNode
   subtitle?: ReactNode
-  // Elemento à esquerda do título, como a foto de um aluno ou de uma conta.
   leading?: ReactNode
-  // Botões da página: sempre à direita do título no computador, abaixo dele no celular.
   actions?: ReactNode
   // Página do menu: o título já aparece no cabeçalho do celular, então some lá (o subtítulo fica).
   isMenuPage?: boolean
-  // Título de seção dentro da página (h2), em vez do título da página (h1).
   isSection?: boolean
   className?: string
 }

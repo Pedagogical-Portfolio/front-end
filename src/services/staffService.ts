@@ -39,7 +39,7 @@ export interface StaffRoleAccess {
   cannot: string
 }
 
-// O que cada perfil vê no sistema, conferido contra o menu e as permissões do backend de cada perfil.
+// O que cada perfil vê no sistema, de acordo com o menu e as permissões do backend.
 export const STAFF_ROLE_ACCESS: Record<StaffRole, StaffRoleAccess> = {
   teacher: {
     can: [

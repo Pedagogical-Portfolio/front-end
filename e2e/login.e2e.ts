@@ -1,7 +1,6 @@
 import { expect, test } from '@playwright/test'
 import { COORDINATOR, loginAs, submitLogin, takeEvidence } from './helpers'
 
-// RF01: autenticação por perfil.
 test('UI-01: login com senha errada é recusado e, com a senha certa, abre a Início do Coordenador', async ({ page }) => {
   await test.step('senha errada permanece na tela de login e mostra o erro', async () => {
     await page.goto('/login')

@@ -31,7 +31,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     setFeedbackQueue((current) => current.slice(1))
   }, [])
 
-  // Sucesso/erro viram modal que exige clique (decisão do usuário); info/warning seguem como toast.
+  // Sucesso e erro viram modal, que exige clique; info e warning seguem como toast.
   const showToast = useCallback(
     ({ message, variant = 'info', duration = DEFAULT_DURATION }: ToastOptions) => {
       if (variant === 'success' || variant === 'error') {

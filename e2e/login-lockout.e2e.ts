@@ -3,7 +3,6 @@ import { API_URL, SUPPORT, submitLogin, takeEvidence } from './helpers'
 
 const MAX_FAILED_ATTEMPTS = 5
 
-// RF02: bloqueio da conta após tentativas seguidas de senha errada.
 test('UI-02: cinco senhas erradas bloqueiam a conta, mesmo a senha certa é recusada, e a tela mostra o tempo', async ({
   page,
   request,

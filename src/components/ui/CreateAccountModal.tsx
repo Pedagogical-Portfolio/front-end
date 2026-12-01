@@ -30,7 +30,6 @@ export interface CreateAccountResult {
 export interface CreateAccountRoleOption {
   value: string
   label: string
-  // O que a pessoa vai poder fazer no sistema com este perfil.
   description?: string
 }
 
@@ -41,7 +40,6 @@ export interface CreateAccountModalProps {
   showSchoolSelect?: boolean
   showRoleSelect?: boolean
   roleOptions?: CreateAccountRoleOption[]
-  // Detalhe do perfil escolhido, mostrado logo abaixo do campo (ex.: o que ele acessa).
   renderRoleDetails?: (role: string) => ReactNode
   onSubmit: (values: CreateAccountValues) => Promise<CreateAccountResult>
 }

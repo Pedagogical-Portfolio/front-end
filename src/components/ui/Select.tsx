@@ -89,10 +89,8 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(
     // Espelha o <select> nativo: cobre o uso controlado e o reset() do react-hook-form (que não emite evento).
     const [currentValue, setCurrentValue] = useState('')
 
-    // Sem lista de dependências de propósito: o valor precisa ser relido do
-    // DOM a cada render porque o reset() do react-hook-form escreve direto
-    // no <select> sem emitir evento nem alterar nenhuma prop. O guard de
-    // igualdade garante convergência (no máximo um render extra).
+    // Sem lista de dependências de propósito: o reset() do react-hook-form escreve direto no <select>
+    // sem emitir evento, então o valor é relido a cada render (a comparação garante que converge).
     // eslint-disable-next-line react-hooks/exhaustive-deps
     useEffect(() => {
       const domValue = nativeRef.current?.value ?? ''

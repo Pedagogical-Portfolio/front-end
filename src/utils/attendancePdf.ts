@@ -12,7 +12,7 @@ import {
   type PdfNetworkIdentity,
 } from './pdfDocument'
 
-// Formato da ficha em papel (docs/images/frequencia.png): aluno por nome, um mês só, só o dia na coluna.
+// Formato da ficha em papel: aluno por nome, um mês só, só o dia na coluna.
 export interface AttendancePdfInput {
   schoolName: string
   network: PdfNetworkIdentity

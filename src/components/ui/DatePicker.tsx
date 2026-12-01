@@ -123,9 +123,8 @@ export const DatePicker = forwardRef<HTMLInputElement, DatePickerProps>(
       return { year: today.getFullYear(), monthIndex: today.getMonth() }
     })
 
-    // Sem lista de dependências de propósito: precisa reler o DOM a cada
-    // render porque o reset() do react-hook-form escreve direto no input
-    // sem emitir evento — mesmo padrão já usado no `Select`.
+    // Sem lista de dependências de propósito, como no `Select`: o reset() do react-hook-form
+    // escreve direto no input sem emitir evento.
     // eslint-disable-next-line react-hooks/exhaustive-deps
     useEffect(() => {
       const domValue = nativeRef.current?.value ?? ''
