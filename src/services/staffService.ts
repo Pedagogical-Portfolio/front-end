@@ -30,10 +30,6 @@ export const STAFF_ROLE_LABEL = Object.fromEntries(
   STAFF_ROLE_OPTIONS.map((option) => [option.value, option.label]),
 ) as Record<StaffRole, string>
 
-export const STAFF_ROLE_DESCRIPTION = Object.fromEntries(
-  STAFF_ROLE_OPTIONS.map((option) => [option.value, option.description]),
-) as Record<StaffRole, string>
-
 export interface StaffRoleAccess {
   can: string[]
   cannot: string

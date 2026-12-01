@@ -38,15 +38,6 @@ export const SCHOOL_CALENDAR_EXCEPTION_CATEGORIES: CalendarEventCategory[] = [
   'special_event',
 ]
 
-// Espelha NON_INSTRUCTIONAL_CATEGORIES/EXTRA_INSTRUCTIONAL_CATEGORIES do backend.
-export const NON_INSTRUCTIONAL_CATEGORIES: CalendarEventCategory[] = [
-  'school_break',
-  'national_holiday',
-  'municipal_holiday',
-  'recess',
-]
-export const EXTRA_INSTRUCTIONAL_CATEGORIES: CalendarEventCategory[] = ['extra_school_day']
-
 export type CalendarEventAudienceScope = 'school' | 'classrooms'
 
 // Só 'manual' é editável; os outros vêm do Ciclo Letivo e são só leitura.

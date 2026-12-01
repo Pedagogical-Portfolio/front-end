@@ -72,17 +72,6 @@ export interface CreateDailyLogBatchInput {
   items: DailyLogBatchItemInput[]
 }
 
-export interface UpdateDailyLogInput {
-  occurredAt?: string
-  sleepStartedAt?: string
-  sleepEndedAt?: string
-  mealLabel?: string
-  amountEaten?: DailyLogAmountEaten
-  hygieneType?: DailyLogHygieneType
-  mood?: DailyLogMood
-  notes?: string
-}
-
 export async function createDailyLogBatch(
   input: CreateDailyLogBatchInput,
 ): Promise<DailyLog[]> {
@@ -99,26 +88,6 @@ export async function listDailyLogs(
   return apiRequest<DailyLog[]>(
     `/daily-logs?classroomId=${classroomId}&date=${date}`,
   )
-}
-
-export async function updateDailyLog(
-  id: string,
-  input: UpdateDailyLogInput,
-): Promise<DailyLog> {
-  return apiRequest<DailyLog>(`/daily-logs/${id}`, {
-    method: 'PATCH',
-    body: input,
-  })
-}
-
-export async function toggleDailyLogStatus(
-  id: string,
-  status: 'active' | 'inactive',
-): Promise<DailyLog> {
-  return apiRequest<DailyLog>(`/daily-logs/${id}/status`, {
-    method: 'PATCH',
-    body: { status },
-  })
 }
 
 export async function listMyChildDailyLogs(

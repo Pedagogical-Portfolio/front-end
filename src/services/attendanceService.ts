@@ -3,12 +3,6 @@ import type { CalendarEventCategory } from './calendarEventsService'
 
 export type AttendanceStatus = 'present' | 'absent' | 'absent_justified'
 
-export const ATTENDANCE_STATUS_LABELS: Record<AttendanceStatus, string> = {
-  present: 'Presente',
-  absent: 'Falta',
-  absent_justified: 'Falta justificada',
-}
-
 export interface AttendanceRecord {
   id: string
   schoolId: string
