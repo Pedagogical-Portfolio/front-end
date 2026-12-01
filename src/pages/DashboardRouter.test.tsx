@@ -4,6 +4,9 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { DashboardRouter } from './DashboardRouter'
 import { useAuth } from '@/hooks/useAuth'
 import type { AuthenticatedUser } from '@/services/authService'
+// Carregados antes dos testes: com a suíte inteira, compilar o recharts dentro do teste estoura o tempo.
+import '@/pages/coordinator/DashboardPage'
+import '@/pages/principal/PrincipalDashboardPage'
 
 vi.mock('@/hooks/useAuth')
 vi.mock('@/services/metricsService')

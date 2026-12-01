@@ -32,7 +32,8 @@ function makeSubmission(overrides: Partial<MyReportSubmission> = {}): MyReportSu
     returnReason: null,
     createdAt: '2026-01-01T00:00:00.000Z',
     reportCycleTitle: '1º Bimestre',
-    reportCycleDueDate: '2026-12-01T00:00:00.000Z',
+    // Prazo distante: com uma data próxima o cartão passaria a "Atrasado" quando ela chegasse.
+    reportCycleDueDate: '2099-12-01T00:00:00.000Z',
     ...overrides,
   }
 }

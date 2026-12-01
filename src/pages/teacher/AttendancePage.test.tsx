@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Routes, Route } from 'react-router-dom'
@@ -95,6 +95,10 @@ function renderAsCoordinator() {
     </QueryClientProvider>,
   )
 }
+
+afterEach(() => {
+  vi.useRealTimers()
+})
 
 beforeEach(() => {
   vi.clearAllMocks()
@@ -452,6 +456,9 @@ describe('AttendancePage', () => {
   })
 
   it('opens a month picker with holiday and incomplete-chamada feedback, and jumps to the chosen day', async () => {
+    // Meio do mês: no dia 1º, o dia 2 ainda é futuro e não pode ser escolhido.
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date(2026, 10, 16, 12))
     const today = new Date()
     const year = today.getFullYear()
     const month = today.getMonth() + 1
