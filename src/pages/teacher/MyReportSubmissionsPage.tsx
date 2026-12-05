@@ -26,6 +26,7 @@ import {
 } from '@/services/reportSubmissionsService'
 import { listMyClassrooms } from '@/services/myClassroomsService'
 import { formatDate } from '@/utils/format'
+import { isPastDueDate } from '@/utils/schoolDate'
 
 const MY_REPORT_SUBMISSIONS_KEY = ['my-report-submissions']
 const LOOKUP_SIZE = 100
@@ -40,7 +41,7 @@ function isLateSubmission(submission: MyReportSubmission): boolean {
   return (
     submission.status === 'pending' &&
     Boolean(submission.reportCycleDueDate) &&
-    new Date(submission.reportCycleDueDate!).getTime() < Date.now()
+    isPastDueDate(submission.reportCycleDueDate!)
   )
 }
 

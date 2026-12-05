@@ -26,6 +26,7 @@ import {
   type CreateAcademicYearInput,
 } from '@/services/academicYearsService'
 import { formatDate } from '@/utils/format'
+import { schoolToday } from '@/utils/schoolDate'
 import { TERM_DIVISION_INFO, termDivisionOf } from '@/utils/termDivision'
 import { AcademicYearFormModal } from './AcademicYearFormModal'
 import { useStatusFilter } from '@/hooks/useStatusFilter'
@@ -35,7 +36,7 @@ const DEFAULT_PAGE_SIZE = 20
 // Compara strings ISO, não Date: evita o off-by-one de fuso.
 function isCurrentCycle(item: AcademicYear): boolean {
   if (item.status !== 'active') return false
-  const today = new Date().toISOString().slice(0, 10)
+  const today = schoolToday()
   return item.startDate.slice(0, 10) <= today && today <= item.endDate.slice(0, 10)
 }
 

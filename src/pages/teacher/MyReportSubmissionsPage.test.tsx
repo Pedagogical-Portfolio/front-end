@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
@@ -57,6 +57,10 @@ function renderPage() {
     </QueryClientProvider>,
   )
 }
+
+afterEach(() => {
+  vi.useRealTimers()
+})
 
 beforeEach(() => {
   vi.clearAllMocks()
@@ -233,6 +237,21 @@ describe('MyReportSubmissionsPage', () => {
     renderPage()
 
     expect(await screen.findByText('Nenhum relatório para entregar')).toBeInTheDocument()
+  })
+
+  it('keeps a block pending on the whole due day, even at night in the school time zone', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    // 22h de 01/12 em Brasília, já 02/12 em UTC.
+    vi.setSystemTime(new Date('2026-12-02T01:00:00.000Z'))
+    vi.mocked(myReportSubmissionsService.listMyReportSubmissions).mockResolvedValue({
+      data: makeCycleSubmissions({ reportCycleDueDate: '2026-12-01T00:00:00.000Z' }),
+      meta: { page: 1, pageSize: 100, total: 3 },
+    })
+
+    renderPage()
+
+    expect(await screen.findByText('Frequência: Pendente')).toBeInTheDocument()
+    expect(screen.queryByText('Frequência: Atrasado')).not.toBeInTheDocument()
   })
 
   it('flags a still-pending block as "Atrasado" already on the etapa card panorama', async () => {

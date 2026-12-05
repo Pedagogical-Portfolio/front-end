@@ -4,9 +4,10 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { HiOutlineClipboardDocumentList } from 'react-icons/hi2'
 import { Button, DatePicker, Select, Modal, type SelectOption } from '@/components/ui'
+import { schoolToday } from '@/utils/schoolDate'
 
 function todayDateOnly(): string {
-  return new Date().toISOString().slice(0, 10)
+  return schoolToday()
 }
 
 const schema = z.object({

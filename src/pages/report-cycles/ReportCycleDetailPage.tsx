@@ -40,6 +40,7 @@ import {
 import { listTeachers } from '@/services/teachersService'
 import { listClassrooms } from '@/services/classroomsService'
 import { formatDate } from '@/utils/format'
+import { isPastDueDate } from '@/utils/schoolDate'
 
 const LOOKUP_SIZE = 100
 const DEFAULT_PAGE_SIZE = 20
@@ -137,7 +138,7 @@ export function ReportCycleDetailPage() {
   const submissions = submissionsQuery.data?.data ?? []
   const cycle = cycleQuery.data
   // "Atrasado" = ainda 'pending' depois do prazo; devolvido já entregou uma vez.
-  const isCycleLate = Boolean(cycle && new Date(cycle.dueDate).getTime() < Date.now())
+  const isCycleLate = Boolean(cycle && isPastDueDate(cycle.dueDate))
 
   const columns: DataTableColumn<ReportSubmission>[] = [
     {

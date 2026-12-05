@@ -4,6 +4,7 @@ import { DateRangePicker, type DateRangeValue } from './DateRangePicker'
 import { listClassrooms } from '@/services/classroomsService'
 import { listTeachers } from '@/services/teachersService'
 import { listAcademicYears } from '@/services/academicYearsService'
+import { schoolToday } from '@/utils/schoolDate'
 
 const LOOKUP_SIZE = 100
 
@@ -20,7 +21,7 @@ export interface DashboardFiltersProps {
 }
 
 function toIsoDate(date: Date): string {
-  return date.toISOString().slice(0, 10)
+  return schoolToday(date)
 }
 
 function monthRange(): DateRangeValue {
