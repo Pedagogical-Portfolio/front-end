@@ -3,6 +3,9 @@ import type { AcademicTerm } from './assessmentsService'
 
 export type AcademicYearStatus = 'active' | 'inactive'
 
+// 'term' divide o ano em 3 etapas; 'bimester', em 4 bimestres. Definido na criação.
+export type TermDivision = 'term' | 'bimester'
+
 export interface AcademicYear {
   id: string
   schoolId: string
@@ -10,6 +13,8 @@ export interface AcademicYear {
   startDate: string
   endDate: string
   status: AcademicYearStatus
+  // Ausente em resposta de uma API anterior ao campo; vale 'term'.
+  termDivision?: TermDivision
   createdAt: string
 }
 
@@ -17,9 +22,10 @@ export interface CreateAcademicYearInput {
   year: number
   startDate: string
   endDate: string
+  termDivision?: TermDivision
 }
 
-export type UpdateAcademicYearInput = Partial<CreateAcademicYearInput>
+export type UpdateAcademicYearInput = Partial<Omit<CreateAcademicYearInput, 'termDivision'>>
 
 export interface ListParams {
   page?: number

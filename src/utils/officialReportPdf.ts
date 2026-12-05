@@ -129,7 +129,7 @@ function drawLegendAndSignatures(
   doc.setFontSize(7)
   doc.setDrawColor(...COLOR_BLACK)
   for (const term of report.terms) {
-    doc.text(`${term.ordinal}ª etapa`, MARGIN_LEFT_MM, y)
+    doc.text(term.label, MARGIN_LEFT_MM, y)
     y += 5
     const lineY = y
     doc.line(MARGIN_LEFT_MM + 4, lineY, MARGIN_LEFT_MM + columnWidthMm - 4, lineY)

@@ -26,6 +26,7 @@ import {
   type CreateAcademicYearInput,
 } from '@/services/academicYearsService'
 import { formatDate } from '@/utils/format'
+import { TERM_DIVISION_INFO, termDivisionOf } from '@/utils/termDivision'
 import { AcademicYearFormModal } from './AcademicYearFormModal'
 import { useStatusFilter } from '@/hooks/useStatusFilter'
 
@@ -77,7 +78,7 @@ export function AcademicYearsPage() {
       const redistributed = 'termsRedistributed' in saved && saved.termsRedistributed
       showToast({
         message: redistributed
-          ? 'Ano letivo atualizado. As etapas ficaram fora do novo período e foram redistribuídas; confira em Etapas.'
+          ? TERM_DIVISION_INFO[termDivisionOf(editing)].yearRedistributedMessage
           : editing
             ? 'Ano letivo atualizado.'
             : 'Ano letivo criado.',
@@ -141,6 +142,13 @@ export function AcademicYearsPage() {
       ),
     },
     {
+      key: 'division',
+      header: 'Divisão',
+      render: (item) => (
+        <span className="text-slate-mid">{TERM_DIVISION_INFO[termDivisionOf(item)].plural}</span>
+      ),
+    },
+    {
       key: 'status',
       header: 'Status',
       sortKey: 'status',
@@ -164,7 +172,7 @@ export function AcademicYearsPage() {
             leftIcon={<HiOutlineCalendarDays className="h-4 w-4" />}
             onClick={() => navigate(`/academic-years/${item.id}`)}
           >
-            Etapas
+            {TERM_DIVISION_INFO[termDivisionOf(item)].plural}
           </Button>
           <Button
             variant="primary"

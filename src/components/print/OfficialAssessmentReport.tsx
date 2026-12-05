@@ -225,7 +225,7 @@ export function SignatureBlock({ report }: OfficialHeaderProps) {
       <p className="mb-2 text-2xs font-medium uppercase">Assinaturas:</p>
       {report.terms.map((term) => (
         <div key={term.id} className="mb-4">
-          <p className="mb-1 text-2xs">{term.ordinal}ª etapa</p>
+          <p className="mb-1 text-2xs">{term.label}</p>
           <div className="flex gap-8">
             <div className="flex-1 text-center">
               <div className="mb-1 border-t border-official-border" />

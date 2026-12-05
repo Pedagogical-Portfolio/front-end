@@ -12,6 +12,7 @@ import { ApiError } from '@/services/apiClient'
 import { fetchAcademicYear, updateAcademicYearTerms } from '@/services/academicYearsService'
 import { listAcademicTerms } from '@/services/assessmentsService'
 import { formatDate } from '@/utils/format'
+import { TERM_DIVISION_INFO, termDivisionOf } from '@/utils/termDivision'
 
 const termSchema = z.object({
   id: z.string(),
@@ -84,6 +85,7 @@ export function AcademicYearDetailPage() {
   })
 
   const academicYear = academicYearQuery.data
+  const { plural, singular, updatedMessage } = TERM_DIVISION_INFO[termDivisionOf(academicYear)]
   const yearStartDate = academicYear?.startDate.slice(0, 10) ?? ''
   const yearEndDate = academicYear?.endDate.slice(0, 10) ?? ''
 
@@ -124,12 +126,12 @@ export function AcademicYearDetailPage() {
         })),
       ),
     onSuccess: () => {
-      showToast({ message: 'Etapas atualizadas.', variant: 'success' })
+      showToast({ message: updatedMessage, variant: 'success' })
       queryClient.invalidateQueries({ queryKey: ['assessment-terms', academicYearId] })
     },
     onError: (error) =>
       showToast({
-        message: error instanceof ApiError ? error.message : 'Não foi possível salvar as etapas.',
+        message: error instanceof ApiError ? error.message : `Não foi possível salvar os períodos (${plural.toLowerCase()}).`,
         variant: 'error',
       }),
   })
@@ -196,10 +198,10 @@ export function AcademicYearDetailPage() {
               <HiOutlineCalendarDays />
             </span>
             <div>
-              <h2 className="text-base font-medium text-slate-dark">Etapas</h2>
+              <h2 className="text-base font-medium text-slate-dark">{plural}</h2>
               <p className="text-sm text-slate-mid">
-                Datas de início e fim de cada etapa — usadas pela Avaliação BNCC e para somar
-                faltas por etapa na Frequência.
+                Datas de início e fim de cada {singular} — usadas pela Avaliação BNCC e para somar
+                faltas por {singular} na Frequência.
               </p>
             </div>
           </div>
@@ -238,7 +240,7 @@ export function AcademicYearDetailPage() {
                 ))}
             <div className="flex justify-end pt-4">
               <Button type="submit" isLoading={isSubmitting || updateMutation.isPending}>
-                Salvar etapas
+                Salvar {plural.toLowerCase()}
               </Button>
             </div>
           </form>

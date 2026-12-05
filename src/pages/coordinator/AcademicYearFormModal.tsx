@@ -1,12 +1,17 @@
 import { useEffect, useId } from 'react'
-import { useForm } from 'react-hook-form'
+import { useForm, useWatch } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { HiOutlineCalendarDays } from 'react-icons/hi2'
-import { Button, DatePicker, Input, Modal } from '@/components/ui'
+import { Button, DatePicker, Input, Modal, Select } from '@/components/ui'
 import type { AcademicYear, CreateAcademicYearInput } from '@/services/academicYearsService'
 import { currentSchoolYear } from '@/utils/schoolYear'
-
+import {
+  DEFAULT_TERM_DIVISION,
+  TERM_DIVISION_INFO,
+  TERM_DIVISION_OPTIONS,
+  termDivisionOf,
+} from '@/utils/termDivision'
 
 const baseSchema = z.object({
   year: z
@@ -15,6 +20,7 @@ const baseSchema = z.object({
     .min(2000, 'Ano inválido'),
   startDate: z.string().min(1, 'Informe a data de início'),
   endDate: z.string().min(1, 'Informe a data de término'),
+  termDivision: z.enum(['term', 'bimester']),
 })
 
 type FormValues = z.infer<typeof baseSchema>
@@ -53,11 +59,19 @@ export function AcademicYearFormModal({
     register,
     handleSubmit,
     reset,
+    control,
     formState: { errors, isSubmitting },
   } = useForm<FormValues>({
     resolver: zodResolver(buildSchema(isEditing, currentYear)),
-    defaultValues: { year: currentYear, startDate: '', endDate: '' },
+    defaultValues: {
+      year: currentYear,
+      startDate: '',
+      endDate: '',
+      termDivision: DEFAULT_TERM_DIVISION,
+    },
   })
+  const termDivision = useWatch({ control, name: 'termDivision' })
+  const { createdHint, redistributedHint } = TERM_DIVISION_INFO[termDivision]
 
   useEffect(() => {
     if (!isOpen) return
@@ -65,11 +79,16 @@ export function AcademicYearFormModal({
       year: academicYear?.year ?? currentYear,
       startDate: academicYear?.startDate?.split('T')[0] ?? '',
       endDate: academicYear?.endDate?.split('T')[0] ?? '',
+      termDivision: termDivisionOf(academicYear),
     })
   }, [isOpen, academicYear, currentYear, reset])
 
   const submit = handleSubmit(async (values) => {
-    await onSubmit(values)
+    await onSubmit(
+      isEditing
+        ? { year: values.year, startDate: values.startDate, endDate: values.endDate }
+        : values,
+    )
     onClose()
   })
 
@@ -101,10 +120,19 @@ export function AcademicYearFormModal({
         />
         <DatePicker label="Início" error={errors.startDate?.message} {...register('startDate')} />
         <DatePicker label="Término" error={errors.endDate?.message} {...register('endDate')} />
+        <Select
+          label="Divisão do ano"
+          options={TERM_DIVISION_OPTIONS}
+          disabled={isEditing}
+          helperText={
+            isEditing
+              ? 'A divisão é escolhida ao criar o ano letivo e não muda depois.'
+              : 'Etapas dividem o ano em 3 partes; bimestres, em 4.'
+          }
+          {...register('termDivision')}
+        />
         <p className="rounded-lg border-soft border-chalk-dust bg-chalk px-3 py-2 text-sm text-slate-mid">
-          {isEditing
-            ? 'Se alguma das 3 etapas ficar fora do novo período, as etapas são redistribuídas e os prazos de relatório e o calendário acompanham.'
-            : 'As 3 etapas são criadas automaticamente, dividindo o período em partes iguais. Dá para ajustar depois em Etapas.'}
+          {isEditing ? redistributedHint : createdHint}
         </p>
       </form>
     </Modal>

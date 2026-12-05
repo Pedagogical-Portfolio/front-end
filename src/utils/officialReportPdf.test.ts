@@ -167,11 +167,28 @@ describe('buildOfficialReportPdf', () => {
     const pdf = buildOfficialReportPdf([buildReport()])
     const rawContent = pdf.output()
 
-    expect(rawContent).toContain('1ª etapa')
-    expect(rawContent).toContain('2ª etapa')
-    expect(rawContent).toContain('3ª etapa')
+    expect(rawContent).toContain('1ª Etapa')
+    expect(rawContent).toContain('2ª Etapa')
+    expect(rawContent).toContain('3ª Etapa')
     const professoraOccurrences = rawContent.split('Professora').length - 1
     expect(professoraOccurrences).toBe(3)
+  })
+
+  it('names each period by its own label and signs once per bimester in a year divided in bimesters', () => {
+    const bimesters = [1, 2, 3, 4].map((ordinal) => ({
+      id: `b-${ordinal}`,
+      ordinal,
+      label: `${ordinal}º Bimestre`,
+      startDate: '',
+      endDate: '',
+    }))
+    const pdf = buildOfficialReportPdf([buildReport({ terms: bimesters })])
+    const rawContent = pdf.output()
+
+    expect(rawContent).toContain('4º Bimestre')
+    expect(rawContent).not.toContain('Etapa')
+    const professoraOccurrences = rawContent.split('Professora').length - 1
+    expect(professoraOccurrences).toBe(4)
   })
 
   it('renders a 5th experience field the same way as the other four', () => {
