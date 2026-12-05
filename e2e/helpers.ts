@@ -7,7 +7,7 @@ export const API_URL = 'http://localhost:3100'
 export const COORDINATOR = { email: 'coordenador@escola-piloto.dev', password: 'coordinator123' }
 export const SUPPORT = { email: 'suporte@plataforma.dev', password: 'support123' }
 
-const EVIDENCE_DIRECTORY = path.resolve(process.cwd(), '../docs/qualidade/prints')
+const EVIDENCE_DIRECTORY = path.resolve(process.cwd(), 'test-results/prints')
 
 // Prints guardados como evidência dos testes de interface.
 export async function takeEvidence(page: Page, name: string): Promise<void> {
