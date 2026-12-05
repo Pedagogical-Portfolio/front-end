@@ -32,3 +32,5 @@ playwright-report
 .env.production
 
 coverage
+Thumbs.db
+*.tsbuildinfo
